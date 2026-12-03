@@ -1,10 +1,13 @@
 .gradle/
+.kotlin/
 local.properties
 **/build/
 .android-qa/
+.taste-skill/
+repo.gradle.org/
+RESUME-SLASHER-*.md
+SHA256SUMS.txt
+slasher-*-source.zip
 *.keystore
 *.jks
 node_modules/
-.taste-skill/inspect/
-.taste-skill/before/
-.taste-skill/after/

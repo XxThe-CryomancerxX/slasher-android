@@ -1,0 +1,168 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'com.slasher.app'
+    compileSdk 36
+
+    // Java toolchain configuration to use Java 17 (system JDK)
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    // Force correct coroutines version to fix Kotlin compiler daemon issue
+    configurations.all {
+        resolutionStrategy {
+            force 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+            force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+            force 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21'
+            force 'org.jetbrains.kotlin:kotlin-reflect:2.0.21'
+            // Force Compose 1.6.7 versions (built with Kotlin 2.0.20, compatible with 2.0.21)
+            force "androidx.compose.animation:animation:1.6.7"
+            force "androidx.compose.animation:animation-core:1.6.7"
+            force "androidx.compose.ui:ui:1.6.7"
+            force "androidx.compose.ui:ui-graphics:1.6.7"
+            force "androidx.compose.ui:ui-text:1.6.7"
+            force "androidx.compose.ui:ui-unit:1.6.7"
+            force "androidx.compose.foundation:foundation:1.6.7"
+            force "androidx.compose.foundation:foundation-layout:1.6.7"
+            force "androidx.compose.runtime:runtime:1.6.7"
+            force "androidx.compose.runtime:runtime-livedata:1.6.7"
+            force "androidx.compose.material3:material3:1.2.1"
+            force "androidx.compose.material3:material3-window-size-class:1.2.1"
+            force "androidx.compose.material:material-icons-core:1.6.7"
+            force "androidx.compose.material:material-icons-extended:1.6.7"
+        }
+    }
+
+    defaultConfig {
+        applicationId 'com.slasher.app'
+        minSdk 26
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        javaCompileOptions { annotationProcessorOptions { arguments += ["room.schemaLocation": "$projectDir/schemas".toString(), "room.generateKotlin": "false"] } }
+        targetSdk 36
+        versionCode 340
+        versionName '3.4.0'
+        def updateFeed = providers.gradleProperty('slasherUpdateFeed').getOrElse('https://github.com/gabrielcamargoleme19-cloud/slasher-updates/releases/latest/download/slasher-update.json')
+        if (updateFeed && !(updateFeed ==~ /https:\/\/[A-Za-z0-9.\-]+(?::[0-9]+)?\/[A-Za-z0-9_.\/-]+/)) throw new GradleException('slasherUpdateFeed must be a public HTTPS URL')
+        buildConfigField 'String', 'UPDATE_FEED', '"' + updateFeed + '"'
+        // Public OAuth audience supplied by the app owner; no client secret is embedded.
+        def googleClient = providers.gradleProperty('slasherGoogleWebClientId').orElse(providers.environmentVariable('SLASHER_GOOGLE_WEB_CLIENT_ID')).getOrElse('973275259517-m1tgjoveb44ab9huhsvi1ju3u3vcb5k1.apps.googleusercontent.com')
+        if (googleClient && !(googleClient ==~ /[A-Za-z0-9_-]+\.apps\.googleusercontent\.com/)) throw new GradleException('slasherGoogleWebClientId must be a Google Web OAuth client ID')
+        buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"' + googleClient + '"'
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = '1.6.7'
+    }
+    buildFeatures {
+        buildConfig true
+        compose true
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+        freeCompilerArgs += '-Xskip-metadata-version-check'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            // Rename APK to include version name
+            applicationVariants.all { variant ->
+                def output = variant.outputs[0]
+                def version = variant.versionName ?: defaultConfig.versionName
+                output.outputFileName = "Slasher-${version}.apk"
+            }
+        }
+    }
+
+    packaging {
+        resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST', 'META-INF/*.kotlin_module']
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-session:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+    annotationProcessor 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+    implementation 'androidx.work:work-runtime:2.10.5'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'com.google.android.gms:play-services-auth:22.0.0'
+    compileOnly 'com.google.j2objc:j2objc-annotations:2.8'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.mockito:mockito-core:5.13.0'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.26.5'
+    implementation 'org.jsoup:jsoup:1.22.2'
+    implementation 'de.sciss:jump3r:1.0.5'
+
+    // Google Drive API for appData folder sync
+    implementation 'com.google.api-client:google-api-client-android:2.3.0'
+    implementation 'com.google.apis:google-api-services-drive:v3-rev20261011-2.0.0'
+    implementation 'com.google.auth:google-auth-library-oauth2-http:1.19.0'
+    implementation 'com.google.http-client:google-http-client-gson:1.44.1'
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+
+    // Coroutines
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+
+    // Force Kotlin 2.0.21 stdlib to match Kotlin plugin (Compose 1.6.7 built with 2.0.20)
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21'
+
+    // Compose 1.6.7 - built with Kotlin 2.0.20, compatible with Compose Compiler 2.0.21
+    def composeVersion = '1.6.7'
+    def material3Version = '1.2.1'
+    // Explicit Compose dependencies
+    implementation "androidx.compose.animation:animation:$composeVersion"
+    implementation "androidx.compose.animation:animation-core:$composeVersion"
+    implementation "androidx.compose.ui:ui:$composeVersion"
+    implementation "androidx.compose.ui:ui-graphics:$composeVersion"
+    implementation "androidx.compose.ui:ui-text:$composeVersion"
+    implementation "androidx.compose.ui:ui-unit:$composeVersion"
+    implementation "androidx.compose.foundation:foundation:$composeVersion"
+    implementation "androidx.compose.foundation:foundation-layout:$composeVersion"
+    implementation "androidx.compose.runtime:runtime:$composeVersion"
+    implementation "androidx.compose.runtime:runtime-livedata:$composeVersion"
+    implementation "androidx.compose.material3:material3:$material3Version"
+    implementation "androidx.compose.material3:material3-window-size-class:$material3Version"
+    // Material Components for XML theme bridge (Theme.Material3.DayNight.NoActionBar)
+    implementation 'com.google.android.material:material:1.12.0'
+    // Material Icons for filled icons (Pause, PlayArrow, etc.) - versions from Compose
+    implementation "androidx.compose.material:material-icons-core:$composeVersion"
+    implementation "androidx.compose.material:material-icons-extended:$composeVersion"
+    implementation 'androidx.activity:activity-compose:1.9.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0'
+    implementation 'io.coil-kt:coil-compose:2.6.0'
+    implementation 'com.google.accompanist:accompanist-insets:0.30.1'
+    implementation 'com.google.accompanist:accompanist-permissions:0.30.1'
+    implementation 'androidx.window:window:1.2.0'
+}
