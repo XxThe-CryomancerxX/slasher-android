@@ -24,6 +24,7 @@ ROOT_FILES = (
     "CLONE_SPEC.md", "build.gradle", "settings.gradle", "gradle.properties",
     "gradlew", "gradlew.bat", "app/build.gradle",
 )
+OPTIONAL_PUBLIC_DOCS = ("CHANGELOG.md", "docs/SLASHER-ACCOUNT-BACKEND.md")
 SKIP_PARTS = {
     ".git", ".gradle", "build", "dist", "node_modules", "__pycache__",
     ".android-qa", ".venv", "venv",
@@ -140,6 +141,7 @@ def apk_metadata(apk, sdk):
 
 def source_files(include_reports=True):
     files = {ROOT / name for name in ROOT_FILES}
+    files.update(ROOT / name for name in OPTIONAL_PUBLIC_DOCS if (ROOT / name).is_file())
     # Complete application/build inputs and retained upstream sources/notices.
     for folder in ("app/src", "app/schemas", "gradle", "third_party"):
         files.update((ROOT / folder).rglob("*"))

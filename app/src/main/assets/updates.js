@@ -13,6 +13,10 @@
   }
 
   const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  if (typeof native.manageUpdateNotifications === 'function') {
+    $('update-notice-row').hidden = false;
+    $('update-notices').addEventListener('click', () => native.manageUpdateNotifications());
+  }
   const size = bytes => decimal.format(bytes / 1048576) + ' MB';
   let currentFeed, rendered, phase, formError = '';
   function render(raw) {

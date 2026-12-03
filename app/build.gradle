@@ -48,8 +48,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         javaCompileOptions { annotationProcessorOptions { arguments += ["room.schemaLocation": "$projectDir/schemas".toString(), "room.generateKotlin": "false"] } }
         targetSdk 36
-        versionCode 341
-        versionName '3.4.1'
+        versionCode 350
+        versionName '3.5.0'
         def updateFeed = providers.gradleProperty('slasherUpdateFeed').getOrElse('https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest/download/slasher-update.json')
         if (updateFeed && !(updateFeed ==~ /https:\/\/[A-Za-z0-9.\-]+(?::[0-9]+)?\/[A-Za-z0-9_.\/-]+/)) throw new GradleException('slasherUpdateFeed must be a public HTTPS URL')
         buildConfigField 'String', 'UPDATE_FEED', '"' + updateFeed + '"'

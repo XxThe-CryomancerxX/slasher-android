@@ -30,11 +30,43 @@ public final class LibraryStore {
   ArrayList<Object> paged=new ArrayList<>(args);paged.add(limit);paged.add(offset);JSONArray items=new JSONArray();
   try(Cursor c=db.getOpenHelper().getReadableDatabase().query("SELECT "+selection+" FROM "+table+" WHERE "+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",paged.toArray())){
    while(c.moveToNext()){String id=c.getString(c.getColumnIndexOrThrow("id"));JSONObject item=Jsons.object(c.getString(c.getColumnIndexOrThrow("payload")));Jsons.put(item,"id",id);
-    if(collections){Jsons.put(item,"name",c.getString(c.getColumnIndexOrThrow("name")));Jsons.put(item,"type",c.getString(c.getColumnIndexOrThrow("type")));item.remove("coverPath");if("playlist".equals(item.optString("type")))Jsons.put(item,"coverPath",PlaylistArtwork.url(context,scope,id));try(Cursor n=db.getOpenHelper().getReadableDatabase().query("SELECT COUNT(*) FROM members WHERE collectionId=? AND deleted=0",new Object[]{id})){n.moveToFirst();Jsons.put(item,"trackCount",n.getLong(0));}}
+    if(collections){decorateCollection(item,id,c.getString(c.getColumnIndexOrThrow("name")),c.getString(c.getColumnIndexOrThrow("type")));}
     else{decorate(item,id);if(kind.startsWith("collection:")){Jsons.put(item,"sourceCollectionMemberId",c.getString(c.getColumnIndexOrThrow("sourceCollectionMemberId")));Jsons.put(item,"memberIndex",offset+items.length());JSONObject status=new OfflinePlaylistController(context).memberState(scope,kind.substring(11),id);for(java.util.Iterator<String> fields=status.keys();fields.hasNext();){String field=fields.next();Jsons.put(item,field,status.opt(field));}}}items.put(item);
    }
   }
-  return Jsons.of("items",items,"total",total,"nextOffset",offset+items.length()<total?offset+items.length():-1,"revision",Long.parseLong(operations.setting("revision","0")));
+  JSONObject result=Jsons.of("items",items,"total",total,"nextOffset",offset+items.length()<total?offset+items.length():-1,"revision",Long.parseLong(operations.setting("revision","0")));
+  if(kind.startsWith("collection:")){
+   CollectionRow row=dao.collection(kind.substring(11));
+   if(row!=null&&!row.deleted){
+    JSONObject collection=Jsons.object(row.payload);
+    decorateCollection(collection,row.id,row.name,row.type);
+    Jsons.put(result,"collection",collection);
+   }
+  }
+  return result;
+ }
+ private void decorateCollection(JSONObject item,String id,String name,String type){
+  Jsons.put(item,"id",id);
+  Jsons.put(item,"name",name);
+  Jsons.put(item,"type",type);
+  item.remove("coverPath");
+  item.remove("firstTrack");
+  try(Cursor count=db.getOpenHelper().getReadableDatabase().query("SELECT COUNT(*) FROM members WHERE collectionId=? AND deleted=0",new Object[]{id})){
+   count.moveToFirst();
+   Jsons.put(item,"trackCount",count.getLong(0));
+  }
+  if(!"playlist".equals(type))return;
+  Jsons.put(item,"coverPath",PlaylistArtwork.url(context,scope,id));
+  List<MemberRow> members=dao.memberPage(id,0,1);
+  if(members.isEmpty())return;
+  TrackRow row=dao.track(members.get(0).trackKey);
+  if(row!=null){
+   JSONObject first=Jsons.object(row.payload);
+   decorate(first,row.id);
+   ArtworkStore.enrich(context,first);
+   ArtworkStore.preparePlaylistCover(context,first);
+   Jsons.put(item,"firstTrack",first);
+  }
  }
  public JSONObject artistGroups(int offset,int limit){
   offset=Math.max(0,offset);limit=Math.max(1,Math.min(200,limit));JSONArray items=new JSONArray();long total;

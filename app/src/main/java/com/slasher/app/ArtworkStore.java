@@ -93,6 +93,23 @@ public final class ArtworkStore {
         if(value.optInt("durationMs")>0)DownloadRepository.put(row,"durationMs",value.optInt("durationMs"));
         if(file(context,key).isFile()||value.optBoolean("embeddedCover"))DownloadRepository.put(row,"artworkPath","https://slasher.local/artwork/"+key);
     }
+    /** Register a local playlist lead for lazy extraction when its artwork is first displayed. */
+    static void preparePlaylistCover(Context context,JSONObject row){
+        if(!row.optString("artworkPath").isEmpty())return;
+        String source=row.optString("localUri",row.optString("uri"));
+        if(!source.startsWith("content://")||row.optBoolean("missing"))return;
+        Uri uri=Uri.parse(source);
+        String key=key(uri);
+        synchronized(LOCK){
+            JSONObject value=cached(context,key);
+            if(value.optBoolean("indexed")||System.currentTimeMillis()<value.optLong("indexRetryAt"))return;
+            if(!source.equals(value.optString("uri"))){
+                Jsons.put(value,"uri",source);
+                save(context,key,value);
+            }
+        }
+        Jsons.put(row,"artworkPath","https://slasher.local/artwork/"+key);
+    }
     /** Records associated source metadata without changing existing MP3 audio bytes. */
     public static void remember(Context context,Uri uri,String title,String artist,String artworkUrl){
         if(uri==null)return;String key=key(uri);JSONObject value=cached(context,key);
@@ -121,7 +138,17 @@ public final class ArtworkStore {
         if(!"slasher.local".equals(uri.getHost())||uri.getPath()==null||!uri.getPath().startsWith("/artwork/"))return null;
         if(!"https".equals(uri.getScheme())||uri.getPort()!=-1||uri.getUserInfo()!=null||uri.getQuery()!=null||!uri.getPath().matches("/artwork/[a-f0-9]{64}"))return missing();
         File cover=file(context,uri.getPath().substring(9));
-        if(!cover.isFile())try{String key=uri.getPath().substring(9);JSONObject value=cached(context,key);String source=value.optString("uri");if(value.optBoolean("embeddedCover")&&source.startsWith("content://")&&key(Uri.parse(source)).equals(key))read(context,Uri.parse(source));}catch(Exception ignored){}
+        if(!cover.isFile())try{
+            String key=uri.getPath().substring(9);
+            JSONObject value=cached(context,key);
+            String source=value.optString("uri");
+            boolean needsEmbedded=value.optBoolean("embeddedCover")||!value.optBoolean("indexed");
+            if(needsEmbedded&&source.startsWith("content://")&&key(Uri.parse(source)).equals(key)
+                    &&System.currentTimeMillis()>=value.optLong("indexRetryAt")){
+                Metadata metadata=read(context,Uri.parse(source));
+                if(metadata.artwork!=null)metadata.artwork.recycle();
+            }
+        }catch(Exception ignored){}
         try{if(!cover.isFile()||cover.length()>MAX_COVER)return missing();byte[] bytes;try(InputStream in=new FileInputStream(cover)){bytes=readLimited(in,MAX_COVER);}return new WebResourceResponse("image/jpeg",null,200,"OK",headers(),new ByteArrayInputStream(bytes));}catch(Exception ignored){return missing();}
     }
     private static java.util.Map<String,String> headers(){HashMap<String,String> h=new HashMap<>();h.put("Cache-Control","private, max-age=300");h.put("X-Content-Type-Options","nosniff");h.put("Access-Control-Allow-Origin","*");return h;}

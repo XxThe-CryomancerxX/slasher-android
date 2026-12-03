@@ -154,6 +154,7 @@
       <p id="update-notes" class="meta" hidden></p>
       <button type="button" class="primary-button" id="update-action" hidden></button>
     </div>
+    <div class="setting-row" id="update-notice-row" hidden><span><strong>Avisos de atualização</strong><span>Receba um aviso quando sair uma nova versão.</span></span><button type="button" class="text-button" id="update-notices">Gerenciar</button></div>
     <details id="update-source"><summary>Endereço das atualizações</summary>
       <form id="update-feed-form">
         <label for="update-feed">Catálogo HTTPS</label><input type="url" id="update-feed" maxlength="4096" autocomplete="off" inputmode="url">
@@ -193,7 +194,11 @@
     <section class="recap-story" role="dialog" aria-modal="true" aria-labelledby="recap-dialog-title">
       <header class="recap-story-header">
         <div class="recap-story-heading"><h2 id="recap-dialog-title">Retrospectiva</h2><p id="recap-story-date"></p></div>
-        <button id="recap-close" class="icon-button" type="button" aria-label="Fechar retrospectiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div class="recap-tools">
+          <button id="recap-audio" class="icon-button" type="button" aria-label="Silenciar trilha" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="recap-mute-line" d="m3 3 18 18"/></svg></button>
+          <button id="recap-export" class="icon-button" type="button" aria-label="Exportar imagem do cartão" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg></button>
+          <button id="recap-close" class="icon-button" type="button" aria-label="Fechar retrospectiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
       </header>
       <div id="recap-progress" class="recap-progress" role="progressbar" aria-label="Progresso da retrospectiva" hidden></div>
       <p class="sr-only" id="recap-announcement" role="status"></p>

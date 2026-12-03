@@ -60,6 +60,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private static final String STOP_ACTION="slasher.music.stop";
     private static final String SHUFFLE_ACTION="slasher.music.shuffle";
     private static volatile PlaybackService live;
+    private long playbackIntentRevision;
     private static volatile String cachedNowPlaying="{}";
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService work=Executors.newSingleThreadExecutor();
@@ -157,6 +158,18 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     /** Account changes stop the existing service without starting a new foreground notification. */
     public static void stopExisting(Context context){PlaybackService service=live;if(service==null)return;if(Looper.myLooper()==service.main.getLooper())service.stopMusic();else service.main.post(service::stopMusic);}
     public static void pauseExisting(Context context){PlaybackService service=live;if(service!=null)service.main.post(()->{if(!service.destroyed&&service.engine!=null){service.pausePlayback();}});}
+    static Runnable pauseForRecap(String scope){
+        PlaybackService service=live;
+        if(service==null||!service.sessionActive()||!scope.equals(service.queueScope)||!service.engine.wantsPlayback())return ()->{};
+        service.cancelFade();
+        service.pausePlayback();
+        long revision=service.playbackIntentRevision;
+        int generation=service.sourceGeneration;
+        return ()->{
+            if(service.sessionActive()&&scope.equals(service.queueScope)&&revision==service.playbackIntentRevision
+                    &&generation==service.sourceGeneration)service.requestPlay();
+        };
+    }
     public static void command(Context context,String action){
         if(!(ACTION_PLAY.equals(action)||ACTION_PAUSE.equals(action)||ACTION_TOGGLE.equals(action)||ACTION_NEXT.equals(action)||ACTION_PREVIOUS.equals(action)||ACTION_STOP.equals(action)))return;
         context.startForegroundService(authorize(context,new Intent(context,PlaybackService.class).setAction(action).putExtra("accountScope",AccountStore.scope(context))));
@@ -254,6 +267,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     void clientCommand(String name,JSONObject args){if(!sessionActive())return;switch(name){case "play":requestPlay();break;case "pause":pausePlayback();break;case "toggle":toggle();break;case "next":next();break;case "previous":previous();break;case "seek":seek(args.optInt("positionMs"));break;case "stop":stopMusic();break;case "speed":setSpeed((float)args.optDouble("speed",1));break;case "repeat":setRepeatMode(args.optInt("repeatMode"));break;case "shuffle":setShuffleEnabled(args.optBoolean("enabled"));break;case "queueEdit":queueCommand(args,engine.wantsPlayback(),false);break;case "queueChanged":restoreFromStore(engine.wantsPlayback());break;case "retry":retry();break;case "toggleRepeat":toggleRepeat();break;case "toggleShuffle":toggleShuffle();break;case "sleepTimer":configureSleepTimer(args);break;case "audio":configureAudio(args);break;case "select":selectEntry(args.optString("entryId"),0);break;default:break;}}
     void selectEntry(String id,long position){queueCommand(Jsons.of("action","select","entryId",id,"positionMs",Math.max(0,position)),engine.wantsPlayback(),true);}
     private void queueCommand(JSONObject command,boolean autoplay,boolean force){
+        playbackIntentRevision++;
         cancelFade();
         final String scope=queueScope,id=fullQueueId,entry=activeEntryId;final int token=++queueEditGeneration,at=engine.getPosition();
         libraryWork.execute(()->{try{QueueStore queues=new QueueStore(this,scope);QueueSnapshot before=queues.current();if(!id.isEmpty()&&!id.equals(before.queueId))return;if(entry.equals(before.currentEntryId))queues.edit(Jsons.of("action","position","positionMs",at));QueueSnapshot saved=queues.edit(command);if("select".equals(command.optString("action"))&&command.has("positionMs")){queues.edit(Jsons.of("action","position","positionMs",command.optLong("positionMs")));saved=queues.current();}postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,force||engine.getState()==PlaybackEngine.State.ENDED&&saved.positionMs==0);}catch(Exception failed){queueFailure(scope,token,"Não foi possível atualizar a fila.");}});
@@ -496,8 +510,8 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         String message=clean(failure.getMessage(),350);return message.isEmpty()?"Não foi possível ouvir esta música online. Tente novamente para atualizar o link.":message;
     }
     public void applyQueueEdit(QueueSnapshot snapshot){if(snapshot.queueId.equals(fullQueueId))restoreFromStore(engine.wantsPlayback());}
-    void requestPlay(){if(!sessionActive())return;if(sleepTimer!=null){sleepTimer.tick();if(sleepTimer.expired())sleepTimer.cancel();}Track track=current();if(track==null){restoreFromStore(true);return;}if(!engine.prepared()||engine.getState()==PlaybackEngine.State.ERROR||engine.getState()==PlaybackEngine.State.ENDED)load(engine.getState()==PlaybackEngine.State.ENDED?0:engine.getPosition(),true);else{engine.play();publish(true);}}
-    void pausePlayback(){if(crossfade!=null)crossfade.pauseAll();engine.pause();publish(true);}
+    void requestPlay(){if(!sessionActive())return;playbackIntentRevision++;if(sleepTimer!=null){sleepTimer.tick();if(sleepTimer.expired())sleepTimer.cancel();}Track track=current();if(track==null){restoreFromStore(true);return;}if(!engine.prepared()||engine.getState()==PlaybackEngine.State.ERROR||engine.getState()==PlaybackEngine.State.ENDED)load(engine.getState()==PlaybackEngine.State.ENDED?0:engine.getPosition(),true);else{engine.play();publish(true);}}
+    void pausePlayback(){playbackIntentRevision++;if(crossfade!=null)crossfade.pauseAll();engine.pause();publish(true);}
     public void toggle(){if(engine.isPlaying()||engine.wantsPlayback())pausePlayback();else requestPlay();}
     public void seek(int position){cancelFade();flushListening();engine.seekTo(position);if(listeningClock!=null)listeningClock.resetAnchor(SystemClock.elapsedRealtime(),System.currentTimeMillis(),false,engine.getPosition());publish(false);}
     public void next(){queueCommand(Jsons.of("action","next"),engine.wantsPlayback(),false);}

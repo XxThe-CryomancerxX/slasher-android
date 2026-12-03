@@ -8,6 +8,7 @@
   const status = $('#recap-catalog-status'), catalogRetry = $('#recap-catalog-retry');
   const progress = $('#recap-progress'), footer = $('#recap-story-footer');
   const previous = $('#recap-previous'), next = $('#recap-next');
+  const audio = $('#recap-audio'), exportButton = $('#recap-export');
   const selectLabel = $('label[for="recap-period"]');
   const modeButtons = [...document.querySelectorAll('[data-recap-kind]')];
   const periodPattern = /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/;
@@ -20,7 +21,9 @@
   const titleCase = value => value.charAt(0).toLocaleUpperCase('pt-BR') + value.slice(1);
   const amount = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
   let scope = '', kind = 'month', catalog, transaction, timer, counter = 0;
-  let report, cards = [], position = 0, touch;
+  let report, cards = [], position = 0, touch, preview = false, muted = false;
+  const accents = ['#fa9274', '#f3ca7d', '#94d8c2', '#c5b8ff'];
+  let accent = accents[0];
 
   function element(tag, css, content) {
     const node = document.createElement(tag);
@@ -100,6 +103,7 @@
   function showMessage(title, description, retry) {
     report = null; cards = []; position = 0;
     progress.hidden = footer.hidden = true;
+    audio.hidden = exportButton.hidden = true;
     const content = element('article', 'recap-card recap-quiet');
     content.append(element('h3', '', title), element('p', '', description));
     if (retry) {
@@ -162,6 +166,69 @@
     try { bridge.shareListeningRecap(scope, lines.join('\n').slice(0, 2400)); }
     catch (_) { ui.toast('Não foi possível compartilhar a retrospectiva.'); }
   }
+  function exportRows(card) {
+    switch (card) {
+      case 'time':
+        return [[timeText(report.listenedMs), 'Tempo ouvido'],
+          [formatted.format(amount(report.plays)), 'Reproduções registradas']];
+      case 'tracks':
+        return report.topTracks.map(row => [row.title, [row.artist, timeText(row.listenedMs)].filter(Boolean).join(' · ')]);
+      case 'artists':
+        return report.topArtists.map(row => [row.name, timeText(row.listenedMs)]);
+      case 'rhythm':
+        return report.months.filter(row => amount(row.listenedMs)).sort((a, b) => b.listenedMs - a.listenedMs)
+          .slice(0, 5).map(row => [titleCase(localized(row.key, monthOnly)), timeText(row.listenedMs)]);
+      default:
+        return [[timeText(report.listenedMs), 'Tempo ouvido'],
+          ...report.topTracks.slice(0, 1).map(row => [row.title, 'Música mais ouvida']),
+          ...report.topArtists.slice(0, 1).map(row => [row.name, 'Artista mais ouvido'])];
+    }
+  }
+  function previewImage() {
+    const page = cards[position];
+    if (!page || preview) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const text = (value, y, size, color, weight = 500) => {
+      ctx.font = `${weight} ${size}px sans-serif`;
+      ctx.fillStyle = color;
+      const original = String(value || '');
+      let characters = Array.from(original);
+      while (ctx.measureText(characters.join('') + '…').width > 900 && characters.length) characters.pop();
+      const line = characters.join('') + (characters.length === Array.from(original).length ? '' : '…');
+      ctx.fillText(line, 90, y);
+    };
+    ctx.fillStyle = '#191917'; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, 1080, 24);
+    ctx.save(); ctx.translate(792, 1460); ctx.rotate(.45);
+    ctx.globalAlpha = .22; ctx.fillRect(0, 0, 42, 610); ctx.fillRect(92, -30, 42, 610); ctx.restore();
+    text('SLASHER', 162, 44, accent, 800);
+    text(titleCase(label(report.period)), 386, 50, accent, 650);
+    text(page.title, 480, 59, '#f7f4ee', 800);
+    exportRows(page.name).forEach(([value, detail], index) => {
+      const y = 660 + index * 211;
+      text(value, y, 60, '#f7f4ee', 720);
+      text(detail, y + 68, 35, '#cfc9bf');
+      ctx.fillStyle = '#44403b'; ctx.fillRect(90, y + 115, 900, 2);
+    });
+    const png = canvas.toDataURL('image/png');
+    const image = element('img', 'recap-export-image');
+    image.src = png; image.alt = page.title + ' · ' + titleCase(label(report.period));
+    const card = element('section', 'recap-card recap-export-card');
+    const actions = element('div', 'recap-export-actions');
+    const button = (label, handler) => {
+      const node = element('button', 'recap-action', label);
+      node.type = 'button'; node.addEventListener('click', handler); return node;
+    };
+    const send = save => bridge.exportRecapImage(scope, png.slice(png.indexOf(',') + 1), save);
+    const back = button('Voltar ao cartão', () => { preview = false; render(); exportButton.focus(); });
+    actions.append(back, button('Salvar imagem', () => send(true)), button('Compartilhar', () => send(false)));
+    card.append(image, actions);
+    preview = true; footer.hidden = exportButton.hidden = true;
+    stage.replaceChildren(card); stage.scrollTop = 0; back.focus();
+  }
   function makeCards() {
     const annual = report.period.length === 4;
     const pages = [
@@ -204,7 +271,11 @@
       if (report.topArtists.length) line('Artista mais ouvido', report.topArtists[0].name);
       card.append(summary);
       if (report.detailsIncomplete) card.append(element('p', 'recap-detail-note', 'Algumas faixas do histórico estão sem identificação.'));
-      if (typeof bridge.shareListeningRecap === 'function') {
+      if (typeof bridge.exportRecapImage === 'function') {
+        const replay = element('button', 'recap-action', 'Rever retrospectiva');
+        replay.type = 'button'; replay.addEventListener('click', () => { position = 0; render(); next.focus(); });
+        card.append(replay);
+      } else if (typeof bridge.shareListeningRecap === 'function') {
         const button = element('button', 'recap-action', 'Compartilhar resumo');
         button.id = 'recap-share'; button.type = 'button'; button.addEventListener('click', share); card.append(button);
       }
@@ -223,13 +294,14 @@
     progress.setAttribute('aria-valuenow', String(position + 1));
     progress.setAttribute('aria-valuetext', announcement);
     progress.hidden = footer.hidden = false;
+    exportButton.hidden = typeof bridge.exportRecapImage !== 'function';
     $('#recap-announcement').textContent = announcement;
     if (!position && document.activeElement === previous) next.focus();
     previous.disabled = !position;
     next.firstChild.nodeValue = position === cards.length - 1 ? 'Concluir' : 'Próximo';
   }
   function advance(delta) {
-    if (!cards.length || dialog.hidden || position + delta < 0) return;
+    if (!cards.length || preview || dialog.hidden || position + delta < 0) return;
     if (position + delta === cards.length) { closeStory(); return; }
     if (stage.contains(document.activeElement)) next.focus();
     position += delta; render();
@@ -254,7 +326,16 @@
     }
     report = { ...data, topTracks: (data.topTracks || []).slice(0, 5), topArtists: (data.topArtists || []).slice(0, 5),
       months: (data.months || []).filter(month => periodPattern.test(month.key) && month.key.length === 7).slice(0, 12) };
-    cards = makeCards(); position = 0; render();
+    accent = accents[Number(report.period.replace('-', '')) % accents.length];
+    dialog.querySelector('.recap-story').style.setProperty('--recap-coral', accent);
+    cards = makeCards(); position = 0; preview = false; render();
+    if (report.topTracks[0]?.trackKey && typeof bridge.startRecapAudio === 'function') {
+      muted = false;
+      audio.hidden = false;
+      audio.setAttribute('aria-pressed', 'false');
+      audio.setAttribute('aria-label', 'Silenciar trilha');
+      bridge.startRecapAudio(scope, report.topTracks[0].trackKey);
+    }
   }
 
   modeButtons.forEach(button => button.addEventListener('click', () => { kind = button.dataset.recapKind; choices(); }));
@@ -262,6 +343,19 @@
   catalogRetry.addEventListener('click', () => request(''));
   $('#capsule-refresh').addEventListener('click', () => { if (!transaction) request(''); });
   $('#recap-close').addEventListener('click', closeStory);
+  exportButton.addEventListener('click', previewImage);
+  audio.addEventListener('click', () => {
+    muted = !muted;
+    audio.setAttribute('aria-pressed', String(muted));
+    audio.setAttribute('aria-label', muted ? 'Ativar trilha' : 'Silenciar trilha');
+    bridge.muteRecapAudio(muted);
+  });
+  new MutationObserver(() => {
+    if (dialog.hidden) {
+      audio.hidden = true;
+      bridge?.endRecapAudio?.();
+    }
+  }).observe(dialog, { attributeFilter: ['hidden'] });
   previous.addEventListener('click', () => advance(-1));
   next.addEventListener('click', () => advance(1));
   stage.addEventListener('pointerdown', event => {
@@ -277,7 +371,7 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (dialog.hidden || !cards.length) return;
+    if (dialog.hidden || !cards.length || preview) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       if (event.key === 'ArrowLeft') advance(-1);
@@ -292,6 +386,7 @@
     let event;
     try { event = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return; }
     if (event?.type === 'listeningRecap') receive(event);
+    else if (event?.type === 'recapAudio' && ['unavailable', 'idle'].includes(event.status)) audio.hidden = true;
     else if (event?.type === 'account' && event.scopeChanged !== false) {
       closeStory(); clearTimeout(timer);
       transaction = catalog = report = null; scope = event.scope || ''; cards = [];

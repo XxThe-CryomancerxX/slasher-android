@@ -4,12 +4,20 @@ Aplicativo Android para ouvir música online, baixar MP3/MP4, organizar playlist
 e acompanhar sua escuta em cápsulas mensais. Interface em português, criada com a
 Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptube.
 
-## Instalar
+## Installation and usage
 
-Baixe o APK em [Slasher Updates](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest). Requer Android 8.0/API 26 ou
-superior e Android System WebView atualizado. Permita a instalação pela aplicação usada para abrir o arquivo.
-O APK usa uma assinatura local de teste; não é um pacote preparado para publicar
-na Play Store. O identificador é `com.slasher.app` e não substitui o Snaptube.
+1. On Android 8.0 or later with an updated Android System WebView, download the APK from the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest). Open it and confirm installation in Android. If prompted, allow installation from the app that opened the APK.
+2. To keep your library, install the update over your existing Slasher installation. On versions with an updater, open **Ajustes → Atualizações → Verificar**. If Android reports a signing conflict, export a portable backup before changing installations.
+3. Open Slasher and tap the account icon to sign in with Google or continue as a guest. For cloud restore, use the same Google account and authorize Drive when prompted. The dedicated Slasher account service is in development. [Account migration and service requirements](docs/SLASHER-ACCOUNT-BACKEND.md)
+4. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences.
+
+### What’s new in 3.5.0
+
+- Open a playlist to see the artwork of its first saved track. To choose or remove a custom cover, use **Editar playlist**.
+- Turn on release notifications under **Ajustes → Atualizações → Gerenciar**. You can also check manually from that screen.
+- Open **Música → Cápsula**, choose a month or year, and open your recap. Use the speaker button to mute the soundtrack. Tap the export icon to preview, save, or share a portrait image of the current card. The last card contains the overall summary.
+
+If a track or recap soundtrack is unavailable offline, try again when connected or play a file in your library. Use **Ajustes → Backup portátil** before moving to another device. Report a reproducible issue with your Android and Slasher versions. [Slasher issues](https://github.com/XxThe-CryomancerxX/slasher-android/issues)
 
 ## O que funciona
 
@@ -179,7 +187,7 @@ Depois das verificações, gere o APK versionado, o ZIP de fontes, os metadados 
 assinatura e os hashes de distribuição:
 
 ```sh
-python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-3.4.0.apk
+python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-3.5.0.apk
 ```
 
 O empacotador confere versão e assinatura reais do APK e preserva as versões
@@ -201,7 +209,7 @@ Para publicar uma próxima versão, aumente o `versionCode`, use a mesma chave
 de assinatura e prepare os arquivos com o endereço da tag da nova versão:
 
 ```sh
-VERSION=3.4.0
+VERSION=3.5.0
 REPO=XxThe-CryomancerxX/slasher-updates
 python3 scripts/package-release.py \
   --apk "app/build/outputs/apk/release/Slasher-${VERSION}.apk" \

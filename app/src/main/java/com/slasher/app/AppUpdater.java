@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import org.json.JSONObject;
 
 /** A single device-wide download, independent of activities and music accounts. */
@@ -42,6 +43,7 @@ final class AppUpdater {
     private String feed, status = "idle", error = "";
     private UpdateRelease release;
     private long downloaded;
+    private long retryAfter;
     private boolean busy;
 
     private AppUpdater(Context context) {
@@ -78,22 +80,27 @@ final class AppUpdater {
         if (next.equals(feed)) return Jsons.of("ok", true);
         if (!prefs.edit().putString("feed", next).remove("release").remove("checkedAt").commit())
             return Jsons.of("ok", false, "error", "Não foi possível salvar o endereço.");
-        feed = next; release = null; downloaded = 0; error = ""; status = "idle";
+        feed = next; release = null; downloaded = 0; retryAfter = 0; error = ""; status = "idle";
         apk.delete(); partial.delete();
         return Jsons.of("ok", true);
     }
 
-    synchronized void check(boolean manual) {
-        if (busy || feed.isEmpty()) return;
+    synchronized Future<?> check(Context app, boolean manual) {
+        if (busy || feed.isEmpty()) return null;
+        if (!manual && SystemClock.elapsedRealtime() < retryAfter) return null;
         long age = System.currentTimeMillis() - prefs.getLong("checkedAt", 0);
-        if (!manual && age >= 0 && age < CHECK_INTERVAL) return;
+        if (!manual && age >= 0 && age < CHECK_INTERVAL) {
+            if (officialFeed() && release != null) notifyRelease(app, release);
+            return null;
+        }
         URI address = UpdateRelease.https(feed);
         busy = true; status = "checking"; error = "";
-        worker.execute(() -> {
+        return worker.submit(() -> {
             try {
                 String raw = loadManifest(address);
                 UpdateRelease answer = UpdateRelease.parse(raw, address, packageName);
                 synchronized (this) {
+                    retryAfter = 0;
                     boolean keep = release != null && release.code == answer.code && release.sha256.equals(answer.sha256)
                             && apk.isFile() && apk.length() == answer.size;
                     if (!keep) apk.delete();
@@ -105,14 +112,29 @@ final class AppUpdater {
                     if (release == null) saved.remove("release"); else saved.putString("release", raw);
                     saved.apply();
                 }
+                if (officialFeed()) notifyRelease(app, answer);
             } catch (Exception unavailable) {
                 synchronized (this) {
+                    retryAfter = SystemClock.elapsedRealtime() + 15 * 60_000L;
                     status = release == null ? "error" : apk.isFile() && apk.length() == release.size
                             ? "ready" : "available";
                     error = "Não foi possível consultar as atualizações. Confira a conexão e tente novamente.";
                 }
             } finally { synchronized (this) { busy = false; } }
         });
+    }
+
+    private boolean officialFeed() {
+        return feed.equals(UpdateNotifications.RELEASES + "/latest/download/slasher-update.json");
+    }
+
+    private static void notifyRelease(Context app, UpdateRelease answer) {
+        try {
+            if (answer.newerThan(BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT)) UpdateNotifications.post(app, answer);
+            else UpdateNotifications.clear(app);
+        } catch (RuntimeException unavailable) {
+            // Release checking still works if the system notification service is unavailable.
+        }
     }
 
     synchronized void download() {

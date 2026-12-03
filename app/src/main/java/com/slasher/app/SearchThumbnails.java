@@ -52,12 +52,13 @@ final class SearchThumbnails {
 
     /** Saved references retain their real cover when a new search replaces its transient registry. */
     synchronized void registerSaved(JSONArray tracks){
-        saved.clear();if(tracks==null)return;
+        if(tracks==null)return;
         for(int i=0;i<Math.min(1000,tracks.length());i++){
             JSONObject row=tracks.optJSONObject(i);if(row==null||!OnlineTrack.isOnlineUri(row.optString("uri")))continue;
             String id=row.optString("uri").substring(row.optString("uri").length()-11),url=MediaSearch.checkedThumbnailUrl(row.optString("artworkUrl"));
             if(!url.isEmpty()){saved.put(id,url);DownloadRepository.put(row,"thumbnailPath","https://slasher.local/thumbnail/"+id);}
         }
+        while(saved.size()>1500)saved.remove(saved.keys().nextElement());
     }
     String sourceForVideo(String canonical){
         if(!OnlineTrack.isOnlineUri(canonical))return "";String id=canonical.substring(canonical.length()-11),url=registered.get(id);if(url==null)url=saved.get(id);return url==null?"":url;

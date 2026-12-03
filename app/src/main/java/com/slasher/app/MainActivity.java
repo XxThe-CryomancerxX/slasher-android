@@ -34,7 +34,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends ComponentActivity {
-    private static final int IMPORT_FILE=10,BROWSER=11,MEDIA_PERMISSION=12,NOTIFICATION_PERMISSION=13,OUTPUT_FOLDER=14,ARCHIVE_EXPORT=15,ARCHIVE_IMPORT=16,PLAYLIST_COVER=17;
+    private static final int IMPORT_FILE=10,BROWSER=11,MEDIA_PERMISSION=12,NOTIFICATION_PERMISSION=13,OUTPUT_FOLDER=14,ARCHIVE_EXPORT=15,ARCHIVE_IMPORT=16,PLAYLIST_COVER=17,RECAP_EXPORT=18;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newFixedThreadPool(2);
     private final AtomicBoolean refreshing=new AtomicBoolean(false);
@@ -63,6 +63,10 @@ public final class MainActivity extends ComponentActivity {
     private volatile String pendingUrl;
     private final java.util.concurrent.atomic.AtomicLong resolveSequence=new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong recapSequence=new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong recapAudioSequence=new java.util.concurrent.atomic.AtomicLong();
+    private RecapAudio recapAudio;
+    private File pendingRecapImage;
+    private String pendingRecapScope;
     private boolean active;
     private boolean pageReady;
     private String archivePickerScope;
@@ -75,6 +79,8 @@ public final class MainActivity extends ComponentActivity {
         worker.execute(()->repo.recoverLyricsDownloads());
         LyricsRepository.reschedule(this);
         CapsuleJobService.schedule(this);
+        AppUpdateWorker.schedule(this);
+        recapAudio=new RecapAudio(this,handler,worker,status->event("recapAudio",Jsons.of("status",status)));
         accountScope=AccountStore.scope(this);
         driveAuthorizer=new DriveAuthorizer(this);
         syncCoordinator=new SyncCoordinator(this);
@@ -117,6 +123,7 @@ public final class MainActivity extends ComponentActivity {
         setContentView(web);final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
     }
     private void accountChanged(String message){
+        stopRecapAudio();
         String previous=accountScope,scope=AccountStore.scope(this);
         boolean changed=!scope.equals(previous);
         accountScope=scope;
@@ -216,8 +223,13 @@ public final class MainActivity extends ComponentActivity {
         bars.setAppearanceLightNavigationBars(!palette.dark);
         web.setBackgroundColor(color);
     }
-    @Override protected void onResume(){super.onResume();applySystemTheme();active=true;handler.removeCallbacks(ticker);handler.post(ticker);checkCapsule();reconnectDrive(accountScope,false,false);AppUpdater.get(this).check(false);}
-    @Override protected void onPause(){active=false;handler.removeCallbacks(ticker);super.onPause();}
+    @Override protected void onResume(){super.onResume();applySystemTheme();active=true;handler.removeCallbacks(ticker);handler.post(ticker);checkCapsule();reconnectDrive(accountScope,false,false);AppUpdater.get(this).check(getApplicationContext(),false);}
+    @Override protected void onPause(){active=false;stopRecapAudio();handler.removeCallbacks(ticker);super.onPause();}
+    private void stopRecapAudio(){
+        recapAudioSequence.incrementAndGet();
+        if(recapAudio!=null)recapAudio.stop();
+        event("recapAudio",Jsons.of("status","idle"));
+    }
     @Override protected void onSaveInstanceState(Bundle state){
         state.putString("archivePickerScope",archivePickerScope);
         state.putBoolean("archiveIncludeMedia",archiveIncludeMedia);
@@ -340,6 +352,22 @@ public final class MainActivity extends ComponentActivity {
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);event("state",null);if(request==NOTIFICATION_PERMISSION){checkCapsule();event("capsule",null);}if(request==MEDIA_PERMISSION){scheduleRecoveryScan(AccountStore.scope(this));boolean some=false;for(int r:results)some|=r==PackageManager.PERMISSION_GRANTED;if(!some)error("A biblioteca continua disponível para downloads e arquivos escolhidos por você. Permita acesso à mídia nas configurações do Android para ver outros arquivos.");}}
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==RECAP_EXPORT){
+            File image=pendingRecapImage;
+            String scope=pendingRecapScope;
+            pendingRecapImage=null;pendingRecapScope=null;
+            if(result==RESULT_OK&&image!=null&&data!=null&&data.getData()!=null&&AccountStore.scope(this).equals(scope)){
+                Uri target=data.getData();
+                worker.execute(()->{
+                    try(java.io.OutputStream output=getContentResolver().openOutputStream(target)){
+                        if(output==null)throw new java.io.IOException();
+                        java.nio.file.Files.copy(image.toPath(),output);
+                        error("Imagem salva.");
+                    }catch(java.io.IOException|SecurityException unavailable){error("Não foi possível salvar a imagem.");}
+                });
+            }
+            return;
+        }
         if(request==OUTPUT_FOLDER){if(result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();try{int flags=data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);if(flags!=(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION))throw new SecurityException();getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);worker.execute(()->{try{new OutputStorage(this).saveTree(uri);repo.retryExports();event("state",null);}catch(Exception failure){error("Não foi possível salvar nessa pasta. Escolha uma pasta com acesso de leitura e gravação.");}});}catch(Exception denied){error("Não foi possível manter acesso à pasta. Selecione-a novamente.");}return;}
         if(request==ARCHIVE_EXPORT||request==ARCHIVE_IMPORT){
             handleArchivePickerResult(request,result,data);
@@ -450,6 +478,33 @@ public final class MainActivity extends ComponentActivity {
         ArtworkStore.enrich(this,result);
         return result;
     }
+    private void openRecapExport(String scope,File image,boolean save){
+        if(!active||isDestroyed()||!scope.equals(AccountStore.scope(this)))return;
+        try{
+            if(save){
+                if(pendingRecapImage!=null)return;
+                Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("image/png").putExtra(Intent.EXTRA_TITLE,"Slasher-retrospectiva.png");
+                startActivityForResult(picker,RECAP_EXPORT);
+                pendingRecapImage=image;pendingRecapScope=scope;
+            }else{
+                Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".updates",image);
+                Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(android.content.ClipData.newRawUri("Retrospectiva Slasher",uri));
+                startActivity(Intent.createChooser(send,"Compartilhar retrospectiva"));
+            }
+        }catch(RuntimeException unavailable){error("Nenhum aplicativo disponível para esta ação.");}
+    }
+    private JSONArray coverTracks(JSONArray items){
+        JSONArray covers=new JSONArray();
+        if(items!=null)for(int i=0;i<items.length();i++){
+            JSONObject item=items.optJSONObject(i);
+            JSONObject first=item==null?null:item.optJSONObject("firstTrack");
+            if(first!=null)covers.put(first);
+        }
+        return covers;
+    }
     public final class Bridge {
         @JavascriptInterface public String getAppUpdateState(){
             return AppUpdater.get(MainActivity.this).state().toString();
@@ -457,7 +512,25 @@ public final class MainActivity extends ComponentActivity {
         @JavascriptInterface public String setAppUpdateFeed(String url){
             return AppUpdater.get(MainActivity.this).configure(url).toString();
         }
-        @JavascriptInterface public void checkAppUpdate(){AppUpdater.get(MainActivity.this).check(true);}
+        @JavascriptInterface public void checkAppUpdate(){
+            AppUpdater.get(MainActivity.this).check(getApplicationContext(),true);
+        }
+        @JavascriptInterface public void manageUpdateNotifications(){
+            handler.post(()->{
+                if(!active||isFinishing()||isDestroyed())return;
+                if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED
+                        && !getPreferences(MODE_PRIVATE).getBoolean("askedUpdateNotifications",false)){
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("askedUpdateNotifications",true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFICATION_PERMISSION);
+                    return;
+                }
+                UpdateNotifications.manager(MainActivity.this);
+                Intent intent=new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())
+                        .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,UpdateNotifications.CHANNEL);
+                try{startActivity(intent);}catch(RuntimeException unavailable){error("Abra os ajustes de notificações do Android.");}
+            });
+        }
         @JavascriptInterface public void downloadAppUpdate(){AppUpdater.get(MainActivity.this).download();}
         @JavascriptInterface public void installAppUpdate(){
             handler.post(()->{
@@ -502,7 +575,7 @@ public final class MainActivity extends ComponentActivity {
             }catch(Exception invalid){return Jsons.of("ok",false,"error","Não foi possível salvar as preferências de leitura.").toString();}
         }
         @JavascriptInterface public String getMusicState(){
-            try{String scope=AccountStore.scope(MainActivity.this);JSONObject state=new MusicRepository(MainActivity.this,scope).state();DownloadRepository.put(state,"accountScope",scope);JSONArray tracks=state.optJSONArray("tracks");thumbnails.registerSaved(state.optJSONArray("onlineTracks"));
+            try{String scope=AccountStore.scope(MainActivity.this);JSONObject state=new MusicRepository(MainActivity.this,scope).state();DownloadRepository.put(state,"accountScope",scope);JSONArray tracks=state.optJSONArray("tracks");if(scope.equals(AccountStore.scope(MainActivity.this))){thumbnails.registerSaved(state.optJSONArray("onlineTracks"));thumbnails.registerSaved(coverTracks(state.optJSONArray("playlists")));}
                 for(String field:new String[]{"tracks","onlineTracks","suggestions"}){JSONArray rows=state.optJSONArray(field);if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row!=null)ArtworkStore.enrich(MainActivity.this,row);}}
                 JSONObject now=Jsons.object(hubPlaybackState);if(!now.optBoolean("connected"))now=PlaybackService.nowPlaying();if(!scope.equals(now.optString("scope")))now=new JSONObject();ArtworkStore.enrich(MainActivity.this,now);DownloadRepository.put(state,"nowPlaying",now);DownloadRepository.put(state,"continueListening",continueListening(scope));indexMusic(tracks);return state.toString();
             }catch(Exception failure){JSONObject answer=new JSONObject();DownloadRepository.put(answer,"error","Não foi possível carregar suas músicas.");return answer.toString();}
@@ -516,6 +589,10 @@ public final class MainActivity extends ComponentActivity {
                 String kind=request.optString("kind","tracks");
                 result="duplicates".equals(kind)?new LibraryActions(MainActivity.this,scope).groupDuplicates(request.optInt("offset"),request.optInt("limit",50)):new MusicRepository(MainActivity.this,scope).page(kind,request.optString("query"),request.optString("sort","title"),request.optInt("offset"),request.optInt("limit",50));
                 JSONArray items=result.optJSONArray("items");if(items!=null)for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item!=null)ArtworkStore.enrich(MainActivity.this,item);}
+                JSONObject collection=result.optJSONObject("collection");
+                JSONArray covers=coverTracks(items);
+                if(collection!=null&&collection.optJSONObject("firstTrack")!=null)covers.put(collection.optJSONObject("firstTrack"));
+                if(scope.equals(AccountStore.scope(MainActivity.this)))thumbnails.registerSaved(covers);
             }catch(Exception failure){result=Jsons.of("error","Não foi possível carregar esta parte da biblioteca.");}
             Jsons.put(result,"requestId",requestId);Jsons.put(result,"scope",scope);event("musicPage",result);
             });
@@ -607,6 +684,41 @@ public final class MainActivity extends ComponentActivity {
                     Jsons.put(reply,"error","Não foi possível abrir a retrospectiva. Tente novamente.");
                 }
                 if(request==recapSequence.get()&&scope.equals(AccountStore.scope(MainActivity.this)))event("listeningRecap",reply);
+            });
+        }
+        @JavascriptInterface public void startRecapAudio(String scope,String key){
+            if(!AccountStore.scope(MainActivity.this).equals(scope)||key==null||!key.matches("(?:youtube:[A-Za-z0-9_-]{11}|(?:file|legacy):[a-f0-9]{64})"))return;
+            long token=recapAudioSequence.incrementAndGet();
+            worker.execute(()->{
+                JSONObject track=null;
+                try{track=new LibraryStore(MainActivity.this,scope).track(key);}catch(RuntimeException unavailable){}
+                JSONObject ready=track;
+                handler.post(()->{
+                    if(!active||isDestroyed()||token!=recapAudioSequence.get()||!scope.equals(AccountStore.scope(MainActivity.this)))return;
+                    if(ready==null)event("recapAudio",Jsons.of("status","unavailable"));
+                    else recapAudio.start(scope,ready);
+                });
+            });
+        }
+        @JavascriptInterface public void muteRecapAudio(boolean muted){handler.post(()->recapAudio.mute(muted));}
+        @JavascriptInterface public void endRecapAudio(){handler.post(MainActivity.this::stopRecapAudio);}
+        @JavascriptInterface public void exportRecapImage(String scope,String png,boolean save){
+            if(!AccountStore.scope(MainActivity.this).equals(scope)||png==null||png.length()>2_800_000)return;
+            artworkWorker.execute(()->{
+                try {
+                    byte[] bytes=android.util.Base64.decode(png,android.util.Base64.DEFAULT);
+                    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
+                    bounds.inJustDecodeBounds=true;
+                    android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,bounds);
+                    if(bounds.outWidth!=1080||bounds.outHeight!=1920||!"image/png".equals(bounds.outMimeType))throw new java.io.IOException();
+                    File folder=new File(getCacheDir(),"recap-exports");
+                    if(!folder.isDirectory()&&!folder.mkdirs())throw new java.io.IOException();
+                    File[] expired=folder.listFiles(file->file.lastModified()<System.currentTimeMillis()-86_400_000L);
+                    if(expired!=null)for(File file:expired)file.delete();
+                    File image=File.createTempFile("Slasher-", ".png",folder);
+                    java.nio.file.Files.write(image.toPath(),bytes);
+                    handler.post(()->openRecapExport(scope,image,save));
+                }catch(Exception unavailable){error("Não foi possível preparar a imagem.");}
             });
         }
         @JavascriptInterface public void shareListeningRecap(String scope,String text){

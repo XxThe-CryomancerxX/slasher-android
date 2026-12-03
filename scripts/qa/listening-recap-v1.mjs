@@ -87,6 +87,32 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#recap-dialog").hidden'), true);
   assert.doesNotMatch(await view.evaluate('document.querySelector("#recap-stage").textContent'), /Vento no cais/);
   console.log('PASS monthly story, swipes, keyboard, empty period, and stale account isolation');
+
+  await view.evaluate(`
+    SlasherNative.startRecapAudio = (...args) => window.soundtrack = args;
+    SlasherNative.muteRecapAudio = muted => window.soundtrackMuted = muted;
+    SlasherNative.endRecapAudio = () => window.soundtrackEnded = true;
+    SlasherNative.exportRecapImage = (scope, data, save) => window.exported = {scope, data, save};
+    document.querySelector('#recap-period').value = '2025-06';
+    document.querySelector('#recap-open').click();
+    const topTracks = [{...window.recapPayload.topTracks[0], trackKey: 'youtube:aaaaaaaaaaa'}];
+    window.deliver(window.recapRequests.at(-1), {...window.recapPayload, period:'2025-06', topTracks});
+  `);
+  assert.equal(await view.evaluate('window.soundtrack[1]'), 'youtube:aaaaaaaaaaa');
+  await view.evaluate(`
+    document.querySelector('#recap-audio').click();
+    document.querySelector('#recap-next').click();
+    document.querySelector('#recap-export').click();
+    [...document.querySelectorAll('.recap-export-actions button')].find(button => button.textContent === 'Compartilhar').click();
+  `);
+  assert.equal(await view.evaluate('window.soundtrackMuted'), true);
+  assert.equal(await view.evaluate('window.exported.save'), false);
+  const bytes = Buffer.from(await view.evaluate('window.exported.data'), 'base64');
+  assert.equal(bytes.readUInt32BE(16), 1080);
+  assert.equal(bytes.readUInt32BE(20), 1920);
+  await view.evaluate('window.soundtrackEnded = false; window.onSlasherBack()');
+  await until(() => view.evaluate('window.soundtrackEnded'), 'soundtrack stops on Android Back');
+  console.log('PASS soundtrack controls and portrait PNG share preview');
 } finally {
   await view.close();
 }

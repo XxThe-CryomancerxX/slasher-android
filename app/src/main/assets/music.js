@@ -29,7 +29,11 @@
   };
   function button(text, action, cls = 'text-button', iconName) { const b = n('button', cls, iconName ? undefined : text); b.type = 'button'; if (iconName) { b.append(svg(iconName)); b.setAttribute('aria-label', text); b.title = text; } b.addEventListener('click', action); return b; }
   function call(method, ...args) { try { if (!bridge || typeof bridge[method] !== 'function') { ui.toast('Abra o APK atualizado do Slasher para usar sua música.'); return null; } return bridge[method](...args); } catch (_) { ui.toast('Não foi possível concluir a ação. Tente de novo.'); return null; } }
-  function mutate(method, ...args) { mutationError = ''; const raw = call(method, ...args); if (raw === null) { mutationError = 'Não foi possível concluir a ação.'; return null; } try { const answer = JSON.parse(raw); if (!answer.ok) { mutationError = answer.error || 'Não foi possível salvar a alteração.'; ui.toast(mutationError); return null; } read(true); if (method === 'libraryAction' && JSON.parse(args[0]).action === 'favorite') {
+  function mutate(method, ...args) { mutationError = ''; const raw = call(method, ...args); if (raw === null) { mutationError = 'Não foi possível concluir a ação.'; return null; } try { const answer = JSON.parse(raw); if (!answer.ok) { mutationError = answer.error || 'Não foi possível salvar a alteração.'; ui.toast(mutationError); return null; } read(true);
+    if (['addToCollection','removeFromCollection','moveCollectionTrack','createCollection','renameCollection','customizePlaylist','deleteCollection'].includes(method)
+        && ['playlist','album'].includes(tab) && paged.status === 'ready'
+        && (paged.kind.startsWith('collection:') || ['playlists','albums'].includes(paged.kind))) requestPage(paged.kind);
+    if (method === 'libraryAction' && JSON.parse(args[0]).action === 'favorite') {
     dailyMix.status = 'idle'; if (tab === 'suggestions' && location.hash.startsWith('#musica')) loadDailyMix();
   } return answer; } catch (_) { mutationError = 'Não foi possível confirmar a alteração. Atualize a lista.'; ui.toast(mutationError); return null; } }
   function empty(title, description, actionText, action) { const box = n('div', 'empty-state music-empty'); const copy = n('div'); copy.append(n('h3', '', title), n('p', '', description)); box.append(copy); if (actionText) box.append(button(actionText, action)); return box; }
@@ -51,7 +55,16 @@
       /^https:\/\/slasher\.local\/playlist-cover\/[a-f0-9]{64}\/[a-f0-9]{64}\/\d{1,19}$/.test(track.coverPath) ? track.coverPath : '';
     const path = playlistCover || image || thumbnail;
     const fallback = () => { box.replaceChildren(svg('record')); box.classList.add('is-fallback'); };
-    if (path) { const image = n('img'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; image.referrerPolicy = 'no-referrer'; image.addEventListener('error', fallback, { once: true }); image.src = path; box.append(image); } else fallback();
+    if (path) {
+      const art = n('img');
+      art.alt = ''; art.loading = 'lazy'; art.decoding = 'async'; art.referrerPolicy = 'no-referrer';
+      if (path === image && thumbnail) art.addEventListener('error', () => {
+        art.addEventListener('error', fallback, { once: true });
+        art.src = thumbnail;
+      }, { once: true });
+      else art.addEventListener('error', fallback, { once: true });
+      art.src = path; box.append(art);
+    } else fallback();
     return box;
   }
   function read(force = false) {
@@ -176,6 +189,13 @@
     if(items.length>200)items=items.slice(-200);
     paged={...paged,status:'ready',items,total:Math.max(0,Number(result.total)||0),nextOffset:Number.isInteger(result.nextOffset)?result.nextOffset:-1,revision:result.revision,requestId:''};
     if(['playlists','albums'].includes(paged.kind)){const field=paged.kind;const map=new Map(data[field].map(c=>[c.id,c]));for(const c of items){map.set(c.id,c);knownCollections.set(c.id,c);}data[field]=[...map.values()];}
+    if (result.collection?.id === selected && paged.kind === 'collection:' + selected) {
+      const item = result.collection;
+      knownCollections.set(item.id, item);
+      const group = item.type === 'playlist' ? 'playlists' : 'albums';
+      data[group] = data[group].map(row => row.id === item.id ? item : row);
+      $('#music-collection-cover').replaceChildren(collectionArt(item, tracks()));
+    }
     renderMusicPage();
   }
   function savedOptions(track) {
@@ -235,6 +255,7 @@
     }catch(_){toggle.disabled=true;$('#music-offline-status').textContent='Não foi possível atualizar os downloads desta playlist.';}
   }
   function collectionArt(item, trackMap) {
+    if (item.type === 'playlist') return cover(item.coverPath ? item : item.firstTrack);
     return cover(item.coverPath ? item : collectionUris(item).map(uri => trackMap.get(uri)).find(Boolean) || item);
   }
   function collectionCard(item, map) {

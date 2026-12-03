@@ -14,6 +14,59 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class PlaylistArtworkTest {
+    @Test public void loadsEmbeddedArtworkForALocalLeadOnFirstDisplay() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig(false)) {
+            String scope = rig.profile("playlist-embedded-cover");
+            MusicRepository music = new MusicRepository(rig.context, scope);
+            String id = music.createCollection("playlist", "Faixa local").getString("id");
+            Uri audio = rig.uri(rig.fixture());
+            assertTrue(music.addToCollection(id, audio.toString()).getBoolean("ok"));
+            JSONObject first = firstPlaylist(new LibraryStore(rig.context, scope)).getJSONObject("firstTrack");
+            WebResourceResponse art = ArtworkStore.intercept(rig.context, Uri.parse(first.getString("artworkPath")));
+            assertEquals(200, art.getStatusCode());
+            try (InputStream input = art.getData()) {
+                Bitmap bitmap = BitmapFactory.decodeStream(input);
+                assertNotNull(bitmap);
+                bitmap.recycle();
+            }
+        }
+    }
+
+    @Test public void automaticCoverFollowsSavedOrderAndRestoresAfterRemovingCustomCover() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig(false)) {
+            String scope = rig.profile("playlist-auto-cover");
+            LibraryStore library = new LibraryStore(rig.context, scope);
+            MusicRepository music = new MusicRepository(rig.context, scope);
+            String id = music.createCollection("playlist", "Ordem salva").getString("id");
+            String noArt = "https://www.youtube.com/watch?v=aaaaaaaaaaa";
+            String art = "https://www.youtube.com/watch?v=bbbbbbbbbbb";
+            String thumbnail = "https://slasher.local/thumbnail/bbbbbbbbbbb";
+            library.mutate("track.upsert", Jsons.of("uri", noArt, "title", "Sem capa"));
+            library.mutate("track.upsert", Jsons.of("uri", art, "title", "Com capa", "thumbnailPath", thumbnail));
+            assertEquals("", autoThumbnail(library));
+            assertTrue(music.addToCollection(id, noArt).getBoolean("ok"));
+            assertTrue(music.addToCollection(id, art).getBoolean("ok"));
+            assertEquals("", autoThumbnail(library));
+            assertTrue(music.moveCollectionTrack(id, art, -1).getBoolean("ok"));
+            assertEquals(thumbnail, autoThumbnail(library));
+            PlaylistArtwork.save(rig.context, scope, id, image(rig, Color.BLUE));
+            assertFalse(firstPlaylist(library).getString("coverPath").isEmpty());
+            PlaylistArtwork.remove(rig.context, scope, id);
+            assertEquals(thumbnail, autoThumbnail(library));
+            assertTrue(music.removeFromCollection(id, art).getBoolean("ok"));
+            assertEquals("", autoThumbnail(library));
+        }
+    }
+
+    private static JSONObject firstPlaylist(LibraryStore library) throws Exception {
+        return library.page("playlists", "", "name", 0, 1).getJSONArray("items").getJSONObject(0);
+    }
+
+    private static String autoThumbnail(LibraryStore library) throws Exception {
+        JSONObject first = firstPlaylist(library).optJSONObject("firstTrack");
+        return first == null ? "" : first.optString("thumbnailPath");
+    }
+
     @Test public void coverAndDescriptionPersistAndCoverIsScopedToItsAccount() throws Exception {
         try (PlaybackTestRig rig = new PlaybackTestRig(false)) {
             String scope = rig.profile("playlist-cover");
