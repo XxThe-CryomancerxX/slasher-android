@@ -6,7 +6,7 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Instalar
 
-Baixe o APK em [Slasher Updates](https://github.com/gabrielcamargoleme19-cloud/slasher-updates/releases/latest). Requer Android 8.0/API 26 ou
+Baixe o APK em [Slasher Updates](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest). Requer Android 8.0/API 26 ou
 superior e Android System WebView atualizado. Permita a instalação pela aplicação usada para abrir o arquivo.
 O APK usa uma assinatura local de teste; não é um pacote preparado para publicar
 na Play Store. O identificador é `com.slasher.app` e não substitui o Snaptube.
@@ -196,13 +196,13 @@ um intervalo de seis horas depois de uma consulta bem-sucedida. Você também po
 tocar em **Verificar** a qualquer momento. Para instalar, permita que o Slasher
 abra o instalador se o Android solicitar essa autorização e confirme a instalação.
 
-O catálogo padrão fica em [Slasher Updates no GitHub](https://github.com/gabrielcamargoleme19-cloud/slasher-updates/releases).
+O catálogo padrão fica em [Slasher Updates no GitHub](https://github.com/XxThe-CryomancerxX/slasher-updates/releases).
 Para publicar uma próxima versão, aumente o `versionCode`, use a mesma chave
 de assinatura e prepare os arquivos com o endereço da tag da nova versão:
 
 ```sh
 VERSION=3.4.0
-REPO=gabrielcamargoleme19-cloud/slasher-updates
+REPO=XxThe-CryomancerxX/slasher-updates
 python3 scripts/package-release.py \
   --apk "app/build/outputs/apk/release/Slasher-${VERSION}.apk" \
   --update-apk-url "https://github.com/${REPO}/releases/download/v${VERSION}/Slasher-${VERSION}.apk"
