@@ -6,6 +6,7 @@
 - Verified test accounts can restore a session after restarting the app. Refresh credentials rotate and are stored using an Android Keystore key. Reusing an old refresh credential, signing out, or resetting the password revokes the affected sessions.
 - The verification dialog shows the resend cooldown. The standard Google account and Drive features are available in the public app.
 - Background lyrics requests retain Android's retry delay. If the scheduler reaches its quota, queued requests stay available for a later retry instead of crashing the app.
+- On Android 15 and later, the main app header and navigation stay clear of the system bars, keeping the account and settings buttons accessible.
 
 ## 3.5.0
 

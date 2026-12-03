@@ -2,12 +2,19 @@
 package com.slasher.app;
 
 import android.content.Context;
+import android.os.Build;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.*;
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * End-to-end release journey test exercising the main user flows:
@@ -45,6 +52,25 @@ public class ReleaseJourneyTest {
         String guestScope = AccountStore.scope(context);
         assertNotNull(guestScope);
         assertEquals("guest",guestScope);
+    }
+
+    @Test public void mainWebViewLeavesSystemBarsClear() {
+        assumeTrue(Build.VERSION.SDK_INT >= 35);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        scenario.onActivity(activity -> {
+            ViewGroup content = activity.findViewById(android.R.id.content);
+            WebView web = content.getChildAt(0) instanceof WebView direct
+                    ? direct : (WebView) ((ViewGroup) content.getChildAt(0)).getChildAt(0);
+            WindowInsetsCompat windowInsets = ViewCompat.getRootWindowInsets(web);
+            assertNotNull(windowInsets);
+            Insets system = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            int[] location = new int[2];
+            web.getLocationInWindow(location);
+            assertTrue("The app header overlaps the status bar", location[1] >= system.top);
+            assertTrue("The app navigation overlaps the Android navigation bar",
+                    location[1] + web.getHeight() <= activity.getWindow().getDecorView().getHeight() - system.bottom);
+        });
     }
 
     @Test

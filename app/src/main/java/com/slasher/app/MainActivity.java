@@ -21,9 +21,13 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.io.File;
@@ -48,6 +52,7 @@ public final class MainActivity extends ComponentActivity {
     private final AtomicBoolean recoveryScanning=new AtomicBoolean(false);
     private final AtomicBoolean artworkIndexing=new AtomicBoolean(false);
     private WebView web;
+    private FrameLayout webContainer;
     private DownloadRepository repo;
     private GoogleSignInController googleSignIn;
     private DriveAuthorizer driveAuthorizer;
@@ -120,7 +125,22 @@ public final class MainActivity extends ComponentActivity {
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){if(request.getUrl().toString().startsWith("file:///android_asset/"))return false;openBrowserInternal(request.getUrl().toString());return true;}
             @Override public void onPageFinished(WebView view,String url){if(url.split("#",2)[0].equals("file:///android_asset/index.html")){pageReady=true;event("state",null);openPendingCapsule();if(pendingUrl!=null){JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}}}
         });
-        setContentView(web);final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
+        attachWebView();
+        final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
+    }
+    private void attachWebView() {
+        webContainer = new FrameLayout(this);
+        webContainer.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 35) {
+            int systemArea = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+            ViewCompat.setOnApplyWindowInsetsListener(webContainer, (view, insets) -> {
+                Insets area = insets.getInsets(systemArea);
+                view.setPadding(area.left, area.top, area.right, area.bottom);
+                return new WindowInsetsCompat.Builder(insets).setInsets(systemArea, Insets.NONE).build();
+            });
+        }
+        setContentView(webContainer);
     }
     private void accountChanged(String message){
         stopRecapAudio();
@@ -221,6 +241,7 @@ public final class MainActivity extends ComponentActivity {
                 androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
         bars.setAppearanceLightStatusBars(!palette.dark);
         bars.setAppearanceLightNavigationBars(!palette.dark);
+        webContainer.setBackgroundColor(color);
         web.setBackgroundColor(color);
     }
     @Override protected void onResume(){super.onResume();applySystemTheme();active=true;handler.removeCallbacks(ticker);handler.post(ticker);checkCapsule();reconnectDrive(accountScope,false,false);AppUpdater.get(this).check(getApplicationContext(),false);}
