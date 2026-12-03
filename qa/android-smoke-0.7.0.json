@@ -1,0 +1,42 @@
+{
+  "testedAt": "2026-11-03T13:46:29.509Z",
+  "device": "isolated Android 34 emulator",
+  "checks": [
+    {
+      "name": "Native state contract and app version",
+      "result": "PASS"
+    },
+    {
+      "name": "Non-HTTP, credential-bearing and whitespace URLs rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "Settings validation and concurrency bounds",
+      "result": "PASS"
+    },
+    {
+      "name": "Direct media link resolves with real format",
+      "result": "PASS"
+    },
+    {
+      "name": "Concurrency queue and duplicate protection",
+      "result": "PASS"
+    },
+    {
+      "name": "Cancel releases queue; file completes with expected size and library entry",
+      "result": "PASS"
+    },
+    {
+      "name": "HTTP 404 is a failed task with actual server diagnostic",
+      "result": "PASS"
+    },
+    {
+      "name": "Explicit file deletion removes queue and library entry",
+      "result": "PASS"
+    }
+  ],
+  "version": "0.7.0",
+  "buildVariant": "release",
+  "apkSha256": "2a88935270245053ad7bfe9f06a8a28991ed61545b89dfe90ac0bc4d753269f3",
+  "harnessSha256": "b0c008745938c01e7fd64b93888050adf95adb69e36a506e0009608f3c1bb5f0"
+}

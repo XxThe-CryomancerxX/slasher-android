@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "assertions": 36,
+  "scope": "Actual production file matching and music repository; Android preference/library doubles. No native decoder or Samsung rendering claim.",
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "207231ec0d36d1998f4c17d83ed3be237ed34b3e9752626c7fab35a71c3ef5ce",
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "app/src/main/java/com/slasher/app/DownloadedAudio.java": "7af344a904b6ae10967e9e78ba710d5f1997914980bd42c33a2482267facf1d9"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "testedAt": "2026-11-04T11:27:09.213415+00:00",
+  "result": "PASS",
+  "probes": [
+    {
+      "endpoint": "/api/get",
+      "query": {
+        "track_name": "I Want to Live",
+        "artist_name": "Borislav Slavov",
+        "duration": "233"
+      },
+      "httpStatus": 200,
+      "responseSha256": "9f5eebaf8dc11d42966c7a412a97d4b8176b843b1c5d44f862f0609c4b8bb820",
+      "metadata": {
+        "id": 3396226,
+        "trackName": "I Want to Live",
+        "artistName": "Borislav Slavov",
+        "albumName": "Baldur's Gate 3 (Original Game Soundtrack)",
+        "duration": 233.0,
+        "instrumental": false
+      },
+      "plainCharacters": 1041,
+      "syncedLines": 47
+    }
+  ],
+  "lyricsContentStored": false,
+  "note": "Read-only provider availability probe. No lyrics saved or printed."
+}

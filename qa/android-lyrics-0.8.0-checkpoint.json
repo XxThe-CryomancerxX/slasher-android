@@ -1,0 +1,65 @@
+{
+  "result": "FAIL",
+  "testedAt": "2026-11-04T11:49:09.869Z",
+  "version": "0.8.0",
+  "apkSha256": "e8d9c76dcded2e2f986dd55b7be87bc25ef7019438aad92af553e1f67333e1e3",
+  "checks": [
+    {
+      "name": "Upgrade retains settings, downloaded files, albums and ordered playlists while defaulting automatic lyrics on",
+      "result": "PASS"
+    },
+    {
+      "name": "Completed music download automatically retrieves timed lyrics through real LRCLIB before the player is opened",
+      "result": "PASS"
+    },
+    {
+      "name": "Disabling automatic lyrics prevents a newly completed audio file from entering the lookup queue",
+      "result": "PASS"
+    },
+    {
+      "name": "The native editor saves original timestamped LRC as a manual override with real synced status",
+      "result": "PASS"
+    },
+    {
+      "name": "Paused lyrics remain stable and native seeking selects the line matching actual media position",
+      "result": "PASS"
+    },
+    {
+      "name": "Half-second offset persists and tapping a timed line seeks to its adjusted media time; reset restores zero",
+      "result": "PASS"
+    },
+    {
+      "name": "Real playback advances the active lyric line and the reader play/pause controls operate the service",
+      "result": "PASS"
+    },
+    {
+      "name": "Manual scrolling suspends follow and the explicit follow action returns to the current line",
+      "result": "PASS"
+    },
+    {
+      "name": "Explicit lookup works with automatic search disabled, and plain manual text is clearly marked unsynchronized",
+      "result": "PASS"
+    },
+    {
+      "name": "Removing saved lyrics preserves the audio and permits a later explicit search",
+      "result": "PASS"
+    },
+    {
+      "name": "Reader next/previous actions use each song’s own lyrics rather than retaining the preceding text",
+      "result": "PASS"
+    },
+    {
+      "name": "Opening or leaving the lyrics screen preserves real background playback",
+      "result": "PASS"
+    },
+    {
+      "name": "Manual lyrics survive process restart and render from local cache with airplane mode enabled",
+      "result": "PASS"
+    },
+    {
+      "name": "The timed reader retains48dp controls within320dp portrait and landscape window bounds",
+      "result": "PASS"
+    }
+  ],
+  "error": "Error: Command failed: rtk proxy adb -s emulator-5556 shell sha256sum /sdcard/Android/data/com.slasher.app/files/Download/f7510c14_Lyrics automatic 1793792792091.mp3\nsha256sum: /sdcard/Android/data/com.slasher.app/files/Download/f7510c14_Lyrics: No such file or directory\nsha256sum: automatic: No such file or directory\nsha256sum: 1793792792091.mp3: No such file or directory\n\n    at genericNodeError (node:internal/errors:986:15)\n    at wrappedFn (node:internal/errors:540:14)\n    at checkExecSyncError (node:child_process:943:11)\n    at execFileSync (node:child_process:979:15)\n    at adb (file:///home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-lyrics-smoke.mjs:9:19)\n    at file:///home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-lyrics-smoke.mjs:108:135"
+}

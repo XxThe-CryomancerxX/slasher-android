@@ -1,0 +1,49 @@
+{
+  "version": "0.10.0",
+  "result": "PASS",
+  "validatedAtUtc": "2026-11-06T02:28:24.773210+00:00",
+  "releaseApkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+  "native": {
+    "report": "qa/android-online-music-0.10.0.json",
+    "checks": 13,
+    "result": "PASS",
+    "strictOnlineOnlySourceVerified": true,
+    "mediaBytesUnchanged": true
+  },
+  "browserChecks": 119,
+  "hostAssertions": {
+    "music": 492,
+    "onlineMonthly": 83,
+    "streamClock": 37,
+    "auth": 72,
+    "lyrics": 168
+  },
+  "build": {
+    "debug": "PASS",
+    "release": "PASS",
+    "lintErrors": 0,
+    "lintWarnings": 10
+  },
+  "cleanSource": {
+    "productionInputs": 95,
+    "apkEntriesMatched": 140,
+    "sameV2Signer": true,
+    "report": "qa/source-bundle-0.10.0-final.json"
+  },
+  "google": {
+    "clientConfigured": true,
+    "interactiveLoginTested": false,
+    "reason": "AOSP emulator has no Google Play Services; supplied Web client ID embedded. Google-side Android/certificate registration not independently verified.",
+    "setup": "docs/GOOGLE-SIGNIN-SETUP-0.10.0.md"
+  },
+  "limits": [
+    "No physical listening/frame-rate measurement.",
+    "Native Views tested on software API26; browser UI separately tested in Chrome.",
+    "Monthly tracking starts with this release; no past listening time invented."
+  ],
+  "cleanup": {
+    "ownedEmulator": "emulator-5558",
+    "shutdownRequested": true,
+    "otherDevicesUntouched": true
+  }
+}

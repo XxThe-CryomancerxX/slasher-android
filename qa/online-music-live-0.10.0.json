@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "signedAddressRedacted": true,
+  "mime": "audio/mp4",
+  "bitrate": 130171,
+  "source": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "streamHost": "rr2---sn-mu0gcvcg-8j2l.googlevideo.com",
+  "operation": "metadata-and-address-resolution-only",
+  "durationMs": 19000,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "app/src/main/java/com/slasher/app/OnlineAudioResolver.java": "9d159b70a1095c02a6b33ba99d22b6c4dfa8df91dcc1478a319556abf7ca9123",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "6f44c6c0cecc1907e58ec6430f51e10dadf165d0cb23481a2f3a40a89663d7da",
+    "app/src/main/java/com/slasher/app/ListeningHistory.java": "cbae3116a54ad9b227ff9f9e62faf1c48cbfcbb36a585dfd0f26167c3b0b7bee",
+    "app/src/main/java/com/slasher/app/MediaResolver.java": "824cd1c676795d11fc47d71ac0530d8d6697b38ccdb1651fe8a67868ebfd334e"
+  },
+  "scope": "Actual production sources against Android preferences/library stubs; NewPipe pinned production classes. No Android UI or full public media payload is downloaded."
+}

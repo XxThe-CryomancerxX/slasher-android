@@ -1,0 +1,2 @@
+{"file": "cover-output.mp3", "decoder": "libmpg123.so.0", "sampleRate": 44100, "channels": 1, "bitrateKbps": 320, "id3Bytes": 5266, "decodedDurationSeconds": 2.0376, "rmsAmplitude": 2801.94, "result": "PASS"}
+1 genuine MP3 outputs independently decoded

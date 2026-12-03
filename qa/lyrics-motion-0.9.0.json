@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "assertions": 38,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/LyricsFollowMotion.java": "6911686f656c337a43ed9222d7c9f32bc85deee21790d66a286e84dea14c0777",
+    "app/src/main/java/com/slasher/app/LyricsDocument.java": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f"
+  },
+  "scope": "Production motion gate and production LRC-clock transitions; no native frame-rate or physical-device claim",
+  "nominalDurationMs": 220,
+  "curve": "cubic-bezier(0.23,1,0.32,1)",
+  "fixtureLyrics": "Original four-line test only"
+}

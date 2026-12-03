@@ -1,0 +1,80 @@
+[
+  {
+    "file": "third_party/source/NewPipeExtractor-v0.26.5.tar.gz",
+    "source": "https://codeload.github.com/TeamNewPipe/NewPipeExtractor/tar.gz/refs/tags/v0.26.5",
+    "sha256": "3de58d634737399ab0bc2da256aeee7b2940a4c4494e7f3d43b8ee98aa3a583e",
+    "bytes": 34074938
+  },
+  {
+    "file": "third_party/licenses/NewPipeExtractor-GPL-3.0.txt",
+    "source": "https://raw.githubusercontent.com/TeamNewPipe/NewPipeExtractor/v0.26.5/LICENSE",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "bytes": 35149
+  },
+  {
+    "file": "third_party/licenses/jsoup-MIT.txt",
+    "source": "https://raw.githubusercontent.com/jhy/jsoup/jsoup-1.22.2/LICENSE",
+    "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1",
+    "bytes": 1102
+  },
+  {
+    "file": "third_party/licenses/protobuf-BSD.txt",
+    "source": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v35.1/LICENSE",
+    "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+    "bytes": 1732
+  },
+  {
+    "file": "third_party/licenses/Rhino-MPL-2.0-and-notices.txt",
+    "source": "https://raw.githubusercontent.com/mozilla/rhino/Rhino1_8_1_Release/LICENSE.txt",
+    "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951",
+    "bytes": 16780
+  },
+  {
+    "file": "third_party/licenses/Apache-2.0.txt",
+    "source": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "bytes": 11358
+  },
+  {
+    "file": "third_party/source/nanojson-e9d656d-sources.jar",
+    "source": "https://jitpack.io/com/github/TeamNewPipe/nanojson/e9d656ddb49a412a5a0a5d5ef20ca7ef09549996/nanojson-e9d656ddb49a412a5a0a5d5ef20ca7ef09549996-sources.jar",
+    "sha256": "a4ac5f0d7163220039527b45cc846df44e66a3293ac10af85a2d35b204a8e82d",
+    "bytes": 29880
+  },
+  {
+    "file": "third_party/source/jsoup-1.22.2-sources.jar",
+    "source": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.22.2/jsoup-1.22.2-sources.jar",
+    "sha256": "3aed3e38ec1e0373eb6755213b01d197802f858850bce20e63d99c93e08818bc",
+    "bytes": 271783
+  },
+  {
+    "file": "third_party/source/jsr305-3.0.2-sources.jar",
+    "source": "https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2-sources.jar",
+    "sha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b",
+    "bytes": 18102
+  },
+  {
+    "file": "third_party/source/protobuf-javalite-4.35.1-sources.jar",
+    "source": "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-javalite/4.35.1/protobuf-javalite-4.35.1-sources.jar",
+    "sha256": "de71721d787177c241461f8c4b36ae16394bffeb1e7dcbc0a85e76a5d943b124",
+    "bytes": 461109
+  },
+  {
+    "file": "third_party/source/rhino-1.8.1-sources.jar",
+    "source": "https://repo.maven.apache.org/maven2/org/mozilla/rhino/1.8.1/rhino-1.8.1-sources.jar",
+    "sha256": "2303a0e5aa222faae0b95865c25442da89ec14c0fc81ac1608f2a6095e3d2459",
+    "bytes": 912671
+  },
+  {
+    "file": "third_party/source/rhino-engine-1.8.1-sources.jar",
+    "source": "https://repo.maven.apache.org/maven2/org/mozilla/rhino-engine/1.8.1/rhino-engine-1.8.1-sources.jar",
+    "sha256": "c3316bdfd713c92d2688ea921b5cc7568a5a879ecd395847559407862fce5089",
+    "bytes": 9007
+  },
+  {
+    "file": "third_party/licenses/CC-BY-2.5.html",
+    "source": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/main/legacy/legalcode/by_2.5.html",
+    "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db",
+    "bytes": 14322
+  }
+]

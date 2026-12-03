@@ -1,0 +1,1272 @@
+[
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/scrim_behind",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/scrim_notifications",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/light_reveal_scrim",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/scrim_in_front",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_panel",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/keyguard_long_press",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_container_parent",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/qs_frame",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2340]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/quick_settings_container",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,1078]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expanded_qs_scroll_view",
+    "class": "android.widget.ScrollView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "true",
+    "bounds": "[44,0][1036,1078]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/header",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,0][1036,1078]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/quick_qs_panel",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,132][1036,1078]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/qqs_tile_layout",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,132][1036,484]"
+  },
+  {
+    "text": "Internet, AndroidWifi",
+    "content-desc": "Internet,AndroidWifi",
+    "resource-id": "",
+    "class": "android.widget.Switch",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,132][529,297]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,187][143,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,187][143,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,187][143,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[195,187][143,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[195,187][143,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,188][413,241]"
+  },
+  {
+    "text": "Internet",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/tile_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,188][413,241]"
+  },
+  {
+    "text": "AndroidWifi",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/app_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,241][413,241]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[441,187][496,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/chevron",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[441,187][496,242]"
+  },
+  {
+    "text": "Bluetooth, On",
+    "content-desc": "Bluetooth.",
+    "resource-id": "",
+    "class": "android.widget.Switch",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[551,132][1036,297]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[595,187][650,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[595,187][650,242]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,188][975,241]"
+  },
+  {
+    "text": "Bluetooth",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/tile_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,188][975,241]"
+  },
+  {
+    "text": "On",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/app_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,241][975,241]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[1003,214][1003,214]"
+  },
+  {
+    "text": "Flashlight, Off",
+    "content-desc": "Flashlight",
+    "resource-id": "",
+    "class": "android.widget.Switch",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,319][529,484]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,374][143,429]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,374][143,429]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,375][468,428]"
+  },
+  {
+    "text": "Flashlight",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/tile_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,375][468,428]"
+  },
+  {
+    "text": "Off",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/app_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[171,428][468,428]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[496,401][496,401]"
+  },
+  {
+    "text": "Do Not Disturb, Off",
+    "content-desc": "Do Not Disturb.",
+    "resource-id": "",
+    "class": "android.widget.Switch",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[551,319][1036,484]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[595,374][650,429]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[595,374][650,429]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,375][975,428]"
+  },
+  {
+    "text": "Do Not Disturb",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/tile_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,375][975,428]"
+  },
+  {
+    "text": "Off",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/app_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[678,428][975,428]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[1003,401][1003,401]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/media_carousel_scroller",
+    "class": "android.widget.HorizontalScrollView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/media_carousel",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "Maré de teste by Slasher QA is playing from Slasher",
+    "resource-id": "com.android.systemui:id/qs_media_controls",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/album_art",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/touch_ripple_view",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/turbulence_noise_view",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,506][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,550][154,616]"
+  },
+  {
+    "text": "",
+    "content-desc": "This phone",
+    "resource-id": "com.android.systemui:id/media_seamless",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[741,506][1036,638]"
+  },
+  {
+    "text": "",
+    "content-desc": "Media device",
+    "resource-id": "com.android.systemui:id/media_seamless_button",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[741,550][992,616]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/media_seamless_image",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[763,566][796,599]"
+  },
+  {
+    "text": "This phone",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/media_seamless_text",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[807,561][970,605]"
+  },
+  {
+    "text": "Maré de teste",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/header_title",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,724][362,783]"
+  },
+  {
+    "text": "Slasher QA",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/header_artist",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,783][278,836]"
+  },
+  {
+    "text": "",
+    "content-desc": "Pause",
+    "resource-id": "com.android.systemui:id/actionPlayPause",
+    "class": "android.widget.ImageButton",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[860,704][992,836]"
+  },
+  {
+    "text": "",
+    "content-desc": "Parar reprodução",
+    "resource-id": "com.android.systemui:id/actionPrev",
+    "class": "android.widget.ImageButton",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,880][176,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "00:07 of 01:00",
+    "resource-id": "com.android.systemui:id/media_progress_bar",
+    "class": "android.widget.SeekBar",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[176,880][772,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "Next track",
+    "resource-id": "com.android.systemui:id/actionNext",
+    "class": "android.widget.ImageButton",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[772,880][904,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "Repetir faixa",
+    "resource-id": "com.android.systemui:id/action0",
+    "class": "android.widget.ImageButton",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[904,880][1036,1012]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_stack_scroller",
+    "class": "android.widget.ScrollView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,2120]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1122][1036,1254]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/content",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[55,1122][1025,1254]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[55,1122][1025,1254]"
+  },
+  {
+    "text": "Silent",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/header_label",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[55,1122][221,1254]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expandableNotificationRow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,1564]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/veto",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,1260][176,1260]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/backgroundNormal",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,2120]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/backgroundDimmed",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,2120]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_children_container",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,2120]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/notification_header",
+    "class": "android.widget.RelativeLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,1414]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/notification_top_line",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][841,1414]"
+  },
+  {
+    "text": "Android System",
+    "content-desc": "",
+    "resource-id": "android:id/app_name_text",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[187,1315][422,1359]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/alternate_expand_target",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,1260][187,1414]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,1304][154,1370]"
+  },
+  {
+    "text": "",
+    "content-desc": "Expand",
+    "resource-id": "android:id/expand_button",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[841,1260][1036,1414]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/expand_button_pill",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[885,1304][992,1370]"
+  },
+  {
+    "text": "2",
+    "content-desc": "",
+    "resource-id": "android:id/expand_button_number",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[885,1304][926,1370]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "android:id/expand_button_icon",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[926,1304][992,1370]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expandableNotificationRow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1392][1036,1445]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/veto",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,1392][176,1392]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/backgroundDimmed",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1392][1036,1769]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/fake_shadow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1392][1036,1769]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expanded",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1392][1036,1769]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1392][1036,1445]"
+  },
+  {
+    "text": "Serial console enabled",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_title",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[187,1392][594,1445]"
+  },
+  {
+    "text": "Performance is impacted. To disable, check bootloader.",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_text",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[594,1392][1003,1445]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expandableNotificationRow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1467][1036,1520]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/veto",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[44,1467][176,1467]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/backgroundDimmed",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1467][1036,1896]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/fake_shadow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1467][1036,1896]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/expanded",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1467][1036,1896]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1467][1036,1520]"
+  },
+  {
+    "text": "AT Translated Set 2 keyboard configured",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_title",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[187,1467][910,1520]"
+  },
+  {
+    "text": "Keyboard layout set to English (US). Tap to change.",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/notification_text",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[910,1467][1003,1520]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/fake_shadow",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1260][1036,2120]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[44,1570][1036,1735]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/content",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[88,1570][992,1735]"
+  },
+  {
+    "text": "Manage",
+    "content-desc": "Manage",
+    "resource-id": "com.android.systemui:id/manage_text",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[88,1603][339,1735]"
+  },
+  {
+    "text": "Clear all",
+    "content-desc": "Clear all notifications.",
+    "resource-id": "com.android.systemui:id/dismiss_text",
+    "class": "android.widget.Button",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[740,1603][992,1735]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/split_shade_status_bar",
+    "class": "android.view.ViewGroup",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,0][1080,330]"
+  },
+  {
+    "text": "10:40 ",
+    "content-desc": "10:40 AM",
+    "resource-id": "com.android.systemui:id/clock",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[136,0][252,132]"
+  },
+  {
+    "text": "Tue, Nov 3",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/date",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[274,33][790,99]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/carrier_group",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[636,0][1036,132]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/carrier1",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "true",
+    "scrollable": "false",
+    "bounds": "[875,0][1036,132]"
+  },
+  {
+    "text": "T-Mobile",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/shade_carrier_text",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[875,39][1025,92]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/spacer",
+    "class": "android.view.View",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[1025,0][1036,132]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/statusIcons",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[790,33][896,99]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/wifi_combo",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[790,35][838,96]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/wifi_group",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[797,35][838,96]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/wifi_combo",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[797,45][838,86]"
+  },
+  {
+    "text": "",
+    "content-desc": "Wifi signal full.",
+    "resource-id": "com.android.systemui:id/wifi_signal",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[797,45][838,86]"
+  },
+  {
+    "text": "",
+    "content-desc": "Phone signal full.",
+    "resource-id": "com.android.systemui:id/mobile_combo",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[838,35][879,96]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/mobile_group",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[838,35][879,96]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[838,45][879,86]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/mobile_signal",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[838,45][879,86]"
+  },
+  {
+    "text": "",
+    "content-desc": "Battery charging, 100 percent.",
+    "resource-id": "com.android.systemui:id/batteryRemainingIcon",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[896,33][1025,99]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "",
+    "class": "android.widget.ImageView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[896,48][917,84]"
+  },
+  {
+    "text": "100%",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/battery_percentage_view",
+    "class": "android.widget.TextView",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[917,33][1025,99]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/privacy_container",
+    "class": "android.widget.FrameLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[1025,0][1025,132]"
+  },
+  {
+    "text": "",
+    "content-desc": "",
+    "resource-id": "com.android.systemui:id/keyguard_message_area_container",
+    "class": "android.widget.LinearLayout",
+    "enabled": "true",
+    "clickable": "false",
+    "scrollable": "false",
+    "bounds": "[0,66][1080,2340]"
+  }
+]

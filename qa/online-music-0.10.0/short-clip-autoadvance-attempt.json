@@ -1,0 +1,300 @@
+{
+  "version": "0.10.0",
+  "checks": [
+    {
+      "name": "preserved_09_upgrade_baseline",
+      "result": "PASS",
+      "apkSha256": null,
+      "details": {
+        "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+      }
+    },
+    {
+      "name": "installed_final_release_identity",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393"
+    },
+    {
+      "name": "layout_portrait-320dp",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          280.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ],
+        "artwork": [
+          52.0,
+          52.0
+        ],
+        "heroCover": [
+          268.0,
+          268.0
+        ]
+      }
+    },
+    {
+      "name": "actual_audible_time_recorded",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "addedMs": 9119,
+        "observedWallMs": 11723,
+        "history": {
+          "listenedMs": 131112,
+          "plays": 3,
+          "months": {
+            "slasher_listening_v1_2026-11.xml": {
+              "listenedMs": 131112,
+              "plays": 3,
+              "songs": [
+                {
+                  "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+                  "title": "Maré de teste",
+                  "artist": "Slasher QA",
+                  "artworkPath": "https://slasher.local/artwork/b9792aa44208bb098da0f9c93c18f21713183e1186a0cccadcb326f487fc13d8",
+                  "listenedMs": 70197,
+                  "plays": 2
+                },
+                {
+                  "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+                  "title": "Segunda faixa",
+                  "artist": "Slasher QA",
+                  "artworkPath": "https://slasher.local/artwork/1b3e2a2af3a81ff53198c53f72d8309ca9da34fe87654096d0ac3ccbb14e3053",
+                  "listenedMs": 60915,
+                  "plays": 1
+                }
+              ],
+              "artists": [
+                {
+                  "name": "Slasher QA",
+                  "listenedMs": 131112
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "pause_and_seek_do_not_inflate_capsule",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "beforeMs": 131112,
+        "afterMs": 131112
+      }
+    },
+    {
+      "name": "layout_landscape",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          520.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ],
+        "artwork": [
+          52.0,
+          52.0
+        ]
+      }
+    },
+    {
+      "name": "lyric_rotation_regression",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393"
+    },
+    {
+      "name": "online_playlist_metadata_only_persisted",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "collection": {
+          "id": "playlist-qa-online-010",
+          "type": "playlist",
+          "name": "Escuta online QA",
+          "trackUris": [
+            "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+            "content://com.slasher.app.files/player-audio-01.mp3"
+          ]
+        },
+        "onlineTrack": {
+          "uri": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+          "title": "Me at the zoo",
+          "artist": "jawed",
+          "mime": "audio/*",
+          "durationMs": 19000,
+          "remote": true,
+          "source": "youtube",
+          "requiresNetwork": true,
+          "artworkUrl": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg"
+        }
+      }
+    },
+    {
+      "name": "live_online_audio_without_download",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "details": {
+        "source": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "positionSeconds": [
+          0,
+          3
+        ],
+        "downloadFilesUnchanged": true
+      }
+    },
+    {
+      "name": "group_streaming",
+      "result": "FAIL",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "error": "player_next: Timed out: Enabled native player_next; last observation={'text': '', 'content-desc': 'Próxima faixa', 'resource-id': 'com.slasher.app:id/player_next', 'class': 'android.widget.Button', 'enabled': 'false', 'clickable': 'true', 'scrollable': 'false', 'selected': 'false', 'bounds': '[204,529][252,577]'}",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 77, in click\n    try:q.tap_node(q.until(ready,'Enabled native '+name,30))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 56, in until\n    raise AssertionError('Timed out: ' + label)\nAssertionError: Timed out: Enabled native player_next\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 192, in main\n    {'baseline':baseline,'observer':observer,'identity':identity,'local':local,'seed-playlist':seed_playlist,'streaming':streaming,'finish':finish}[group]()\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 179, in streaming\n    click('player_next');until(lambda:text('player_title')==LOCAL['title'] and m.req('player_seek').get('enabled')=='true','Mixed queue advanced to local');pause();passed('mixed_online_local_queue')\n    ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 56, in click\n    def click(name):m.click(name)\n                    ^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 78, in click\n    except Exception as error:raise RuntimeError(f'{name}: {error}; last observation={observed}') from error\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: player_next: Timed out: Enabled native player_next; last observation={'text': '', 'content-desc': 'Próxima faixa', 'resource-id': 'com.slasher.app:id/player_next', 'class': 'android.widget.Button', 'enabled': 'false', 'clickable': 'true', 'scrollable': 'false', 'selected': 'false', 'bounds': '[204,529][252,577]'}\n"
+    }
+  ],
+  "evidence": {
+    "mediaHashes_before": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    },
+    "baseline": {
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "media": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      },
+      "downloads": [
+        "player-audio-01.mp3",
+        "player-audio-02.mp3"
+      ],
+      "history": {
+        "listenedMs": 0,
+        "plays": 0,
+        "months": {}
+      }
+    }
+  },
+  "limitations": [
+    "Software API26 emulator; no physical-device listening/frame-rate claim.",
+    "Direct native Views; old main WebView is outside this run.",
+    "AOSP image has no GMS; interactive Google login is not tested or simulated.",
+    "Live streaming fixture is a public nineteen-second source; no audio recording is retained."
+  ],
+  "result": "REVIEW",
+  "stage": "Final APK installed; integration checks in progress",
+  "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+  "serial": "emulator-5558",
+  "androidApi": "26",
+  "environmentRecoveries": [
+    {
+      "kind": "System UI ANR",
+      "action": "Wait",
+      "time": 1793915629.4813294
+    }
+  ],
+  "recoveredAttempts": [
+    {
+      "name": "group_observer",
+      "result": "FAIL",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "error": "Persistent accessibility observer: {'error': 'java.lang.IllegalStateException: No active accessibility root'}",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 182, in main\n    {'baseline':baseline,'observer':observer,'identity':identity,'local':local,'seed-playlist':seed_playlist,'streaming':streaming,'finish':finish}[group]()\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 105, in observer\n    until(lambda:m.hierarchy() is not None,'Persistent accessibility observer',90)\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 54, in until\n    raise AssertionError(label+': '+str(last))\nAssertionError: Persistent accessibility observer: {'error': 'java.lang.IllegalStateException: No active accessibility root'}\n"
+    },
+    {
+      "name": "group_local",
+      "result": "FAIL",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "error": "Native player visible: None",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 171, in main\n    for group in ARGS.groups.split(','):\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 122, in local\n    capture(name);passed('layout_'+name,bounds)\n    ^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 107, in launch\n    until(lambda:m.node('player_play_pause') is not None,'Native player visible',90)\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 45, in until\n    raise AssertionError(label+': '+str(last))\nAssertionError: Native player visible: None\n"
+    }
+  ]
+}

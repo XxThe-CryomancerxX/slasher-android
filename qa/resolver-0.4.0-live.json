@@ -1,0 +1,120 @@
+{
+  "result": "PASS",
+  "deterministic": "PASS",
+  "testedAt": "2026-10-29T16:35:52.400809316Z",
+  "assertions": 117,
+  "live": [
+    {
+      "formats": 7,
+      "canonicalUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "mp3OutputBitrate": 320,
+      "mime": "audio/webm",
+      "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "bestMp4Probes": [
+        {
+          "component": "video",
+          "httpStatus": 206,
+          "mime": "video/mp4",
+          "mediaBytesRead": 32
+        },
+        {
+          "component": "audio",
+          "httpStatus": 206,
+          "mime": "audio/mp4",
+          "mediaBytesRead": 32
+        }
+      ],
+      "mp3SourceBitrate": 160000,
+      "result": "PASS",
+      "input": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/webm",
+      "mp4Qualities": [
+        {
+          "videoBitrate": 6933529,
+          "requiresMerge": true,
+          "qualityHeight": 1080,
+          "width": 1920,
+          "fps": 60,
+          "height": 1080
+        },
+        {
+          "videoBitrate": 4206005,
+          "requiresMerge": true,
+          "qualityHeight": 720,
+          "width": 1280,
+          "fps": 60,
+          "height": 720
+        },
+        {
+          "videoBitrate": 1098569,
+          "requiresMerge": true,
+          "qualityHeight": 480,
+          "width": 854,
+          "fps": 30,
+          "height": 480
+        },
+        {
+          "videoBitrate": 643723,
+          "requiresMerge": true,
+          "qualityHeight": 360,
+          "width": 640,
+          "fps": 30,
+          "height": 360
+        },
+        {
+          "videoBitrate": 245550,
+          "requiresMerge": true,
+          "qualityHeight": 240,
+          "width": 426,
+          "fps": 30,
+          "height": 240
+        },
+        {
+          "videoBitrate": 111153,
+          "requiresMerge": true,
+          "qualityHeight": 144,
+          "width": 256,
+          "fps": 30,
+          "height": 144
+        }
+      ]
+    },
+    {
+      "formats": 3,
+      "canonicalUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "mp3OutputBitrate": 320,
+      "mime": "audio/webm",
+      "title": "Me at the zoo",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "mp3SourceBitrate": 160000,
+      "result": "PASS",
+      "input": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/webm",
+      "mp4Qualities": [
+        {
+          "videoBitrate": 266531,
+          "requiresMerge": false,
+          "qualityHeight": 240,
+          "width": 320,
+          "fps": 15,
+          "height": 240
+        },
+        {
+          "videoBitrate": 83327,
+          "requiresMerge": true,
+          "qualityHeight": 144,
+          "width": 192,
+          "fps": 15,
+          "height": 144
+        }
+      ]
+    }
+  ]
+}

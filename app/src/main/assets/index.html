@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#10100f">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: content: https://slasher.local; media-src 'self' content:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Slasher — Sua biblioteca de mídia</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="recap.css">
+  <script defer src="app.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="journey.js"></script>
+  <script defer src="recap.js"></script>
+  <script defer src="archive.js"></script>
+  <script defer src="updates.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navegação principal">
+    <a class="brand" href="#inicio" aria-label="Slasher, início"><svg class="brand-mark" viewBox="0 0 28 32" aria-hidden="true"><path d="M12 2h6L7 30H1zM23 2h4L16 30h-4z" fill="currentColor"/></svg><span>Slasher</span></a>
+    <nav class="main-nav">
+      <a href="#inicio" data-route="inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Início</span></a>
+      <a href="#musica" data-route="musica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 7l11-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="16" rx="3" ry="3"/></svg><span>Música</span></a>
+      <a href="#videos" data-route="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h16V6H4zm12 6-6-4v8"/></svg><span>Vídeos</span></a><a href="#sites" data-route="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18"/></svg><span>Sites</span></a>
+      <a href="#downloads" data-route="downloads"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Downloads</span><span id="nav-count" data-download-count class="nav-count" hidden></span></a>
+      <a href="#biblioteca" data-route="biblioteca"><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16m4-15 3 15"/></svg><span>Biblioteca</span></a>
+
+    </nav>
+    <div class="sidebar-foot"><button class="sidebar-capsule" type="button" data-open-capsule><span>Cápsula do tempo</span><span>Seus meses e anos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button><span class="connection-dot"></span><span data-account-scope>Seu espaço de convidado</span><span class="version">Slasher <span data-version>—</span></span></div>
+  </aside>
+
+  <div class="app-frame">
+    <header class="topbar">
+      <a class="mobile-brand" href="#inicio" aria-label="Slasher, início"><svg class="brand-mark" viewBox="0 0 28 32" aria-hidden="true"><path d="M12 2h6L7 30H1zM23 2h4L16 30h-4z" fill="currentColor"/></svg><span>Slasher</span></a>
+      <button class="header-search text-button" data-action="new"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span>Pesquisar ou colar um link</span></button>
+      <button class="text-button browse-top" data-action="browser" aria-label="Abrir navegador"><span>Navegador</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button><a class="icon-button settings-link" href="#ajustes" data-route="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg></a><button id="account-open" class="account-open" type="button" aria-label="Sua conta"><span id="account-face" class="account-face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg></span><span id="account-label">Entrar</span></button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="screen-inicio" class="screen" aria-labelledby="title-inicio">
+        <div class="page-heading home-heading"><div><h1 id="title-inicio">Início</h1></div><button class="text-button home-import" type="button" data-action="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Abrir arquivo</button></div>
+        <section class="discovery-panel home-search" aria-labelledby="capture-title">
+          <h2 id="capture-title">Buscar mídia</h2>
+          <form id="link-form" novalidate>
+            <label class="sr-only" for="media-url">Pesquisar vídeos, músicas ou colar um link</label>
+            <div class="url-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="media-url" name="url" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Título ou link" aria-describedby="link-help link-error"><button type="button" id="paste-button" class="paste-button">Colar</button><button type="submit" class="primary-button" id="resolve-button"><span class="submit-label">Buscar</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+            <p id="link-error" class="field-error" role="alert" hidden></p>
+            <div class="search-options"><label for="search-service">Pesquisar em <select id="search-service"><option value="youtube">YouTube</option><option value="soundcloud">SoundCloud</option><option value="bandcamp">Bandcamp</option></select></label><span id="link-help">Cole um link para ver os formatos.</span></div>
+          </form>
+        </section>
+        <div class="home-destinations"><a class="home-listen-link" href="#musica"><span><strong>Ouça seu mix</strong><span>Escolhido pelo que você ouve.</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z" fill="currentColor" stroke="none"/></svg></a><button class="home-capsule-link" type="button" data-open-capsule><span><strong>Cápsula do tempo</strong><span id="home-capsule-caption">Seus meses e anos em músicas.</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v13H4zM2 3h20v5H2zM9 12h6"/></svg></button></div>
+        <div class="home-content-grid">
+          <div class="home-media-column">
+            <section class="recent-section" aria-labelledby="recent-title"><div class="section-top"><h2 id="recent-title">Recentes</h2><a class="text-link" href="#biblioteca">Ver biblioteca<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div id="recent-list" class="media-list"></div></section>
+            <section class="home-queue-section" aria-labelledby="home-queue-title"><div class="section-top"><h2 id="home-queue-title">Seus downloads</h2><a class="text-link" href="#downloads">Ver fila<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div id="home-queue" class="media-list"></div></section>
+          </div>
+          <aside class="device-panel panel" aria-labelledby="device-title"><h2 id="device-title">No seu aparelho</h2><div class="device-totals"><a href="#biblioteca"><strong id="library-total" class="num">0 arquivos</strong><span>Na biblioteca</span></a><a href="#downloads"><strong id="active-total" class="num">0 downloads</strong><span>Em andamento</span></a></div><div class="storage-figure"><span id="storage-free" class="num">—</span><span>livres para sua mídia</span></div><div class="storage-track" role="meter" aria-label="Armazenamento utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="storage-fill"></span></div><p id="storage-detail" class="meta">Armazenamento do aparelho</p></aside>
+        </div>
+        <section class="sources-section" aria-labelledby="sources-title"><div class="section-top"><h2 id="sources-title">Sites</h2><a class="text-link" href="#sites">Ver todos<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div class="source-list" id="quick-sites"></div></section>
+      </section>
+      <section id="screen-busca" class="screen" hidden aria-labelledby="title-busca">
+        <div class="page-heading"><div><h1 id="title-busca">YouTube</h1><p id="search-subtitle">Encontre um vídeo para salvar.</p></div><button class="text-button" id="search-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Voltar</button></div>
+        <form id="search-form" class="youtube-search-form" novalidate>
+          <label class="sr-only" for="search-query">Pesquisar vídeos no YouTube</label>
+          <div class="url-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="search-query" type="search" inputmode="search" enterkeyhint="search" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pesquisar no YouTube" aria-describedby="search-error"><button type="submit" class="primary-button" id="search-submit"><span class="submit-label">Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+          <p id="search-error" class="field-error" role="alert" hidden></p>
+        </form>
+        <div class="search-results-toolbar"><p id="search-summary" class="meta num" role="status" aria-live="polite"></p><button id="search-cancel" class="text-button" type="button" hidden>Cancelar busca</button></div>
+        <div id="search-status" class="search-state" role="status" aria-live="polite"></div>
+        <div id="search-results" class="search-results" role="list" aria-label="Vídeos encontrados"></div>
+        <p id="search-limit-note" class="search-limit-note meta" hidden></p>
+      </section>
+      <section id="screen-musica" class="screen" hidden aria-labelledby="title-musica">
+        <div class="page-heading"><div><h1 id="title-musica">Música</h1></div><button class="text-button" id="music-refresh" type="button">Atualizar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg></button></div>
+        <div class="tabs music-tabs" aria-label="Sua música"><button data-music-tab="suggestions" aria-pressed="true">Descobrir</button><button data-music-tab="playlist" aria-pressed="false">Playlists</button><button data-music-tab="downloaded" aria-pressed="false">Biblioteca</button><button data-music-tab="album" aria-pressed="false">Álbuns</button><button data-music-tab="capsule" aria-pressed="false">Cápsula</button></div>
+        <section id="music-continue" class="music-continue" aria-label="Continuar ouvindo" hidden></section>
+        <p id="music-native-notice" class="music-notice meta" role="status" hidden></p>
+        <div id="music-suggestions" class="music-pane">
+          <section class="music-mix" aria-labelledby="music-daily-mix-title">
+            <div class="mix-heading">
+              <div><h2 id="music-daily-mix-title">Para você</h2><p>Um mix das suas músicas, guiado pelo que você ouve e favorita.</p></div>
+              <button class="primary-button" id="music-mix-play" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20z" fill="currentColor" stroke="none"/></svg>Tocar mix</button>
+            </div>
+            <div id="music-daily-mix" aria-live="polite"></div>
+          </section>
+          <section class="music-discovery" aria-labelledby="music-discovery-title"><div class="section-top"><div><h2 id="music-discovery-title">Encontre uma música</h2></div></div>
+            <form id="music-search-form" novalidate><label class="sr-only" for="music-query">Buscar música no YouTube</label><div class="url-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="music-query" type="search" inputmode="search" enterkeyhint="search" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Música, artista ou álbum" aria-describedby="music-search-error"><button class="primary-button" type="submit"><span class="submit-label">Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div><p id="music-search-error" class="field-error" role="alert" hidden></p></form>
+            <div id="music-genres" class="music-genres" aria-label="Buscar por gênero"><button type="button" data-music-query="música MPB">MPB</button><button type="button" data-music-query="música pop">Pop</button><button type="button" data-music-query="música rock">Rock</button><button type="button" data-music-query="música lo-fi">Lo-fi</button><button type="button" data-music-query="música eletrônica">Eletrônica</button></div>
+            <div class="search-results-toolbar"><p id="music-discovery-summary" class="meta" role="status" aria-live="polite"></p><button id="music-search-cancel" class="text-button" type="button" hidden>Cancelar busca</button></div><div id="music-discovery-status" class="search-state" role="status" aria-live="polite"></div><div id="music-discovery-results" class="search-results" role="list" aria-label="Músicas encontradas no YouTube"></div><p id="music-discovery-limit" class="meta search-limit-note" hidden>Até 20 resultados. Refine a busca para encontrar outras músicas.</p>
+            <p class="music-connection-note meta">Músicas online precisam de conexão com a internet.</p>
+          </section>
+          <aside class="music-personal-side" aria-label="Sua música salva"><section id="music-saved-online" class="music-online-suggestions" aria-labelledby="music-online-title" hidden><div class="section-top"><h2 id="music-online-title">Suas músicas online</h2><button class="text-link" data-music-go="playlist" type="button">Ver playlists</button></div><div id="music-online-cards" class="music-cover-grid"></div></section>
+          <section class="music-local-suggestions" aria-labelledby="music-local-title"><div class="section-top"><h2 id="music-local-title">Da sua biblioteca</h2><button class="text-link" data-music-go="downloaded" type="button">Ver baixadas</button></div><div id="music-local-cards" class="music-cover-grid"></div></section><details id="music-exclusions" class="music-exclusions"><summary>Ajustar recomendações</summary><div id="exclusions-status" class="music-notice" role="status" aria-live="polite" hidden></div><section aria-labelledby="exclusions-tracks-title"><div class="section-top"><h3 id="exclusions-tracks-title">Músicas ocultas</h3></div><div id="exclusions-tracks" class="exclusions-list"></div></section><section aria-labelledby="exclusions-artists-title"><div class="section-top"><h3 id="exclusions-artists-title">Artistas ocultos</h3></div><div id="exclusions-artists" class="exclusions-list"></div></section></details></aside>
+        </div>
+        <div id="music-downloaded" class="music-pane" hidden><div class="list-toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="music-filter">Buscar na sua biblioteca</label><input id="music-filter" type="search" placeholder="Buscar na sua biblioteca" autocomplete="off"></div><label class="sr-only" for="music-library-kind">Mostrar músicas</label><select id="music-library-kind" aria-label="Mostrar músicas"><option value="tracks">Todas</option><option value="downloaded">No aparelho</option><option value="favorites">Favoritas</option><option value="artists">Artistas</option><option value="duplicates">Cópias</option></select><label class="sr-only" for="music-library-sort">Ordenar músicas</label><select id="music-library-sort" aria-label="Ordenar músicas"><option value="title">Título</option><option value="artist">Artista</option><option value="recent">Mais recentes</option></select><span id="music-track-count" class="meta num" role="status"></span></div><div id="music-track-list" class="music-track-list"></div></div>
+        <div id="music-collections" class="music-pane" hidden><div id="music-collection-overview"><div class="list-toolbar"><p id="music-collection-count" class="meta num"></p><button id="music-create" class="secondary-button" type="button">Criar álbum</button></div><p id="music-collection-help" class="meta music-collection-help"></p><div id="music-collection-grid" class="music-collection-grid"></div></div><div id="music-collection-detail" hidden><div class="music-collection-heading"><button id="music-collection-back" class="text-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Voltar</button><div class="collection-identity">
+  <div id="music-collection-cover"></div>
+  <div class="collection-copy">
+    <h2 id="music-collection-name"></h2>
+    <p id="music-collection-description" hidden></p>
+    <p id="music-collection-meta" class="meta"></p>
+    <p id="music-collection-limit" class="meta" hidden>Até 50 músicas por reprodução; escolha uma faixa para mudar o início.</p>
+  </div>
+</div><div class="music-collection-actions"><button id="music-collection-play" class="primary-button" type="button">Reproduzir</button><button id="music-collection-add" class="secondary-button" type="button">Adicionar músicas</button><button id="music-collection-rename" class="text-button" type="button">Renomear</button><button id="music-collection-delete" class="text-button" type="button">Excluir</button></div></div><section id="music-offline" class="music-offline" aria-label="Playlist offline" hidden><label class="setting-row" for="music-offline-toggle"><span><strong>Disponível offline neste aparelho</strong><span>Ao desativar, os arquivos salvos continuam na biblioteca.</span></span><input id="music-offline-toggle" class="switch" type="checkbox"></label><div class="music-offline-summary"><p id="music-offline-status" class="meta num" role="status"></p><p id="music-offline-estimate" class="meta"></p><div class="music-offline-actions"><button id="music-offline-retry" class="text-button" type="button" hidden>Tentar músicas pendentes</button><a class="text-button" href="#downloads">Ver downloads</a></div></div></section><div id="music-collection-tracks" class="music-track-list"></div></div></div>
+        <div id="music-capsule" class="music-pane" hidden>
+<section id="recap-launcher" class="recap-launcher" aria-labelledby="recap-title">
+  <div class="recap-launch-copy">
+    <h2 id="recap-title">Retrospectiva</h2>
+    <p>Reveja as músicas, os artistas e o tempo de escuta que marcaram seu mês ou seu ano.</p>
+  </div>
+  <div class="recap-launch-controls">
+    <div class="recap-mode" role="group" aria-label="Tipo de retrospectiva">
+      <button type="button" data-recap-kind="month" aria-pressed="true">Mensal</button>
+      <button type="button" data-recap-kind="year" aria-pressed="false">Anual</button>
+    </div>
+    <div class="recap-picker">
+      <label class="sr-only" for="recap-period">Mês da retrospectiva</label>
+      <select id="recap-period" disabled></select>
+      <button id="recap-open" class="primary-button" type="button" disabled>Ver retrospectiva</button>
+    </div>
+    <p class="meta" id="recap-catalog-status" role="status" hidden></p>
+    <button class="text-button" id="recap-catalog-retry" type="button" hidden>Tentar novamente</button>
+  </div>
+</section><div class="section-top capsule-heading"><div><h2>Sua cápsula do tempo</h2><p>Um mês. As músicas que ficaram.</p></div><button id="capsule-refresh" class="text-button" type="button">Atualizar</button></div><p id="capsule-status" class="music-notice" role="status" aria-live="polite" hidden></p><div id="capsule-content" hidden><div id="capsule-months" class="capsule-months" aria-label="Escolher mês"></div><div id="capsule-detail" class="capsule-detail"></div><section class="capsule-comparison" aria-labelledby="capsule-comparison-title"><div class="section-top"><h3 id="capsule-comparison-title">Seu ritmo mês a mês</h3><span class="meta">Tempo ouvido</span></div><div id="capsule-bars"></div><p id="capsule-comparison-note" class="meta"></p></section><section class="capsule-delivery"><div><h3>Quando seu mês terminar</h3><p id="capsule-notification-status" class="meta">Receba um aviso para abrir a cápsula fechada.</p></div><button id="capsule-notifications" class="secondary-button" type="button" hidden>Ativar avisos</button></section></div>
+        </div>
+      </section>
+      <section id="screen-videos" class="screen" hidden aria-labelledby="title-videos">
+        <div class="page-heading"><div><h1 id="title-videos">Vídeos</h1><p>Seus vídeos, online e no aparelho.</p></div><button class="primary-button" data-action="new">Adicionar link<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="tabs" aria-label="Filtrar vídeos"><button data-video-filter="all" aria-pressed="true">Todos</button><button data-video-filter="downloaded" aria-pressed="false">No aparelho</button><button data-video-filter="online" aria-pressed="false">Online</button></div>
+        <div class="list-toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="video-search">Buscar vídeos</label><input type="search" id="video-search" placeholder="Buscar vídeos" autocomplete="off"></div><span class="meta num" id="videos-count"></span></div>
+        <div id="videos-list" class="media-list"></div>
+      </section>
+      <section id="screen-sites" class="screen" hidden aria-labelledby="title-sites">
+        <div class="page-heading"><div><h1 id="title-sites">Sites</h1><p>Escolha onde explorar sua próxima mídia.</p></div><button class="primary-button" data-action="browser">Abrir navegador<svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
+        <div class="tabs site-tabs" aria-label="Filtrar sites"><button data-site-filter="all" aria-pressed="true">Todos</button><button data-site-filter="video" aria-pressed="false">Vídeo</button><button data-site-filter="audio" aria-pressed="false">Áudio</button><button data-site-filter="browser" aria-pressed="false">Navegador</button></div>
+        <div class="list-toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="site-search">Buscar site</label><input type="search" id="site-search" placeholder="Buscar site" autocomplete="off"></div><span class="meta num" id="sites-count"></span></div>
+        <div id="site-directory" class="site-directory"></div>
+        <div class="site-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><p>Também consulte arquivos diretos e páginas com áudio ou vídeo incorporado. No navegador, use o link da página; os formatos disponíveis dependem da origem.</p></div>
+      </section>
+
+      <section id="screen-downloads" class="screen" hidden aria-labelledby="title-downloads"><div class="page-heading"><div><h1 id="title-downloads">Downloads</h1><p id="downloads-subtitle">Acompanhe seus arquivos por aqui.</p></div><button class="primary-button" data-action="new">Adicionar link<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="tabs" aria-label="Filtrar downloads"><button data-download-filter="all" aria-pressed="true">Todos</button><button data-download-filter="active" aria-pressed="false">Em andamento</button><button data-download-filter="completed" aria-pressed="false">Concluídos</button><button data-download-filter="failed" aria-pressed="false">Atenção</button></div><div class="list-toolbar"><span id="downloads-count" class="meta num">0 downloads</span><button class="text-button" data-action="refresh">Atualizar<svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg></button></div><div id="downloads-list" class="media-list"></div><nav id="downloads-paging" class="downloads-paging" aria-label="Páginas dos downloads" hidden><button id="downloads-previous-page" class="text-button" type="button">Anterior</button><span id="downloads-page-range" class="meta num" role="status"></span><button id="downloads-next-page" class="text-button" type="button">Próxima</button></nav></section>
+
+      <section id="screen-biblioteca" class="screen" hidden aria-labelledby="title-biblioteca"><div class="page-heading"><div><h1 id="title-biblioteca">Biblioteca</h1><p id="library-subtitle">Vídeos e áudios, sempre por perto.</p></div><button class="primary-button" data-action="import">Adicionar arquivo<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="tabs" aria-label="Filtrar biblioteca"><button data-library-filter="all" aria-pressed="true">Todos</button><button data-library-filter="video" aria-pressed="false">Vídeos</button><button data-library-filter="audio" aria-pressed="false">Áudios</button></div><div class="library-layout"><div class="library-files"><div class="list-toolbar library-toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="library-search">Buscar na biblioteca</label><input type="search" id="library-search" placeholder="Buscar arquivo" autocomplete="off"></div><label class="sort-label"><span class="sr-only">Ordenar arquivos</span><select id="library-sort"><option value="recent">Mais recentes</option><option value="name">Nome, de A a Z</option><option value="size">Maior tamanho</option></select></label></div><div id="library-list" class="media-list"></div><button class="scan-button text-button" data-action="scan">Buscar mídias do aparelho<svg viewBox="0 0 24 24"><path d="M4 7h16M7 3v8m10 2v8M4 17h16"/></svg></button></div><aside class="library-summary" aria-labelledby="library-summary-title"><h2 id="library-summary-title">No seu aparelho</h2><button class="library-kind" type="button" data-library-filter="audio"><span>Áudios</span><strong id="library-audio-total" class="num">0</strong></button><button class="library-kind" type="button" data-library-filter="video"><span>Vídeos</span><strong id="library-video-total" class="num">0</strong></button><a class="text-button" href="#musica">Ouvir e organizar músicas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></section>
+
+      <section id="screen-ajustes" class="screen" hidden aria-labelledby="title-ajustes"><div class="page-heading"><div><h1 id="title-ajustes">Ajustes</h1></div><span id="saved-stamp" class="meta" role="status">Alterações salvas automaticamente</span></div><div class="settings-sections"><section class="setting-section" aria-labelledby="updates-title">
+  <div class="setting-intro"><h2 id="updates-title">Atualizações</h2><p>Baixe novas versões pelo Slasher.</p></div>
+  <div class="setting-panel panel update-panel">
+    <div class="setting-row"><span><strong>Versão instalada</strong><span id="update-installed">—</span></span><button type="button" class="text-button" id="update-check">Verificar</button></div>
+    <div class="update-result">
+      <p id="update-status" role="status"></p>
+      <progress id="update-progress" aria-label="Progresso da atualização" hidden></progress>
+      <p id="update-notes" class="meta" hidden></p>
+      <button type="button" class="primary-button" id="update-action" hidden></button>
+    </div>
+    <details id="update-source"><summary>Endereço das atualizações</summary>
+      <form id="update-feed-form">
+        <label for="update-feed">Catálogo HTTPS</label><input type="url" id="update-feed" maxlength="4096" autocomplete="off" inputmode="url">
+        <div><button type="submit" class="text-button">Salvar endereço</button><button type="button" id="update-default" class="text-button">Usar endereço padrão</button></div>
+      </form>
+    </details>
+  </div>
+</section><section class="setting-section" aria-labelledby="appearance-title">
+  <div class="setting-intro"><h2 id="appearance-title">Aparência</h2><p>Personalize a biblioteca e os reprodutores.</p></div>
+  <div class="setting-panel panel appearance-panel">
+    <div class="theme-preview" aria-hidden="true"><svg class="preview-slash" viewBox="0 0 28 32"><path d="M12 2h6L7 30H1zM23 2h4L16 30h-4z" fill="currentColor" stroke="none"/></svg><span>Slasher<span>Prévia do tema</span></span><span class="preview-line"></span></div>
+    <label class="setting-row" for="theme-select"><span><strong>Tema</strong><span>Use o modo claro, escuro ou do aparelho.</span></span><select id="theme-select"><option value="dark">Escuro</option><option value="light">Claro</option><option value="system">Do aparelho</option></select></label>
+    <fieldset class="accent-settings"><legend>Cor de destaque</legend>
+      <div class="accent-options">
+        <button class="accent-swatch accent-original" type="button" data-accent="" aria-label="Cor original" aria-pressed="true"></button>
+        <button class="accent-swatch accent-ocean" type="button" data-accent="#55a7ff" aria-label="Azul oceano" aria-pressed="false"></button>
+        <button class="accent-swatch accent-mint" type="button" data-accent="#48c993" aria-label="Verde menta" aria-pressed="false"></button>
+        <button class="accent-swatch accent-sunset" type="button" data-accent="#e8b448" aria-label="Dourado" aria-pressed="false"></button>
+        <label class="custom-accent" for="theme-accent"><input id="theme-accent" type="color" value="#fa8765">Personalizar</label>
+      </div>
+    </fieldset>
+  </div>
+</section><section class="setting-section" aria-labelledby="archive-title"><div class="setting-intro"><h2 id="archive-title">Backup portátil</h2><p>Leve suas playlists, letras pessoais e histórico para outra instalação.</p></div><div class="setting-controls archive-controls"><label class="setting-row" for="archive-include-media"><span>Incluir músicas e vídeos</span><input type="checkbox" id="archive-include-media"></label><p id="archive-help" class="meta">ZIP sem senha. Até 10 mil arquivos, 4 GB por arquivo e 16 GB no total; metadados até 256 MB. Arquivos originais não são alterados.</p><div class="archive-actions"><button id="archive-export" class="text-button" type="button">Exportar backup</button><button id="archive-import" class="text-button" type="button">Importar backup</button></div><p id="archive-status" class="meta" role="status" aria-live="polite"></p><div id="archive-preview" class="archive-preview" hidden><h3 id="archive-owner">Backup deste espaço</h3><p id="archive-counts"></p><p id="archive-space" class="meta"></p><p id="archive-conflicts" class="meta"></p><label id="archive-other-choice" class="setting-row" for="archive-other-owner" hidden><span>Importar os dados deste outro espaço para minha conta atual</span><input type="checkbox" id="archive-other-owner"></label><button id="archive-confirm" class="primary-button" type="button" disabled>Mesclar e restaurar</button></div></div></section><section class="setting-section" aria-labelledby="download-settings-title"><div class="setting-intro"><h2 id="download-settings-title">Downloads</h2><p>Controle a conexão e a sua fila.</p></div><div class="setting-panel panel"><label class="setting-row" for="wifi-only"><span><strong>Somente por Wi-Fi</strong><span>Novos downloads aguardam uma conexão Wi-Fi.</span></span><input class="switch" type="checkbox" id="wifi-only"></label><label class="setting-row" for="notifications"><span><strong>Avisos de conclusão</strong><span>Receba um aviso ao terminar de baixar.</span></span><input class="switch" type="checkbox" id="notifications"></label><label class="setting-row" for="max-downloads"><span><strong>Downloads simultâneos</strong><span>Vale para os próximos arquivos da fila.</span></span><select id="max-downloads"><option value="1">1 arquivo</option><option value="2">2 arquivos</option><option value="3">3 arquivos</option><option value="4">4 arquivos</option><option value="5">5 arquivos</option></select></label><div class="setting-row"><span><strong>Pasta de destino</strong><span id="output-folder-label" role="status">Música e vídeo · Slasher</span></span><button id="choose-output-folder" type="button" class="text-button">Mudar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Pastas padrão</strong><span>Áudio em Music/Slasher e vídeo em Movies/Slasher.</span></span><button id="default-output-folder" type="button" class="text-button">Restaurar</button></div></div></section><section class="setting-section" aria-labelledby="lyrics-settings-title"><div class="setting-intro"><h2 id="lyrics-settings-title">Letras</h2><p>Acompanhe a música no reprodutor.</p></div><div class="setting-panel panel"><label class="setting-row" for="automatic-lyrics"><span><strong>Buscar letras automaticamente</strong><span>Busca letras incorporadas e consulta LRCLIB e lyrics.ovh ao ouvir ou baixar uma música. Letras sincronizadas acompanham a faixa quando a versão corresponde.</span></span><input class="switch" type="checkbox" id="automatic-lyrics"></label><label class="setting-row" for="lyrics-text-scale"><span><strong>Tamanho do texto</strong><span>Ajuste as letras e mantenha a escala de fonte do Android.</span></span><select id="lyrics-text-scale"><option value="0.8">80%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></label><label class="setting-row" for="lyrics-expanded"><span><strong>Leitura expandida</strong><span>Mais espaço para a letra, com menos controles na tela.</span></span><input class="switch" type="checkbox" id="lyrics-expanded"></label></div></section><section class="setting-section" aria-labelledby="files-settings-title"><div class="setting-intro"><h2 id="files-settings-title">Arquivos</h2><p>Abra seus vídeos e áudios no Slasher.</p></div><div class="setting-panel panel"><div class="setting-row"><span><strong>Mídias do aparelho</strong><span>Permita acesso para incluir arquivos locais.</span></span><button class="text-button" data-action="scan">Permitir<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Escolher um arquivo</strong><span>Adicione sem liberar toda a biblioteca.</span></span><button class="text-button" data-action="import">Escolher<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><section class="setting-section" aria-labelledby="about-title"><div class="setting-intro"><h2 id="about-title">Sobre o Slasher</h2><p>Uma biblioteca pessoal, feita do zero.</p></div><div class="about-panel"><span>Versão <span data-version>—</span></span><p>Downloads de links públicos compatíveis e arquivos diretos. A disponibilidade de formatos depende da origem.</p><p>Seus arquivos e preferências ficam neste aparelho. Tipografia Inter, licenciada sob SIL Open Font License.</p></div></section></div></section>
+    </main>
+  </div>
+  <section id="music-now-playing" class="music-now-playing playback-dock" aria-label="Reprodução atual" hidden>
+    <div class="playback-dock-controls"></div>
+    <progress class="playback-progress" aria-label="Progresso da música" max="1" value="0" hidden></progress>
+  </section>
+  <nav class="bottom-nav" aria-label="Navegação principal"><a href="#inicio" data-route="inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Início</span></a><a href="#musica" data-route="musica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 7l11-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="16" rx="3" ry="3"/></svg><span>Música</span></a><a href="#videos" data-route="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h16V6H4zm12 6-6-4v8"/></svg><span>Vídeos</span></a><a href="#downloads" data-route="downloads"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Downloads</span><span data-download-count class="nav-count" hidden></span></a><a href="#biblioteca" data-route="biblioteca"><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16m4-15 3 15"/></svg><span>Biblioteca</span></a></nav>
+
+  <div class="modal-backdrop" id="format-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="format-title"><div class="section-top"><h2 id="format-title">Formatos disponíveis</h2><button class="icon-button" id="close-formats" aria-label="Fechar formatos"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p id="format-description" class="meta"></p><p id="format-quality-note" class="meta" hidden>A qualidade depende da origem. MP3 codificado a 320 kbps.</p><div id="format-list"></div></section></div>
+  <div class="modal-backdrop" id="confirm-modal" hidden><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><h2 id="confirm-title">Remover download?</h2><p id="confirm-description"></p><label class="check-row"><input id="delete-file" type="checkbox">Apagar também o arquivo do aparelho</label><div class="dialog-actions"><button id="confirm-cancel" class="secondary-button">Voltar</button><button id="confirm-delete" class="primary-button">Remover</button></div></section></div>
+  <div class="modal-backdrop" id="music-dialog" hidden><section class="modal music-dialog" role="dialog" aria-modal="true" aria-labelledby="music-dialog-title"><div class="section-top"><h2 id="music-dialog-title"></h2><button id="music-dialog-close" class="icon-button" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p id="music-dialog-description" class="meta"></p><div id="music-dialog-content"></div></section></div>
+  <div class="modal-backdrop" id="account-modal" hidden><section class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title"><div class="section-top"><h2 id="account-title">Seu espaço no Slasher</h2><button id="account-close" class="icon-button" type="button" aria-label="Fechar conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="account-identity" class="account-identity"></div><p id="account-description">Entre com Google para separar suas playlists, seu histórico e suas cápsulas por conta.</p><p id="account-status" class="account-status" role="status" aria-live="polite" hidden></p><div class="account-actions"><button id="account-sign-in" class="primary-button" type="button">Entrar com Google</button><button id="account-drive" class="secondary-button" type="button" hidden>Autorizar Google Drive</button><button id="account-sign-out" class="secondary-button" type="button" hidden>Sair desta conta</button><button id="account-guest" class="text-button" type="button">Continuar como convidado</button></div></section></div>
+  <div class="modal-backdrop recap-overlay" id="recap-dialog" hidden>
+    <section class="recap-story" role="dialog" aria-modal="true" aria-labelledby="recap-dialog-title">
+      <header class="recap-story-header">
+        <div class="recap-story-heading"><h2 id="recap-dialog-title">Retrospectiva</h2><p id="recap-story-date"></p></div>
+        <button id="recap-close" class="icon-button" type="button" aria-label="Fechar retrospectiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div id="recap-progress" class="recap-progress" role="progressbar" aria-label="Progresso da retrospectiva" hidden></div>
+      <p class="sr-only" id="recap-announcement" role="status"></p>
+      <div class="recap-stage" id="recap-stage"></div>
+      <footer class="recap-story-footer" id="recap-story-footer" hidden>
+        <button id="recap-previous" type="button">Anterior</button>
+        <button id="recap-next" type="button">Próximo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      </footer>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

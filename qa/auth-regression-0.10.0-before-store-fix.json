@@ -1,0 +1,14 @@
+{
+  "result": "FAIL",
+  "error": "Exception in thread \"main\" java.lang.AssertionError: Failed account save preserves old in-memory scope\n\tat com.slasher.app.AuthRegression.check(AuthRegression.java:17)\n\tat com.slasher.app.AuthRegression.main(AuthRegression.java:82)\n",
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "app/src/main/java/com/slasher/app/GoogleTokenVerifier.java": "3aaca4ee53d41e331054b1699987ba55ee83d14797f49ea88c90042e4137075b",
+    "app/src/main/java/com/slasher/app/AccountStore.java": "0445839ef7534fa79225018abab26f8788dfe58cbe2d604ea332d1094af3cd3f",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "6f44c6c0cecc1907e58ec6430f51e10dadf165d0cb23481a2f3a40a89663d7da",
+    "app/src/main/java/com/slasher/app/ListeningHistory.java": "cbae3116a54ad9b227ff9f9e62faf1c48cbfcbb36a585dfd0f26167c3b0b7bee"
+  },
+  "testedAtUtc": "2026-11-05T16:52:27.907010+00:00",
+  "scope": "Actual token verifier, account store, catalog and monthly aggregator with generated RSA/JWKS and Android preferences/library stubs. No Google account, Google network call, native picker or cloud-sync claim.",
+  "accountStoreOverride": "/tmp/slasher-AccountStore-before-durability.java"
+}

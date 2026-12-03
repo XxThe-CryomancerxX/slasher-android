@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "searchRequests": [],
+  "deterministic": "PASS",
+  "testedAt": "2026-10-30T11:19:45.370580479Z",
+  "assertions": 49,
+  "live": [],
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/MediaSearch.java": "1737472c14f6da25477cc84a23ab9308b81192ab4035f889131185f42a85bb54",
+    "app/src/main/java/com/slasher/app/MediaResolver.java": "aa506faabd6665f7c23fe3ee1043384edc128c471ec7b2f73a0d4bce63ae7a0f",
+    "scripts/search-regression.py": "407d1d8c01fcca087faa0c2e89dc26d3f050eb17b1669a6d29656daf00e6235c"
+  }
+}

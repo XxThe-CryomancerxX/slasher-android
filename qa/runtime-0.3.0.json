@@ -1,0 +1,39 @@
+{
+  "testedAt": "2026-10-29T12:08:00.060794+00:00",
+  "device": "isolated Android14/API34 emulator5556",
+  "buildVariant": "release",
+  "appVersion": "0.3.0",
+  "apkSha256": "8985d8a13b3f3125192de7ef640bb4e4cc1f8c5a0fb57b87123c3cd4bcb6f176",
+  "result": "PASS",
+  "upgradeChecks": 8,
+  "coreIntegrationChecks": 8,
+  "mp3Cases": [
+    "html-page",
+    "background",
+    "youtube"
+  ],
+  "browserChecks": [
+    "JavaScript-assigned DOM source captured on explicit save",
+    "Multiple public media candidates require user choice",
+    "No SlasherNative in external browser pages",
+    "Selected service query opens isolated browser"
+  ],
+  "migration": "Release0.2.0 generated WAV record/file/URI/library and saved light/theme/max2/network/notification settings preserved by adb install -r. Baseline recreated after the initial tool-managed emulator was terminated; final checks used stable detached emulator.",
+  "background": "AAC conversion completed while Home-paused; no UI polling. Persistent state read through explicitly opted-in su0 on disposable emulator only.",
+  "limits": [
+    "No physical device used",
+    "No DRM/login/restricted content support claimed",
+    "Live success is date/network/video scoped",
+    "HTML-page conversion was too fast for polling to observe converting, but output independently decoded genuine MP3"
+  ],
+  "evidence": [
+    "android-upgrade-0.3.0.json",
+    "android-smoke-0.3.0.json",
+    "android-mp3-html-page-0.3.0.json",
+    "mp3-0.3.0/html-page/independent-decode-results.json",
+    "android-mp3-background-0.3.0.json",
+    "mp3-0.3.0/background/independent-decode-results.json",
+    "android-mp3-youtube-0.3.0.json",
+    "mp3-youtube-independent-0.3.0.txt"
+  ]
+}

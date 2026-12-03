@@ -1,0 +1,19 @@
+{
+  "attempts": [
+    {
+      "observer": "one helper process per snapshot",
+      "outcome": "Timed out: Native MediaPlayer prepared",
+      "evidence": "initial-system-ui-overlay.xml",
+      "causeObserved": "System UI ANR overlay; real album artwork/MediaPlayer subsequently visible in early-portrait.png"
+    },
+    {
+      "observer": "persistent helper, first connection",
+      "outcome": "No active accessibility root during activity startup",
+      "correction": "Treat absent initial root as a transient observer error, retry, and reduce logical display"
+    },
+    {
+      "observer": "persistent helper after retry",
+      "outcome": "Portrait/320dp/landscape layout and artwork checks pass"
+    }
+  ]
+}

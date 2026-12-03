@@ -1,0 +1,33 @@
+{
+  "file": "Slasher-0.11.0.apk",
+  "bytes": 4224368,
+  "sha256": "c4e037014bd0a196916025844e58499a3466183b8f5314337742754d82cd9659",
+  "package": "com.slasher.app",
+  "versionName": "0.11.0",
+  "versionCode": 11,
+  "minSdk": 26,
+  "targetSdk": 34,
+  "androidDebuggable": false,
+  "signatureVerified": true,
+  "signatureSchemes": {
+    "v1": false,
+    "v2": true,
+    "v3": false,
+    "v3.1": false,
+    "v4": false
+  },
+  "signers": [
+    {
+      "certificateDn": "C=US, O=Android, CN=Android Debug",
+      "certificateSha256": "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40"
+    }
+  ],
+  "source": {
+    "file": "Slasher-0.11.0-source.zip",
+    "bytes": 75464728,
+    "sha256": "434b29132453441446a1adbd94a82faeb980e37fb5c6cc0fac5164841dcf4259",
+    "files": 1022
+  }
+}
+Packaged 1022 source files into /tmp/slasher-011-concurrent-stage/Slasher-0.11.0-source.zip
+Verified APK: /tmp/slasher-011-concurrent-stage/Slasher-0.11.0.apk

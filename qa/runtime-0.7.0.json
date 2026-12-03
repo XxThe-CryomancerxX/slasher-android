@@ -1,0 +1,38 @@
+{
+  "result": "PASS",
+  "version": "0.7.0",
+  "apkSha256": "2a88935270245053ad7bfe9f06a8a28991ed61545b89dfe90ac0bc4d753269f3",
+  "androidDevice": "isolated Android14/API34 emulator-5556; no physical audio listening",
+  "androidChecks": 28,
+  "androidReports": [
+    {
+      "path": "qa/android-music-0.7.0.json",
+      "result": "PASS",
+      "checks": 16
+    },
+    {
+      "path": "qa/android-player-layout-0.7.0.json",
+      "result": "PASS",
+      "checks": 4
+    },
+    {
+      "path": "qa/android-smoke-0.7.0.json",
+      "result": "PASS",
+      "checks": 8
+    }
+  ],
+  "supplementalVisualReport": "qa/android-music-hub-visual-0.7.0.json",
+  "browserChecks": {
+    "music": 75,
+    "base": 60,
+    "search": 45,
+    "total": 180
+  },
+  "hostAssertions": {
+    "musicRepository": 492,
+    "mp3Tags": 19,
+    "youtubeSearchIncludingLive": 95
+  },
+  "sourceRebuildReport": "qa/source-bundle-0.7.0-final.json",
+  "validation": "qa/VALIDATION-0.7.0.md"
+}

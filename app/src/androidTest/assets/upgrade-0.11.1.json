@@ -1,0 +1,46 @@
+{
+  "version": "0.11.1",
+  "collections": [
+    {
+      "id": "playlist-old",
+      "type": "playlist",
+      "name": "Minha sele\u00e7\u00e3o",
+      "trackUris": [
+        "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "content://missing.provider/audio/27"
+      ]
+    }
+  ],
+  "onlineTracks": [
+    {
+      "uri": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "title": "First video",
+      "artist": "Artist",
+      "durationMs": 19000
+    }
+  ],
+  "months": [
+    "2026-09",
+    "2026-10"
+  ],
+  "pending": [
+    {
+      "month": "2026-09",
+      "data": {
+        "listenedMs": 90000,
+        "plays": 2,
+        "songs": [],
+        "artists": []
+      }
+    },
+    {
+      "month": "2026-10",
+      "data": {
+        "listenedMs": 150000,
+        "plays": 3,
+        "songs": [],
+        "artists": []
+      }
+    }
+  ]
+}

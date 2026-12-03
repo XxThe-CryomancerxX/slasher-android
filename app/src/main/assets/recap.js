@@ -1,0 +1,302 @@
+/* Calendar retrospectives rendered from account-scoped audible listening totals. */
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const bridge = window.SlasherNative, ui = window.SlasherUI;
+  const dialog = $('#recap-dialog'), stage = $('#recap-stage');
+  const periodSelect = $('#recap-period'), launch = $('#recap-open');
+  const status = $('#recap-catalog-status'), catalogRetry = $('#recap-catalog-retry');
+  const progress = $('#recap-progress'), footer = $('#recap-story-footer');
+  const previous = $('#recap-previous'), next = $('#recap-next');
+  const selectLabel = $('label[for="recap-period"]');
+  const modeButtons = [...document.querySelectorAll('[data-recap-kind]')];
+  const periodPattern = /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/;
+  const formatted = new Intl.NumberFormat('pt-BR');
+  const fullMonth = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const monthOnly = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' });
+  const shortMonth = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
+  const localized = (key, format) => format.format(new Date(key + '-15T12:00:00Z'));
+  const label = key => key.length === 4 ? key : localized(key, fullMonth);
+  const titleCase = value => value.charAt(0).toLocaleUpperCase('pt-BR') + value.slice(1);
+  const amount = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
+  let scope = '', kind = 'month', catalog, transaction, timer, counter = 0;
+  let report, cards = [], position = 0, touch;
+
+  function element(tag, css, content) {
+    const node = document.createElement(tag);
+    if (css) node.className = css;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  }
+  function time(ms) {
+    const seconds = Math.floor(amount(ms) / 1000);
+    if (seconds < 60) return [seconds ? formatted.format(seconds) : ms > 0 ? '<1' : '0', 's'];
+    return [formatted.format(Math.floor(seconds / 60)), 'min'];
+  }
+  const timeText = ms => time(ms).join(' ');
+  function reportAccount() {
+    if (scope) return scope;
+    try { return JSON.parse(bridge.getAccountState()).scope || ''; }
+    catch (_) { return ui.accountScope() || ''; }
+  }
+  function showError(period, message) {
+    if (!period) {
+      status.hidden = false; status.textContent = message; catalogRetry.hidden = false;
+    } else if (!dialog.hidden) {
+      showMessage('Retrospectiva indisponível', message, () => request(period));
+    }
+  }
+  function request(period) {
+    clearTimeout(timer);
+    if (period) showMessage('Preparando sua retrospectiva', 'Carregando histórico…');
+    else {
+      status.hidden = false; status.textContent = 'Carregando períodos…'; catalogRetry.hidden = true;
+    }
+    if (!bridge || typeof bridge.requestListeningRecap !== 'function') {
+      status.hidden = false; status.textContent = 'Disponível no aplicativo Android Slasher.';
+      return;
+    }
+    scope = reportAccount();
+    if (!scope) { showError(period, 'Não foi possível identificar seu espaço.'); return; }
+    transaction = { scope, period, requestId: 'recap_' + Date.now() + '_' + ++counter };
+    timer = setTimeout(() => {
+      if (!transaction) return;
+      transaction = null;
+      showError(period, 'A consulta demorou. Tente novamente.');
+    }, 12000);
+    try { bridge.requestListeningRecap(scope, transaction.requestId, period); }
+    catch (_) {
+      clearTimeout(timer); transaction = null;
+      showError(period, 'Não foi possível carregar seu histórico.');
+    }
+  }
+  function choices() {
+    const values = catalog?.[kind === 'year' ? 'years' : 'months'] || [];
+    const prior = periodSelect.value;
+    periodSelect.replaceChildren(...values.map(period => {
+      const option = element('option', '', titleCase(label(period)));
+      option.value = period;
+      return option;
+    }));
+    if (values.includes(prior)) periodSelect.value = prior;
+    launch.disabled = periodSelect.disabled = !values.length;
+    selectLabel.textContent = kind === 'year' ? 'Ano da retrospectiva' : 'Mês da retrospectiva';
+    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.recapKind === kind)));
+  }
+  function syncCatalog() {
+    if (!$('#music-capsule').hidden && !catalog && !transaction) request('');
+  }
+  function openStory() {
+    const period = periodSelect.value;
+    if (!periodPattern.test(period)) return;
+    $('#recap-dialog-title').textContent = period.length === 4 ? 'Retrospectiva anual' : 'Retrospectiva mensal';
+    $('#recap-story-date').textContent = titleCase(label(period));
+    ui.openModal('#recap-dialog');
+    request(period);
+  }
+  function closeStory() {
+    if (!dialog.hidden) ui.closeModal('#recap-dialog');
+  }
+  function showMessage(title, description, retry) {
+    report = null; cards = []; position = 0;
+    progress.hidden = footer.hidden = true;
+    const content = element('article', 'recap-card recap-quiet');
+    content.append(element('h3', '', title), element('p', '', description));
+    if (retry) {
+      const button = element('button', 'recap-action', 'Tentar novamente');
+      button.type = 'button'; button.addEventListener('click', retry); content.append(button);
+    }
+    stage.replaceChildren(content);
+    $('#recap-announcement').textContent = title;
+  }
+  function cover(track) {
+    if (!track) return null;
+    const local = /^https:\/\/slasher\.local\/artwork\/[a-f0-9]{64}$/.test(track.artworkPath) ? track.artworkPath : '';
+    const video = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(track.uri);
+    const thumbnail = video && track.thumbnailPath === 'https://slasher.local/thumbnail/' + video[1] ? track.thumbnailPath : '';
+    if (!(local || thumbnail)) return null;
+    const image = element('img', 'recap-lead-art');
+    image.alt = ''; image.src = local || thumbnail; image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    return image;
+  }
+  function ranking(rows, artists) {
+    const list = element('ol', 'recap-rank');
+    rows.forEach((row, index) => {
+      const item = element('li');
+      const name = element('div', 'recap-rank-name');
+      name.append(element('strong', '', artists ? row.name : row.title));
+      if (!artists && row.artist) name.append(element('span', '', row.artist));
+      const rank = element('span', 'recap-rank-number', index + 1);
+      rank.setAttribute('aria-hidden', 'true');
+      item.append(rank, name, element('span', 'recap-rank-time', timeText(row.listenedMs)));
+      list.append(item);
+    });
+    return list;
+  }
+  function chart(months, peakMonth) {
+    const bars = element('ul', 'recap-chart');
+    bars.setAttribute('aria-label', 'Tempo ouvido por mês');
+    const maximum = Math.max(...months.map(row => amount(row.listenedMs)), 1);
+    for (const month of months) {
+      const name = localized(month.key, monthOnly);
+      const value = timeText(month.listenedMs);
+      const bar = element('li', month.key === peakMonth ? 'recap-peak' : '');
+      bar.title = name + ' · ' + value;
+      const track = element('span', 'recap-bar');
+      const fill = element('span');
+      fill.style.height = amount(month.listenedMs) / maximum * 100 + '%';
+      track.append(fill);
+      const caption = element('abbr', '', localized(month.key, shortMonth).replace('.', ''));
+      caption.title = name;
+      track.setAttribute('aria-hidden', 'true'); caption.setAttribute('aria-hidden', 'true');
+      bar.append(track, caption, element('span', 'sr-only', name + ', ' + value));
+      bars.append(bar);
+    }
+    return bars;
+  }
+  function share() {
+    const lines = ['Minha retrospectiva Slasher · ' + titleCase(label(report.period)), timeText(report.listenedMs) + ' de escuta'];
+    if (report.topTracks.length) lines.push('Música mais ouvida · ' + report.topTracks[0].title);
+    if (report.topArtists.length) lines.push('Artista mais ouvido · ' + report.topArtists[0].name);
+    try { bridge.shareListeningRecap(scope, lines.join('\n').slice(0, 2400)); }
+    catch (_) { ui.toast('Não foi possível compartilhar a retrospectiva.'); }
+  }
+  function makeCards() {
+    const annual = report.period.length === 4;
+    const pages = [
+      { name: 'overview', title: annual ? 'Seu ano em músicas' : 'Seu mês em músicas', content: card => {
+        card.classList.toggle('is-year', annual);
+        card.append(element('p', 'recap-period-display', annual ? report.period : titleCase(localized(report.period, monthOnly))));
+        if (!report.closed) card.append(element('p', '', 'O que você ouviu até agora.'));
+      } },
+      { name: 'time', title: 'Tempo ouvido', content: card => {
+        const [value, unit] = time(report.listenedMs);
+        const timeRow = element('p', 'recap-time-value');
+        timeRow.append(element('strong', '', value), element('span', '', unit));
+        card.append(timeRow, element('p', '', formatted.format(amount(report.plays)) + (report.plays === 1 ? ' reprodução registrada' : ' reproduções registradas')));
+      } },
+    ];
+    if (report.topTracks.length) pages.push({ name: 'tracks', title: 'Músicas mais ouvidas', content: card => {
+      const image = cover(report.topTracks[0]);
+      if (image) card.append(image);
+      card.append(ranking(report.topTracks, false));
+    } });
+    if (report.topArtists.length) pages.push({ name: 'artists', title: 'Artistas mais ouvidos', content: card => {
+      card.append(ranking(report.topArtists, true));
+    } });
+    if (annual && report.peakMonth && report.months.length) pages.push({ name: 'rhythm', title: 'Seu ritmo no ano', content: card => {
+      const peak = report.months.find(month => month.key === report.peakMonth);
+      if (peak) card.append(element('p', 'recap-peak-title', titleCase(localized(peak.key, monthOnly))),
+        element('p', '', 'Mês mais ouvido · ' + timeText(peak.listenedMs)));
+      card.append(chart(report.months, report.peakMonth));
+    } });
+    pages.push({ name: 'summary', title: 'Sua escuta em resumo', content: card => {
+      const summary = element('dl', 'recap-summary');
+      const line = (name, value) => {
+        const row = element('div');
+        row.append(element('dt', '', name), element('dd', '', value));
+        summary.append(row);
+      };
+      line('Tempo ouvido', timeText(report.listenedMs));
+      if (!report.detailsIncomplete) line('Faixas ouvidas', formatted.format(amount(report.trackCount)));
+      if (report.topTracks.length) line('Música mais ouvida', report.topTracks[0].title);
+      if (report.topArtists.length) line('Artista mais ouvido', report.topArtists[0].name);
+      card.append(summary);
+      if (report.detailsIncomplete) card.append(element('p', 'recap-detail-note', 'Algumas faixas do histórico estão sem identificação.'));
+      if (typeof bridge.shareListeningRecap === 'function') {
+        const button = element('button', 'recap-action', 'Compartilhar resumo');
+        button.id = 'recap-share'; button.type = 'button'; button.addEventListener('click', share); card.append(button);
+      }
+    } });
+    return pages;
+  }
+  function render() {
+    const page = cards[position];
+    const card = element('article', 'recap-card recap-' + page.name);
+    card.append(element('h3', '', page.title)); page.content(card);
+    stage.replaceChildren(card); stage.scrollTop = 0;
+    progress.replaceChildren(...cards.map((_, index) => element('span', index <= position ? 'visited' : '')));
+    const announcement = (position + 1) + ' de ' + cards.length + ' · ' + page.title;
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', String(cards.length));
+    progress.setAttribute('aria-valuenow', String(position + 1));
+    progress.setAttribute('aria-valuetext', announcement);
+    progress.hidden = footer.hidden = false;
+    $('#recap-announcement').textContent = announcement;
+    if (!position && document.activeElement === previous) next.focus();
+    previous.disabled = !position;
+    next.firstChild.nodeValue = position === cards.length - 1 ? 'Concluir' : 'Próximo';
+  }
+  function advance(delta) {
+    if (!cards.length || dialog.hidden || position + delta < 0) return;
+    if (position + delta === cards.length) { closeStory(); return; }
+    if (stage.contains(document.activeElement)) next.focus();
+    position += delta; render();
+  }
+  function receive(event) {
+    if (!transaction || event.scope !== transaction.scope || event.requestId !== transaction.requestId
+        || event.period !== transaction.period) return;
+    clearTimeout(timer); transaction = null;
+    if (event.period && dialog.hidden) return;
+    const data = event.data;
+    if (event.error || !data) { showError(event.period, 'Não foi possível abrir a retrospectiva.'); return; }
+    if (!event.period) {
+      catalog = { months: (data.months || []).filter(key => periodPattern.test(key) && key.length === 7),
+        years: (data.years || []).filter(key => periodPattern.test(key) && key.length === 4) };
+      choices(); status.hidden = catalogRetry.hidden = true;
+      return;
+    }
+    if (data.period !== event.period) { showError(event.period, 'O período retornado não está disponível.'); return; }
+    if (!amount(data.listenedMs)) {
+      showMessage('Nenhuma reprodução registrada', 'A retrospectiva aparece quando há escuta registrada para o período.');
+      return;
+    }
+    report = { ...data, topTracks: (data.topTracks || []).slice(0, 5), topArtists: (data.topArtists || []).slice(0, 5),
+      months: (data.months || []).filter(month => periodPattern.test(month.key) && month.key.length === 7).slice(0, 12) };
+    cards = makeCards(); position = 0; render();
+  }
+
+  modeButtons.forEach(button => button.addEventListener('click', () => { kind = button.dataset.recapKind; choices(); }));
+  launch.addEventListener('click', openStory);
+  catalogRetry.addEventListener('click', () => request(''));
+  $('#capsule-refresh').addEventListener('click', () => { if (!transaction) request(''); });
+  $('#recap-close').addEventListener('click', closeStory);
+  previous.addEventListener('click', () => advance(-1));
+  next.addEventListener('click', () => advance(1));
+  stage.addEventListener('pointerdown', event => {
+    if (!event.target.closest('button')) touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener('pointercancel', () => { touch = null; });
+  stage.addEventListener('pointerup', event => {
+    if (touch?.id !== event.pointerId) return;
+    const dx = event.clientX - touch.x, dy = event.clientY - touch.y; touch = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
+      if (dx < 0 && position < cards.length - 1) advance(1);
+      else if (dx > 0) advance(-1);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (dialog.hidden || !cards.length) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (event.key === 'ArrowLeft') advance(-1);
+      else if (position < cards.length - 1) advance(1);
+    }
+  });
+  window.addEventListener('slasher-capsule-open', syncCatalog);
+  window.addEventListener('hashchange', () => { if ($('#music-capsule').hidden) closeStory(); else syncCatalog(); });
+  const onNativeEvent = window.onNativeEvent;
+  window.onNativeEvent = value => {
+    onNativeEvent(value);
+    let event;
+    try { event = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return; }
+    if (event?.type === 'listeningRecap') receive(event);
+    else if (event?.type === 'account' && event.scopeChanged !== false) {
+      closeStory(); clearTimeout(timer);
+      transaction = catalog = report = null; scope = event.scope || ''; cards = [];
+      stage.replaceChildren(); choices(); syncCatalog();
+    } else if (event?.type === 'drive' && dialog.hidden && !$('#music-capsule').hidden && !transaction) request('');
+  };
+  syncCatalog();
+})();

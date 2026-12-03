@@ -1,0 +1,30 @@
+[
+  {
+    "name": "jump3r-1.0.5.jar",
+    "bytes": 353082,
+    "sha256": "89a5894eee514f9e86a61f01d59b2665af6eddcc25b01accc86514bae16f0054",
+    "url": "https://repo.maven.apache.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5.jar",
+    "note": ""
+  },
+  {
+    "name": "jump3r-1.0.5-sources.jar",
+    "bytes": 255739,
+    "sha256": "bbd353fcb01d6192b7faf00939cbb4f65e31c6911de4972007af0dd9775614e9",
+    "url": "https://repo.maven.apache.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5-sources.jar",
+    "note": ""
+  },
+  {
+    "name": "jump3r-1.0.5.pom",
+    "bytes": 1726,
+    "sha256": "d410ec372ba9ecf6572ae39a84ab5fc0a56abd07378fd471d5bdc39f7723a29d",
+    "url": "https://repo.maven.apache.org/maven2/de/sciss/jump3r/1.0.5/jump3r-1.0.5.pom",
+    "note": ""
+  },
+  {
+    "name": "LGPL-2.1.txt",
+    "bytes": 26530,
+    "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+    "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt",
+    "note": "License text staged from /usr/share/common-licenses/LGPL-2.1"
+  }
+]

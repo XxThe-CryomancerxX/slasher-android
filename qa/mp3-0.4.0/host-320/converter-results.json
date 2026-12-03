@@ -1,0 +1,54 @@
+{
+  "recordedAt": "2026-10-29T16:35:18.714514+00:00",
+  "result": "PASS",
+  "encoder": "jump3r1.0.5 core LAME",
+  "bitrateKbps": 320,
+  "encoderQuality": 0,
+  "checks": [
+    {
+      "name": "16 kHz signed16-bit mono conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "44.1 kHz signed16-bit stereo conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "48 kHz signed16-bit stereo conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "48 kHz float32 mono conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "44.1 kHz signed24-bit stereo conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "48 kHz signed32-bit mono conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "Cancellation before work removes incomplete output",
+      "result": "PASS"
+    },
+    {
+      "name": "Cancellation during conversion removes output and retains input",
+      "result": "PASS"
+    },
+    {
+      "name": "Malformed PCM frame rejects and removes incomplete MP3",
+      "result": "PASS"
+    },
+    {
+      "name": "Input/output separation preserves input",
+      "result": "PASS"
+    },
+    {
+      "name": "Existing nonempty output remains unchanged",
+      "result": "PASS"
+    }
+  ],
+  "independentDecoderResults": "independent-decode-results.json"
+}

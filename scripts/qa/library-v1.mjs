@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {browser,until,delay} from './browser.mjs';
+const b=await browser();
+const checks=[];
+try{
+ await b.call('Page.addScriptToEvaluateOnNewDocument',{source:`window.pageRequests=[];window.SlasherNative={getState:()=>JSON.stringify({appVersion:'1.0.0-dev.1',downloads:[],library:[],settings:{theme:'dark'},storage:{total:1,available:1}}),getMusicState:()=>JSON.stringify({accountScope:'guest',tracks:[],onlineTracks:[],albums:[],playlists:[],suggestions:[]}),getAccountState:()=>JSON.stringify({scope:'guest',authenticated:false,configured:true}),getTimeCapsuleState:()=>JSON.stringify({months:[],currentSummary:{listenedMs:0,plays:0},currentMonth:'2026-11'}),requestMusicPage:(raw,requestId)=>window.pageRequests.push({requestId,...JSON.parse(raw)}),searchYoutube:()=>{},cancelSearch:()=>{}};`});
+ await b.call('Page.navigate',{url:pathToFileURL(path.resolve('app/src/main/assets/index.html')).href+'#musica'});
+ await until(()=>b.evaluate('Boolean(window.SlasherUI && document.querySelector("[data-music-tab=downloaded]"))'),'music hub');
+ await b.evaluate('document.querySelector("[data-music-tab=downloaded]").click()');await delay(100);
+ let requests=await b.evaluate('window.pageRequests');assert.ok(requests.length>0,'Library browsing must request an indexed native page');
+ const first=requests.at(-1);
+ const reply=(req,items,total,nextOffset)=>b.evaluate(`window.onNativeEvent(${JSON.stringify({type:'musicPage',scope:'guest',requestId:req.requestId,items,total,nextOffset,revision:1})})`);
+ const song=(id,title)=>({id:'file:'+String(id).padStart(64,'0'),trackKey:'file:'+String(id).padStart(64,'0'),uri:'content://media/audio/'+id,title,artist:'Artist',mime:'audio/mpeg',downloaded:true});
+ await reply(first,Array.from({length:50},(_,i)=>song(i+1,'Track '+(i+1))),50000,50);
+ await until(()=>b.evaluate('document.querySelector("#music-track-list").textContent.includes("Track 50")'),'first native page');
+ await b.evaluate('document.querySelector("#music-track-list .music-show-more").click()');requests=await b.evaluate('window.pageRequests');assert.equal(requests.at(-1).offset,50);await reply(requests.at(-1),[song(51,'Later page track')],50000,100);
+ assert.ok(await b.evaluate('document.querySelector("#music-track-list").textContent.includes("Later page track")'));checks.push('50000-track library reaches later native pages');
+ await b.evaluate('document.querySelector("#music-filter").value="old";document.querySelector("#music-filter").dispatchEvent(new Event("input"))');await delay(300);const old=(await b.evaluate('window.pageRequests')).at(-1);
+ await b.evaluate('document.querySelector("#music-filter").value="new";document.querySelector("#music-filter").dispatchEvent(new Event("input"))');await delay(300);const fresh=(await b.evaluate('window.pageRequests')).at(-1);assert.notEqual(old.requestId,fresh.requestId);
+ await reply(fresh,[song(100,'Newest search result')],1,-1);await reply(old,[song(200,'Stale search result')],1,-1);
+ assert.ok(await b.evaluate('document.querySelector("#music-track-list").textContent.includes("Newest search result")'));assert.ok(!await b.evaluate('document.querySelector("#music-track-list").textContent.includes("Stale search result")'));checks.push('stale query reply is ignored');
+ await b.evaluate('window.onNativeEvent({type:"account",scope:"google_new",scopeChanged:true});');await reply(fresh,[song(300,'Previous account result')],1,-1);
+ assert.ok(!await b.evaluate('document.querySelector("#music-track-list").textContent.includes("Previous account result")'));checks.push('late account reply is ignored');
+ await b.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ assert.ok(await b.evaluate('document.documentElement.scrollWidth <= innerWidth'),'No horizontal overflow');
+ const out='.superpowers/sdd/2026-11-10-slasher-1.0';fs.writeFileSync(out+'/library-browser.json',JSON.stringify({checks},null,2));console.log(checks.map(x=>'PASS '+x).join('\n'));
+}finally{await b.close();}

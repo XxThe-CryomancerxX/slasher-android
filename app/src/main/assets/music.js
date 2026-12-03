@@ -1,0 +1,1017 @@
+/* Music hub: native online listening, real local tracks and persistent user collections. */
+(() => {
+  'use strict';
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const bridge = window.SlasherNative;
+  const ui = window.SlasherUI;
+  let data = { tracks: [], onlineTracks: [], suggestions: [], albums: [], playlists: [] };
+  let nowPlaying = null;
+  let rawState = '', nowSignature = '', mutationError = '', tab = 'suggestions', selected = null, shown = 100;
+  let sequence = 0, timer, pageTimer;
+  let pageScope = 'guest';
+  const knownCollections=new Map();
+  let dailyMix = { status: 'idle', date: '', requestId: '', items: [], error: '' };
+  let exclusions = { tracks: [], artists: [], error: '' };
+  function localDay() {
+    const date = new Date();
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(part => String(part).padStart(2, '0')).join('-');
+  }
+  let paged = {kind:'',query:'',sort:'title',items:[],total:0,nextOffset:-1,offset:0,status:'idle',requestId:'',scope:'guest'};
+  let discovery = { status: 'idle', query: '', requestId: '', items: [], error: '' };
+  const n = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
+  const count = (value, one, many = one + 's') => `${value.toLocaleString('pt-BR')} ${value === 1 ? one : many}`;
+  const svg = name => {
+    const root = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); root.setAttribute('viewBox', '0 0 24 24'); root.setAttribute('aria-hidden', 'true');
+    const shapes = { pause: 'M8 5v14M16 5v14', next: 'M6 5l11 7-11 7zM18 5v14', play: 'M8 4 20 12 8 20z', add: 'M12 4v16M4 12h16', more: 'M12 4h.01M12 12h.01M12 20h.01', up: 'm5 14 7-7 7 7M12 7v13', down: 'm5 10 7 7 7-7M12 17V4', remove: 'M5 7h14M9 7V3h6v4M7 7l1 14h8l1-14', record: 'M8 3h4L6 21H2zM17 3h4l-6 18h-4z' };
+    const path = document.createElementNS(root.namespaceURI, 'path'); path.setAttribute('d', shapes[name] || shapes.record); if (name === 'play' || name === 'record') { path.setAttribute('fill', 'currentColor'); path.setAttribute('stroke', 'none'); } root.append(path); return root;
+  };
+  function button(text, action, cls = 'text-button', iconName) { const b = n('button', cls, iconName ? undefined : text); b.type = 'button'; if (iconName) { b.append(svg(iconName)); b.setAttribute('aria-label', text); b.title = text; } b.addEventListener('click', action); return b; }
+  function call(method, ...args) { try { if (!bridge || typeof bridge[method] !== 'function') { ui.toast('Abra o APK atualizado do Slasher para usar sua música.'); return null; } return bridge[method](...args); } catch (_) { ui.toast('Não foi possível concluir a ação. Tente de novo.'); return null; } }
+  function mutate(method, ...args) { mutationError = ''; const raw = call(method, ...args); if (raw === null) { mutationError = 'Não foi possível concluir a ação.'; return null; } try { const answer = JSON.parse(raw); if (!answer.ok) { mutationError = answer.error || 'Não foi possível salvar a alteração.'; ui.toast(mutationError); return null; } read(true); if (method === 'libraryAction' && JSON.parse(args[0]).action === 'favorite') {
+    dailyMix.status = 'idle'; if (tab === 'suggestions' && location.hash.startsWith('#musica')) loadDailyMix();
+  } return answer; } catch (_) { mutationError = 'Não foi possível confirmar a alteração. Atualize a lista.'; ui.toast(mutationError); return null; } }
+  function empty(title, description, actionText, action) { const box = n('div', 'empty-state music-empty'); const copy = n('div'); copy.append(n('h3', '', title), n('p', '', description)); box.append(copy); if (actionText) box.append(button(actionText, action)); return box; }
+  const text = (value, fallback = '') => String(value == null ? fallback : value).slice(0, 500);
+  const isLocalTrack = track => track && typeof track === 'object' && typeof track.uri === 'string' && track.uri.length <= 4096 && /^content:\/\//.test(track.uri) && !/[\x00-\x20\x7f]/.test(track.uri) && (!track.mime || String(track.mime).startsWith('audio/'));
+  const isOnlineTrack = track => track && typeof track === 'object' && typeof track.uri === 'string' && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(track.uri) && (!track.mime || String(track.mime).startsWith('audio/'));
+  const isTrack = track => isLocalTrack(track) || isOnlineTrack(track);
+  const availability = track => track.downloaded ? 'No aparelho' : track.requiresNetwork && !isOnlineTrack(track) ? 'Requer conexão' : isOnlineTrack(track) ? 'Online' : 'No aparelho';
+  const tracks = () => new Map([...data.onlineTracks, ...data.tracks].map(track => [track.uri, track]));
+  const collection = () => [...data.albums, ...data.playlists].find(item => item.id === selected) || knownCollections.get(selected);
+  const collectionUris = item => Array.isArray(item.trackUris) ? item.trackUris.filter(uri => typeof uri === 'string') : [];
+  function clock(ms) { const s = Math.floor(Math.max(0, Number(ms) || 0) / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } // taste-skill-ignore: real playback clocks
+  function cover(track, cls = '') {
+    const box = n('span', 'music-art ' + cls); box.setAttribute('aria-hidden', 'true');
+    // Native artwork and search thumbnails are the only image routes accepted here.
+    const image = track && typeof track.artworkPath === 'string' && /^https:\/\/slasher\.local\/artwork\/[a-f0-9]{64}$/.test(track.artworkPath) ? track.artworkPath : '';
+    const thumbnail = track && typeof track.thumbnailPath === 'string' && /^https:\/\/slasher\.local\/thumbnail\/[A-Za-z0-9_-]{11}$/.test(track.thumbnailPath) && isOnlineTrack(track) && track.thumbnailPath.endsWith(track.uri.slice(-11)) ? track.thumbnailPath : '';
+    const playlistCover = track?.type === 'playlist' && typeof track.coverPath === 'string' &&
+      /^https:\/\/slasher\.local\/playlist-cover\/[a-f0-9]{64}\/[a-f0-9]{64}\/\d{1,19}$/.test(track.coverPath) ? track.coverPath : '';
+    const path = playlistCover || image || thumbnail;
+    const fallback = () => { box.replaceChildren(svg('record')); box.classList.add('is-fallback'); };
+    if (path) { const image = n('img'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; image.referrerPolicy = 'no-referrer'; image.addEventListener('error', fallback, { once: true }); image.src = path; box.append(image); } else fallback();
+    return box;
+  }
+  function read(force = false) {
+    if (!bridge || typeof bridge.getMusicState !== 'function') { $('#music-native-notice').hidden = false; $('#music-native-notice').textContent = 'Sua biblioteca de música está disponível no APK atualizado do Slasher.'; render(); return; }
+    try { const raw = bridge.getMusicState(); if (!raw) return; const next = JSON.parse(raw); pageScope = next.accountScope || pageScope; if (next.error) throw new Error('Music state unavailable'); if (!readPlayback()) renderNowPlaying(next.nowPlaying); renderContinue(next.continueListening); $('#music-native-notice').hidden = true; const normalized = JSON.stringify({tracks:next.tracks,onlineTracks:next.onlineTracks,suggestions:next.suggestions,albums:next.albums,playlists:next.playlists}); if (!force && normalized === rawState) { renderOffline(); return; } rawState = normalized; data = { tracks: Array.isArray(next.tracks) ? next.tracks.filter(isLocalTrack).slice(0, 500) : [], onlineTracks: Array.isArray(next.onlineTracks) ? next.onlineTracks.filter(isOnlineTrack).slice(0, 1000) : [], suggestions: Array.isArray(next.suggestions) ? next.suggestions.filter(isTrack).slice(0, 12) : [], albums: Array.isArray(next.albums) ? next.albums.filter(c => c && typeof c.id === 'string').slice(0, 100) : [], playlists: Array.isArray(next.playlists) ? next.playlists.filter(c => c && typeof c.id === 'string').slice(0, 100) : [] }; $('#music-native-notice').hidden = true; render(); } catch (_) { $('#music-native-notice').hidden = false; $('#music-native-notice').textContent = 'Não foi possível atualizar suas músicas. Toque em Atualizar para tentar de novo.'; }
+  }
+  function renderContinue(value) {
+    const root=$('#music-continue');if(!root)return;
+    root.hidden=Boolean(nowPlaying)||!value||value.scope!==pageScope||(!value.queueId&&!value.recovered)||Number(value.total)<=0;
+    if(root.hidden){root.replaceChildren();return;}
+    const open=button('',()=>call('resumeQueue',false),'music-continue-open');open.dataset.continue='open';open.setAttribute('aria-label',(value.recovered ? 'Abrir música salva: ' : 'Abrir fila salva: ')+text(value.title,'Música'));
+    const copy=n('span','music-now-copy');copy.append(n('span','music-now-label','Continuar ouvindo'),n('strong','',text(value.title,'Música')),n('span','meta',`${clock(value.positionMs)} · ${text(value.artist,'Sua fila')} · ${count(Number(value.total)||0,'música')}`));open.append(cover(value),copy);
+    const play=button('Continuar reprodução',()=>call('resumeQueue',true),'icon-button','play');play.dataset.continue='play';play.disabled=Boolean(value.missing);root.replaceChildren(open,play);
+  }
+  function readPlayback() {
+    if (typeof bridge?.getPlaybackState !== 'function') return false;
+    try { renderNowPlaying(JSON.parse(bridge.getPlaybackState())); } catch (_) { renderNowPlaying(null); }
+    return true;
+  }
+  function playbackCommand(action) {
+    const raw = call('musicCommand', action);
+    try {
+      if (raw && !JSON.parse(raw).ok) ui.toast('Não foi possível alterar a reprodução.');
+    } catch (_) { ui.toast('Não foi possível confirmar a reprodução.'); }
+    setTimeout(() => {
+      if (!readPlayback()) read();
+    }, 120);
+  }
+  function renderNowPlaying(value) {
+    const scope = ui.accountScope() || pageScope;
+    const current = value?.active && isTrack(value) && (!value.scope || value.scope === scope) ? value : null;
+    nowPlaying = current;
+    const strip = $('#music-now-playing');
+    const controls = $('.playback-dock-controls', strip);
+    const progress = $('.playback-progress', strip);
+    const duration = Number(current?.duration || current?.durationMs) || 0;
+    progress.hidden = duration <= 0;
+    if (duration > 0) {
+      progress.max = duration;
+      progress.value = Math.max(0, Math.min(duration, Number(current.positionMs) || 0));
+    }
+    strip.hidden = !current;
+    document.body.classList.toggle('has-playback-dock', Boolean(current));
+    const canSkip = Boolean(current && (current.canSkipNext || Number(current.queueTotal) > 1 &&
+      (Number(current.globalIndex) + 1 < Number(current.queueTotal) || current.repeatMode === 'all')));
+    const signature = JSON.stringify(current ? {uri:current.uri,title:current.title,artist:current.artist,
+      playing:current.playing,status:current.status,error:current.error,
+      artworkPath:current.artworkPath,thumbnailPath:current.thumbnailPath,canSkip} : null);
+    if (signature === nowSignature) return;
+    nowSignature = signature;
+    const focused = strip.contains(document.activeElement) ? document.activeElement.dataset.nowAction : '';
+    if (!current) {
+      controls.replaceChildren();
+      updateListeningRows();
+      return;
+    }
+    const open = button('', () => call('resumeMusic'), 'music-now-open');
+    open.dataset.nowAction = 'open';
+    open.setAttribute('aria-label', 'Reabrir reprodutor: ' + text(current.title, 'Música'));
+    const status = String(current.status || '').toLowerCase();
+    const preparing = ['loading', 'preparing', 'resolving', 'buffering'].includes(status);
+    const failed = Boolean(current.error || status === 'error');
+    const copy = n('span', 'music-now-copy');
+    copy.append(n('strong', '', text(current.title, 'Música sem título')),
+      n('span', 'meta', failed ? 'Falha na reprodução' : preparing ? 'Carregando áudio…' : text(current.artist || 'Áudio')));
+    open.append(cover(current), copy);
+    const toggle = button(current.playing ? 'Pausar música' : 'Reproduzir música',
+      () => playbackCommand('toggle'), 'icon-button music-now-toggle', current.playing ? 'pause' : 'play');
+    toggle.dataset.nowAction = 'toggle';
+    toggle.disabled = failed || preparing && !current.playing;
+    const next = button('Próxima música', () => playbackCommand('next'), 'icon-button', 'next');
+    next.dataset.nowAction = 'next';
+    next.disabled = !canSkip;
+    controls.replaceChildren(open, toggle, next);
+    if (focused) controls.querySelector(`[data-now-action="${focused}"]`)?.focus({ preventScroll: true });
+    updateListeningRows();
+  }
+  function playTrack(track) { call(isOnlineTrack(track) ? 'playMusic' : 'open', track.uri); setTimeout(() => read(), 120); }
+  function trackRow(track, options = {}) {
+    const row = n('article', 'music-track' + (options.collection ? ' collection-track' : '')); row.dataset.uri = track.uri || '';row.dataset.trackKey=track.trackKey||track.id||'';
+    const missing = Boolean(options.missing); row.append(cover(missing ? null : track));
+    const body = n('div', 'music-track-body'); body.append(n('p', 'music-track-title', missing ? 'Música indisponível' : text(track.title, 'Música sem título')));
+    const info = missing ? 'Remova da coleção ou adicione a música novamente.' : [text(track.artist, 'Artista não informado'), Number(track.durationMs) > 0 ? clock(track.durationMs) : '', availability(track)].filter(Boolean).join(' · '); body.append(n('p', 'music-track-meta', info));
+    if(track.offlineState){const labels={offline:'Salva no aparelho',queued:'Na fila para baixar',running:'Baixando',paused:'Download pausado',converting:'Preparando MP3',merging:'Preparando arquivo',exporting:'Salvando no aparelho',exportFailed:'Escolha uma pasta no aparelho',failed:'Download não concluído',canceled:'Download cancelado'};body.append(n('p','music-track-meta music-track-offline',text(track.offlineReason)||labels[track.offlineState]||'Download pendente'));}
+    row.append(body);
+    const actions = n('div', 'music-track-actions');
+    if (!missing) actions.append(button(`Reproduzir ${text(track.title, 'música')}`, () => options.collection ? call('playCollection', options.collection.id, track.uri) : playTrack(track), 'icon-button music-play', 'play'));
+    if (options.collection) {
+      const item = options.collection, uris = collectionUris(item), index = Number.isInteger(track.memberIndex)?track.memberIndex:uris.indexOf(track.uri);
+      if (item.type === 'playlist') { const up = button('Mover para cima', () => mutate('moveCollectionTrack', item.id, track.uri, -1), 'icon-button', 'up'); up.disabled = index <= 0; const down = button('Mover para baixo', () => mutate('moveCollectionTrack', item.id, track.uri, 1), 'icon-button', 'down'); down.disabled = index < 0 || index === Number(item.trackCount||uris.length) - 1; actions.append(up, down); }
+      actions.append(button('Remover da coleção', () => { if (mutate('removeFromCollection', item.id, track.uri)) ui.toast('Música removida da coleção.'); }, 'icon-button', 'remove'));
+    } else actions.append(button('Opções de ' + text(track.title, 'música'), () => savedOptions(track), 'icon-button music-add', 'more'));
+    row.append(actions); return row;
+  }
+  function renderLocal() {
+    const suggestions = (data.suggestions.length ? data.suggestions : data.tracks).slice(0, 4);
+    $('#music-local-cards').replaceChildren(...(suggestions.length ? suggestions.map(track => {
+      const card = button('', () => playTrack(track), 'music-cover-card'); card.setAttribute('aria-label', 'Reproduzir ' + text(track.title, 'música')); card.append(cover(track), n('strong', '', text(track.title, 'Música sem título')), n('span', 'meta', text(track.artist, 'Artista não informado'))); return card;
+    }) : [empty('Sua música no aparelho', 'Suas faixas baixadas ficam disponíveis aqui.', 'Adicionar arquivo', () => call('importFile'))]));
+    const online = data.onlineTracks.slice(0, 4); $('#music-saved-online').hidden = !online.length;
+    $('#music-online-cards').replaceChildren(...online.map(track => { const card = button('', () => playTrack(track), 'music-cover-card'); card.setAttribute('aria-label', 'Ouvir ' + text(track.title, 'música')); card.append(cover(track), n('strong', '', text(track.title, 'Música sem título')), n('span', 'meta', text(track.artist, 'Artista não informado') + ' · ' + availability(track))); return card; }));
+
+    if (bridge && typeof bridge.requestMusicPage === 'function') { renderMusicPage(); return; }
+    $('#music-track-list').replaceChildren(empty('Sua biblioteca', 'Atualize o APK para abrir suas músicas.', 'Adicionar arquivo', () => call('importFile')));
+  }
+  function libraryKind() { return $('#music-library-kind')?.value || 'tracks'; }
+  function requestPage(kind = libraryKind(), offset = 0, append = false) {
+    clearTimeout(pageTimer);
+    const query = kind.startsWith('collection:') || ['playlists','albums'].includes(kind) ? '' : $('#music-filter').value.trim();
+    const sort = $('#music-library-sort')?.value || 'title';
+    const requestId = `library_${Date.now()}_${++sequence}`;
+    paged = {kind,query,sort,items:append?paged.items:[],total:append?paged.total:0,nextOffset:-1,offset,status:'loading',requestId,scope:pageScope,append};
+    renderMusicPage();
+    call('requestMusicPage', JSON.stringify({kind,query,sort,offset,limit:50}), requestId);
+  }
+  function pageReply(result) {
+    if (result.requestId !== paged.requestId || result.scope !== paged.scope || paged.scope !== pageScope) return;
+    if (result.error) { paged={...paged,status:'error',requestId:'',error:text(result.error)}; renderMusicPage(); return; }
+    const fresh=Array.isArray(result.items)?result.items:[];
+    let items=paged.append?[...paged.items,...fresh]:fresh;
+    // Keep at most four pages in the DOM; older pages remain in the indexed native library.
+    if(items.length>200)items=items.slice(-200);
+    paged={...paged,status:'ready',items,total:Math.max(0,Number(result.total)||0),nextOffset:Number.isInteger(result.nextOffset)?result.nextOffset:-1,revision:result.revision,requestId:''};
+    if(['playlists','albums'].includes(paged.kind)){const field=paged.kind;const map=new Map(data[field].map(c=>[c.id,c]));for(const c of items){map.set(c.id,c);knownCollections.set(c.id,c);}data[field]=[...map.values()];}
+    renderMusicPage();
+  }
+  function savedOptions(track) {
+    const content=n('div','music-song-options');const key=track.trackKey||track.id;
+    content.append(button(track.favorite?'Remover dos favoritos':'Adicionar aos favoritos',()=>{if(mutate('libraryAction',JSON.stringify({action:'favorite',trackKey:key,enabled:!track.favorite}))){ui.closeModal('#music-dialog');requestPage(paged.kind||libraryKind());}},'music-dialog-row'),button('Adicionar à playlist ou álbum',()=>chooseCollection(track),'music-dialog-row'));
+    if(track.artist)content.append(button('Ver artista · '+text(track.artist),()=>{ui.closeModal('#music-dialog');showTab('downloaded');requestPage('artist:'+(track.artistId||'name:'+String(track.artist).normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase()));},'music-dialog-row'));
+    if (key && !track.missing) content.prepend(button('Tocar músicas parecidas', () => {
+      ui.closeModal('#music-dialog');
+      playMix(key);
+    }, 'music-dialog-row'));
+    if (key) addPreferenceActions(content, track);
+    dialog('Sua música',text(track.title),content);
+  }
+  function renderMusicPage() {
+    if(!paged.kind)return;
+    const isCollection=paged.kind.startsWith('collection:'),isGroups=['playlists','albums'].includes(paged.kind);
+    const root=$(isCollection?'#music-collection-tracks':isGroups?'#music-collection-grid':'#music-track-list');
+    const rows=[];
+    const trackMap = isGroups ? tracks() : null;
+    for(const item of paged.items){
+      if(paged.kind==='artists'){
+        const row=button('',()=>requestPage('artist:'+item.id),'music-artist-row');row.append(n('strong','',text(item.name,'Artista')),n('span','meta',count(Number(item.trackCount)||0,'música')));rows.push(row);
+      }else if(paged.kind==='duplicates'){
+        const copies=Array.isArray(item.copies)?item.copies:[];const row=n('article','music-duplicate-row');row.append(n('strong','',count(copies.length,'cópia')),n('p','meta','Arquivos com o mesmo conteúdo. Os arquivos são mantidos no aparelho.'));
+        const target=copies[0]?.trackKey;if(target)row.append(button('Agrupar referências',()=>{if(mutate('libraryAction',JSON.stringify({action:'consolidate',sha256:item.sha256,trackKey:target})))ui.toast('Referências agrupadas. Seus arquivos foram mantidos.');},'text-button'));rows.push(row);
+      }else if(isGroups){
+        rows.push(collectionCard(item, trackMap));
+      }else rows.push(trackRow(item,{collection:isCollection?collection():null,missing:Boolean(item.missing)}));
+    }
+    if(paged.status==='loading'){const status=n('p','music-page-status meta','Carregando músicas…');status.setAttribute('role','status');rows.push(status);}
+    else if(paged.status==='error')rows.push(empty('Não foi possível carregar',paged.error,'Tentar novamente',()=>requestPage(paged.kind,paged.offset)));
+    else if(!rows.length)rows.push(empty(paged.kind==='favorites'?'Suas favoritas ficam aqui':'Nenhuma música por aqui',paged.query?'Tente outro título ou artista.':'Salve uma música pela busca ou adicione um arquivo.'));
+    if(paged.status==='ready'&&paged.nextOffset>=0)rows.push(button('Mostrar mais músicas',()=>requestPage(paged.kind,paged.nextOffset,true),'text-button music-show-more'));
+    root.setAttribute('aria-busy',String(paged.status==='loading'));root.replaceChildren(...rows);
+    const loadedEnd=paged.status==='ready'?(paged.nextOffset<0?paged.total:paged.nextOffset):paged.offset;
+    if(!isCollection&&!isGroups)$('#music-track-count').textContent=paged.total?`${Math.max(1,loadedEnd-paged.items.length+1).toLocaleString('pt-BR')}–${loadedEnd.toLocaleString('pt-BR')} de ${count(paged.total,'música')}`:'0 músicas';
+    if(isCollection){if(paged.status==='ready')$('#music-collection-meta').textContent=count(paged.total,'música');$('#music-collection-play').disabled=paged.total===0;renderOffline();}
+  }
+  const offlineLabels={offline:'Salva no aparelho',queued:'Na fila para baixar',running:'Baixando',paused:'Download pausado',converting:'Preparando MP3',merging:'Preparando arquivo',exporting:'Salvando no aparelho',exportFailed:'Escolha uma pasta no aparelho',failed:'Download não concluído',canceled:'Download cancelado'};
+  function refreshOfflineMembers(pinned){
+    const root=$('#music-collection-tracks');if(!pinned){$$('.music-track-offline',root).forEach(el=>el.remove());return;}
+    if(!bridge||typeof bridge.getOfflineMemberStates!=='function'||paged.kind!=='collection:'+selected||paged.status!=='ready')return;
+    const scope=pageScope,id=selected,keys=paged.items.map(item=>item.trackKey||item.id).filter(Boolean).slice(0,200);
+    try{const result=JSON.parse(bridge.getOfflineMemberStates(scope,id,JSON.stringify(keys))||'{}');if(result.ok===false||result.scope!==pageScope||result.collectionId!==selected)return;const byKey=new Map((result.items||[]).map(item=>[item.trackKey,item]));for(const row of $$('.music-track',root)){const item=byKey.get(row.dataset.trackKey);if(!item)continue;let label=$('.music-track-offline',row);if(!item.offlineState){label?.remove();continue;}if(!label){label=n('p','music-track-meta music-track-offline');$('.music-track-body',row).append(label);}const value=text(item.offlineReason)||offlineLabels[item.offlineState]||'Download pendente';if(label.textContent!==value)label.textContent=value;}}catch(_){/* Keep the last valid display until the next scoped refresh. */}
+  }
+  function renderOffline() {
+    const root=$('#music-offline'), item=collection(), toggle=$('#music-offline-toggle');
+    root.hidden=!item||!['playlist','album'].includes(tab)||!bridge||typeof bridge.getOfflinePlaylist!=='function';
+    if(root.hidden){toggle.checked=false;return;}
+    const scope=pageScope,id=item.id;
+    try{const result=JSON.parse(bridge.getOfflinePlaylist(scope,id)||'{}');if(scope!==pageScope||id!==selected||result.scope!==scope||result.collectionId!==id){toggle.checked=false;toggle.disabled=true;return;}
+      toggle.disabled=false;toggle.checked=Boolean(result.pinned);
+      $('#music-offline-status').textContent=`${Number(result.savedCount)||0} de ${Number(result.totalCount)||0} músicas no aparelho`+(Number(result.failedCount)>0?` · ${Number(result.failedCount)} não concluída(s)`:'');
+      const size=Number(result.estimatedAdditionalBytes),unknown=result.estimatedAdditionalBytes==null||Number(result.unknownSizeCount)>0;
+      $('#music-offline-estimate').textContent=unknown?'Tamanho total ainda desconhecido. A estimativa inclui preparo e cópia.':`Estimativa: ${(size/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})} MB adicionais, incluindo preparo e cópia.`;
+      $('#music-offline-retry').hidden=!result.pinned||!(Number(result.failedCount)>0);refreshOfflineMembers(Boolean(result.pinned));
+    }catch(_){toggle.disabled=true;$('#music-offline-status').textContent='Não foi possível atualizar os downloads desta playlist.';}
+  }
+  function collectionArt(item, trackMap) {
+    return cover(item.coverPath ? item : collectionUris(item).map(uri => trackMap.get(uri)).find(Boolean) || item);
+  }
+  function collectionCard(item, map) {
+    const card = button('', () => { selected = item.id; renderCollections(); }, 'music-collection-card');
+    card.dataset.collection = item.id;
+    card.append(collectionArt(item, map), n('strong', '', text(item.name, 'Sem nome')),
+      n('span', 'meta', count(Number(item.trackCount ?? collectionUris(item).length) || 0, 'música')));
+    return card;
+  }
+  function renderCollections() {
+    const type = tab === 'playlist' ? 'playlist' : 'album', list = type === 'album' ? data.albums : data.playlists;
+    const item = collection(); const detail = item && item.type === type;
+    renderOffline();
+    $('#music-collection-overview').hidden = Boolean(detail); $('#music-collection-detail').hidden = !detail;
+    $('#music-create').textContent = type === 'album' ? 'Criar álbum' : 'Criar playlist';
+    $('#music-collection-count').textContent = count(list.length, type === 'album' ? 'álbum' : 'playlist', type === 'album' ? 'álbuns' : 'playlists');
+    $('#music-collection-help').textContent = type === 'album' ? 'Álbuns são grupos de músicas que você organiza aqui.' : 'Monte uma sequência e ajuste a ordem das músicas.';
+    const map = tracks();
+    if (detail) {
+      $('#music-collection-name').textContent = text(item.name);
+      const description = $('#music-collection-description');
+      description.textContent = text(item.description);
+      description.hidden = !description.textContent;
+      $('#music-collection-meta').textContent = count(Number(item.trackCount ?? collectionUris(item).length) || 0, 'música');
+      $('#music-collection-cover').replaceChildren(collectionArt(item, map));
+      $('#music-collection-rename').textContent = type === 'playlist' ? 'Editar playlist' : 'Renomear';
+    }
+    if (bridge && typeof bridge.requestMusicPage === 'function') {
+      const kind = detail ? 'collection:' + item.id : type === 'album' ? 'albums' : 'playlists';
+      if (detail) $('#music-collection-limit').hidden = true;
+      if (['album','playlist'].includes(tab) && paged.kind !== kind) requestPage(kind);
+      else if (paged.kind === kind) renderMusicPage();
+      return;
+    }
+    $('#music-collection-grid').replaceChildren(...(list.length ? list.map(item => collectionCard(item, map)) :
+      [empty(type === 'album' ? 'Seu primeiro álbum' : 'Sua primeira playlist', 'Escolha músicas da biblioteca e organize a ordem.', type === 'album' ? 'Criar álbum' : 'Criar playlist', () => collectionName(type))]));
+    if (!detail) return;
+    const uris = collectionUris(item), found = uris.filter(uri => map.has(uri)).length;
+    const online = uris.filter(uri => isOnlineTrack(map.get(uri)) && !map.get(uri).downloaded).length;
+    $('#music-collection-name').textContent = text(item.name); $('#music-collection-meta').textContent = count(uris.length, 'música') + (online ? ` · ${online.toLocaleString('pt-BR')} online` : '') + (uris.length > found ? ` · ${count(uris.length - found, 'indisponível', 'indisponíveis')}` : ''); $('#music-collection-play').disabled = found === 0; $('#music-collection-limit').hidden = found <= 50;
+    $('#music-collection-tracks').replaceChildren(...(uris.length ? uris.map(uri => trackRow(map.get(uri) || { uri }, { collection: item, missing: !map.has(uri) })) : [empty('Escolha as músicas deste ' + (type === 'album' ? 'álbum' : 'playlist'), 'Pesquise para adicionar uma música online ou escolha da sua biblioteca.', 'Adicionar músicas', () => addTracks(item))]));
+  }
+  function render() { renderLocal(); renderCollections(); }
+  function showTab(value) {
+    tab = ['suggestions', 'downloaded', 'album', 'playlist', 'capsule'].includes(value) ? value : 'suggestions'; selected = null;
+    $$('[data-music-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.musicTab === tab)));
+    $('#music-suggestions').hidden = tab !== 'suggestions'; $('#music-downloaded').hidden = tab !== 'downloaded'; $('#music-collections').hidden = !['album', 'playlist'].includes(tab); $('#music-capsule').hidden = tab !== 'capsule'; render();
+    if (tab === 'downloaded') requestPage();
+    if (tab === 'suggestions' && dailyMix.status === 'idle' && location.hash.startsWith('#musica')) loadDailyMix();
+    if (tab === 'capsule') {
+      window.dispatchEvent(new CustomEvent('slasher-capsule-open'));
+      loadAvailableMonths();
+      loadCurrentCapsule();
+    }
+    if (tab !== 'suggestions') cancelDiscovery();
+  }
+  function dialog(title, description, content) { const alreadyOpen = !$('#music-dialog').hidden; $('#music-dialog-title').textContent = title; $('#music-dialog-description').textContent = description; $('#music-dialog-content').replaceChildren(content); if (!alreadyOpen) ui.openModal('#music-dialog'); else { const focus = content.querySelector('input,button'); if (focus) focus.focus(); } }
+  function editPlaylist(item) {
+    const scope = pageScope;
+    const form = n('form', 'music-name-form playlist-editor');
+    const coverRow = n('div', 'playlist-cover-editor');
+    const coverActions = n('div');
+    const choose = button(item.coverPath ? 'Trocar capa' : 'Adicionar capa',
+      () => call('choosePlaylistCover', scope, item.id), 'secondary-button');
+    const remove = button('Remover capa', () => call('removePlaylistCover', scope, item.id));
+    coverActions.append(choose, remove);
+    const updateCover = value => {
+      coverRow.replaceChildren(collectionArt(value, tracks()), coverActions);
+      choose.textContent = value.coverPath ? 'Trocar capa' : 'Adicionar capa';
+      remove.hidden = !value.coverPath;
+    };
+    updateCover(item);
+    const nameLabel = n('label', '', 'Nome da playlist');
+    const name = n('input');
+    name.id = 'playlist-name'; nameLabel.htmlFor = name.id; name.required = true; name.maxLength = 80; name.value = text(item.name);
+    const descriptionLabel = n('label', '', 'Descrição');
+    const description = n('textarea');
+    description.id = 'playlist-description'; descriptionLabel.htmlFor = description.id;
+    description.maxLength = 500; description.rows = 3; description.value = text(item.description);
+    const error = n('p', 'field-error');
+    error.setAttribute('role', 'alert'); error.hidden = true;
+    const submit = button('Salvar', () => {}, 'primary-button');
+    submit.type = 'submit';
+    form.append(coverRow, nameLabel, name, descriptionLabel, description, error, submit);
+    form.dataset.playlistId = item.id;
+    form.addEventListener('playlist-cover', event => updateCover(event.detail));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const nextName = name.value.trim(), nextDescription = description.value.trim();
+      if (!nextName) { name.focus(); return; }
+      if (!mutate('customizePlaylist', scope, item.id, nextName, nextDescription)) {
+        error.textContent = mutationError; error.hidden = false; return;
+      }
+      updatePlaylist(item.id, {name: nextName, description: nextDescription});
+      ui.closeModal('#music-dialog');
+      ui.toast('Playlist atualizada.');
+    });
+    dialog('Editar playlist', '', form);
+  }
+  function updatePlaylist(id, fields) {
+    const item = data.playlists.find(row => row.id === id) || knownCollections.get(id);
+    if (!item) return null;
+    const next = {...item, ...fields};
+    data.playlists = data.playlists.map(row => row.id === id ? next : row);
+    knownCollections.set(id, next);
+    if (paged.kind === 'playlists') paged.items = paged.items.map(row => row.id === id ? next : row);
+    renderCollections();
+    return next;
+  }
+  function collectionName(type, item, after) {
+    const form = n('form', 'music-name-form'); const label = n('label', '', type === 'album' ? 'Nome do álbum' : 'Nome da playlist'); const input = n('input'); input.id = 'music-name'; input.type = 'text'; input.maxLength = 160; input.value = item ? text(item.name) : ''; input.autocomplete = 'off'; label.htmlFor = input.id;
+    const error = n('p', 'field-error'); error.setAttribute('role', 'alert'); error.hidden = true; const submit = button(item ? 'Salvar nome' : type === 'album' ? 'Criar álbum' : 'Criar playlist', () => {}, 'primary-button'); submit.type = 'submit'; form.append(label, input, error, submit);
+    form.addEventListener('submit', event => { event.preventDefault(); const value = input.value.trim(); if (!value || [...value].length > 80 || /[\x00-\x1f\x7f]/.test(value)) { error.textContent = 'Use um nome de 1 a 80 caracteres.'; error.hidden = false; input.focus(); return; } const answer = item ? mutate('renameCollection', item.id, value) : mutate('createCollection', type, value); if (!answer) { error.textContent = mutationError; error.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return; } ui.closeModal('#music-dialog'); ui.toast(item ? 'Nome atualizado.' : type === 'album' ? 'Álbum criado.' : 'Playlist criada.'); if (after) after(answer.id); });
+    dialog(item ? 'Renomear ' + (type === 'album' ? 'álbum' : 'playlist') : type === 'album' ? 'Criar álbum' : 'Criar playlist', '', form); setTimeout(() => input.focus(), 0);
+  }
+  function chooseCollection(track, playlistsOnly = false) {
+    const content = n('div', 'music-choose-collection');
+    for (const [type, label, list] of [['album', 'Álbuns', data.albums], ['playlist', 'Playlists', data.playlists]]) {
+      if (playlistsOnly && type !== 'playlist') continue;
+      content.append(n('h3', '', label));
+      list.forEach(item => { const added = collectionUris(item).includes(track.uri); const b = button(text(item.name) + (added ? ' · Adicionada' : ''), () => { if (mutate('addToCollection', item.id, track.uri)) { ui.closeModal('#music-dialog'); ui.toast('Música adicionada.'); } }, 'music-dialog-row'); b.disabled = added; content.append(b); });
+      content.append(button(type === 'album' ? 'Criar álbum' : 'Criar playlist', () => collectionName(type, null, id => { if (mutate('addToCollection', id, track.uri)) ui.toast('Música adicionada.'); }), 'text-button'));
+    }
+    dialog(playlistsOnly ? 'Adicionar à playlist' : 'Adicionar música', text(track.title, 'Escolha um álbum ou playlist.'), content);
+  }
+  function addTracks(item) {
+    const content = n('div', 'music-add-tracks');
+    content.append(button('Buscar uma música online', () => { ui.closeModal('#music-dialog'); showTab('suggestions'); $('#music-query').focus(); }, 'music-dialog-row music-search-online'));
+    const available = [...tracks().values()];
+    if (!available.length) content.append(empty('Sua próxima música começa na busca', 'Encontre uma faixa online ou adicione um arquivo do aparelho.', 'Adicionar arquivo', () => { ui.closeModal('#music-dialog'); call('importFile'); }));
+    available.forEach(track => { const added = collectionUris(item).includes(track.uri); const b = button('', () => { if (mutate('addToCollection', item.id, track.uri)) { b.disabled = true; label.textContent = 'Adicionada'; ui.toast('Música adicionada.'); } }, 'music-dialog-track'); const body = n('span'); body.append(n('strong', '', text(track.title, 'Música sem título')), n('span', 'meta', text(track.artist, 'Artista não informado') + ' · ' + (availability(track)))); const label = n('span', 'music-add-label', added ? 'Adicionada' : 'Adicionar'); b.append(cover(track), body, label); b.disabled = added; content.append(b); });
+    dialog('Adicionar músicas', text(item.name), content);
+  }
+  function deleteCollection() { const item = collection(); if (!item) return; const content = n('div', 'dialog-actions'); content.append(button('Cancelar', () => ui.closeModal('#music-dialog'), 'secondary-button'), button('Excluir ' + (item.type === 'album' ? 'álbum' : 'playlist'), () => { if (mutate('deleteCollection', item.id)) { selected = null; ui.closeModal('#music-dialog'); render(); ui.toast('Coleção excluída. Seus arquivos continuam na biblioteca.'); } }, 'primary-button')); dialog('Excluir “' + text(item.name) + '”?', 'As músicas continuam na sua biblioteca.', content); }
+  function cancelDiscovery() { if (discovery.status !== 'loading') return; clearTimeout(timer); call('cancelSearch'); discovery = { ...discovery, status: 'canceled', requestId: '', items: [] }; renderDiscovery(); }
+  function search(raw) {
+    const query = String(raw || '').trim(); if (!query || [...query].length > 200 || /[\x00-\x1f\x7f]/.test(query)) { $('#music-search-error').textContent = 'Digite uma busca de até 200 caracteres.'; $('#music-search-error').hidden = false; $('#music-query').focus(); return; }
+    cancelDiscovery(); clearTimeout(timer); if (ui.dismissToast) ui.dismissToast(); $('#music-search-error').hidden = true; $('#music-query').value = query; const requestId = `music_${Date.now()}_${++sequence}`; discovery = { status: 'loading', query, requestId, items: [], error: '' }; renderDiscovery();
+    if (!bridge || typeof bridge.searchYoutube !== 'function') { discovery = { ...discovery, status: 'error', requestId: '', error: 'Abra o APK atualizado do Slasher para pesquisar no YouTube.' }; renderDiscovery(); return; }
+    call('searchYoutube', query, requestId); timer = setTimeout(() => { if (discovery.requestId !== requestId || discovery.status !== 'loading') return; call('cancelSearch'); discovery = { ...discovery, status: 'error', requestId: '', error: 'O YouTube demorou para responder. Verifique sua conexão e tente de novo.' }; renderDiscovery(); }, 75000);
+  }
+  function discoveryReply(result) {
+    if (discovery.status !== 'loading' || result.requestId !== discovery.requestId || result.query !== discovery.query) return; clearTimeout(timer); const seen = new Set(); const items = [];
+    for (const item of (Array.isArray(result.items) ? result.items : []).slice(0, 100)) { if (!item || typeof item.url !== 'string' || !/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(item.url) || seen.has(item.url)) continue; seen.add(item.url); items.push(item); if (items.length === 20) break; }
+    discovery = { ...discovery, status: result.error ? 'error' : 'ready', requestId: '', items: result.error ? [] : items, error: typeof result.error === 'string' ? result.error : '' }; renderDiscovery();
+  }
+  function resultTrack(item) { return { uri: item.url, title: text(item.title, 'Música sem título'), artist: text(item.uploader, 'Artista não informado'), uploaderUrl: text(item.uploaderUrl), durationMs: Math.max(0, Number(item.durationSeconds) || 0) * 1000, mime: 'audio/mp4', thumbnailPath: item.thumbnailPath }; }
+  function resultPayload(item) { return JSON.stringify({ url: item.url, title: text(item.title), uploader: text(item.uploader), uploaderUrl: text(item.uploaderUrl), durationSeconds: Math.max(0, Number(item.durationSeconds) || 0), thumbnailPath: item.thumbnailPath }); }
+  function playResult(item, queue) {
+    if (nowPlaying && nowPlaying.uri === item.url && !nowPlaying.error && !['error', 'loading', 'preparing', 'resolving'].includes(String(nowPlaying.status).toLowerCase())) { const answer = mutate('musicCommand', 'toggle'); if (answer) setTimeout(() => read(), 120); return; }
+    const payload = JSON.parse(resultPayload(item));
+    if (Array.isArray(queue) && queue.some(candidate => candidate.url === item.url)) payload.queue = queue.map(resultTrack);
+    const answer = mutate('playOnlineTrack', JSON.stringify(payload)); if (answer) { ui.toast('Preparando música…'); setTimeout(() => read(), 120); }
+  }
+  function saveResult(item) {
+    const answer = mutate('registerOnlineTrack', resultPayload(item)); if (!answer) return;
+    if (answer.uri !== item.url) { ui.toast('Não foi possível confirmar a música. Pesquise novamente.'); return; }
+    const track = answer.track && isOnlineTrack(answer.track) ? answer.track : resultTrack(item); chooseCollection(track, true);
+  }
+  function listeningButton(item) {
+    const control = button('', () => playResult(item, discovery.items), 'music-listen'); control.dataset.listen = item.url; control.dataset.songTitle = text(item.title, 'música'); setListeningButton(control); return control;
+  }
+  function setListeningButton(control) {
+    const current = nowPlaying && nowPlaying.uri === control.dataset.listen ? nowPlaying : null;
+    const pending = current && ['loading', 'preparing', 'resolving'].includes(String(current.status).toLowerCase());
+    const playing = current && current.playing && !current.error;
+    const label = pending ? 'Preparando…' : playing ? 'Pausar' : 'Ouvir';
+    control.disabled = Boolean(pending); control.setAttribute('aria-label', label + ' ' + control.dataset.songTitle); control.setAttribute('aria-busy', String(Boolean(pending)));
+    control.replaceChildren(svg(playing ? 'pause' : 'play'), n('span', '', label));
+  }
+  function updateListeningRows() { $$('#music-discovery-results [data-listen]').forEach(setListeningButton); }
+  function copyResult(item) { const raw = call('copyLink', item.url); if (raw === null) return; try { const answer = JSON.parse(raw); ui.toast(answer.ok ? 'Link copiado.' : answer.error || 'Não foi possível copiar o link.'); } catch (_) { ui.toast('Não foi possível confirmar a cópia.'); } }
+  function resultOptions(item) {
+    const content = n('div', 'music-song-options');
+    content.append(button('Ouvir agora', () => { ui.closeModal('#music-dialog'); playResult(item, discovery.items); }, 'music-dialog-row'), button('Adicionar à playlist', () => saveResult(item), 'music-dialog-row'), button('Copiar link', () => copyResult(item), 'music-dialog-row'), button('Baixar MP3 ou MP4', () => { ui.closeModal('#music-dialog'); ui.resolveUrl(item.url); }, 'music-dialog-row'));
+    content.append(button('Tocar músicas parecidas', () => {
+      const answer = mutate('registerOnlineTrack', resultPayload(item));
+      const seed = answer?.track?.trackKey;
+      if (!seed) return;
+      ui.closeModal('#music-dialog');
+      playMix(seed);
+    }, 'music-dialog-row'));
+    dialog('Opções da música', text(item.title, 'Música'), content);
+  }
+  function renderDiscovery() {
+    const loading = discovery.status === 'loading'; $('#music-search-cancel').hidden = !loading; $('#music-discovery-results').setAttribute('aria-busy', String(loading)); $('#music-discovery-summary').textContent = loading ? 'Pesquisando no YouTube…' : discovery.status === 'ready' ? count(discovery.items.length, 'resultado') : ''; $('#music-discovery-limit').hidden = discovery.status !== 'ready' || discovery.items.length < 20;
+    const status = $('#music-discovery-status');
+    if (loading) { const box = n('div', 'loading-row'); box.append(n('span', 'loader'), n('span', '', 'Buscando músicas…')); status.replaceChildren(box); }
+    else if (discovery.status === 'error') status.replaceChildren(empty('A busca não foi concluída', discovery.error, 'Tentar novamente', () => search(discovery.query)));
+    else if (discovery.status === 'canceled') status.replaceChildren(empty('Busca cancelada', 'Pesquise por outro nome ou tente de novo.', 'Tentar novamente', () => search(discovery.query)));
+    else if (discovery.status === 'ready' && !discovery.items.length) status.replaceChildren(empty('Nenhum resultado encontrado', 'Tente outro título ou artista.', 'Editar busca', () => $('#music-query').focus()));
+    else status.replaceChildren(); status.hidden = !status.childElementCount;
+    $('#music-discovery-results').replaceChildren(...(discovery.status === 'ready' ? discovery.items.map(item => {
+      const row = n('article', 'music-search-song'); row.dataset.url = item.url; row.setAttribute('role', 'listitem'); row.setAttribute('aria-label', text(item.title, 'Música sem título'));
+      const body = n('div', 'music-song-copy'); body.append(n('p', 'music-song-title', text(item.title, 'Música sem título')), n('p', 'music-song-artist', text(item.uploader, 'Canal não informado')));
+      const meta = [Number(item.durationSeconds) > 0 ? clock(Number(item.durationSeconds) * 1000) : '', 'YouTube · Online'].filter(Boolean).join(' · '); body.append(n('p', 'music-song-meta num', meta));
+      const actions = n('div', 'music-song-actions'), save = button('', () => saveResult(item), 'music-save'); save.append(svg('add'), n('span', '', 'Playlist')); save.setAttribute('aria-label', 'Adicionar ' + text(item.title, 'música') + ' a uma playlist'); actions.append(listeningButton(item), save);
+      row.append(cover(resultTrack(item)), body, actions, button('Mais opções de ' + text(item.title, 'música'), () => resultOptions(item), 'icon-button music-song-more', 'more')); return row;
+    }) : []));
+  }
+  $$('[data-music-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.musicTab)));
+  $$('[data-music-go]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.musicGo)));
+  $('#music-filter').addEventListener('input', () => { clearTimeout(pageTimer); pageTimer=setTimeout(()=>requestPage(),160); });
+  $('#music-library-kind')?.addEventListener('change',()=>requestPage());
+  $('#music-library-sort')?.addEventListener('change',()=>requestPage());
+  $('#music-refresh').addEventListener('click', () => { read(true); if(tab==='downloaded')requestPage(); if (tab === 'suggestions') { loadDailyMix(); if (discovery.query) search(discovery.query); } });
+  $('#music-search-form').addEventListener('submit', event => { event.preventDefault(); search($('#music-query').value); }); $('#music-query').addEventListener('input', () => { $('#music-search-error').hidden = true; }); $('#music-search-cancel').addEventListener('click', cancelDiscovery);
+  $$('[data-music-query]').forEach(b => b.addEventListener('click', () => search(b.dataset.musicQuery)));
+  $('#music-create').addEventListener('click', () => collectionName(tab === 'playlist' ? 'playlist' : 'album'));
+  $('#music-offline-toggle').addEventListener('change',()=>{const item=collection();if(!item)return;const toggle=$('#music-offline-toggle');toggle.disabled=true;call('setOfflinePlaylist',pageScope,item.id,toggle.checked);});
+  $('#music-offline-retry').addEventListener('click',()=>{const item=collection();if(item)call('setOfflinePlaylist',pageScope,item.id,true);});
+  $('#music-collection-back').addEventListener('click', () => { selected = null; renderCollections(); });
+  $('#music-collection-play').addEventListener('click', () => { const item = collection(); if (item) call('playCollection', item.id, ''); });
+  $('#music-collection-add').addEventListener('click', () => { const item = collection(); if (item) addTracks(item); });
+  $('#music-collection-rename').addEventListener('click', () => { const item = collection(); if (item) item.type === 'playlist' ? editPlaylist(item) : collectionName(item.type, item); });
+  $('#music-collection-delete').addEventListener('click', deleteCollection); $('#music-dialog-close').addEventListener('click', () => ui.closeModal('#music-dialog'));
+  function loadDailyMix() {
+    const date = localDay();
+    if (dailyMix.status === 'loading' && date === dailyMix.date) return;
+    dailyMix = { status: 'loading', date, requestId: `mix_${++sequence}`, items: [], error: '' };
+    if (typeof bridge?.requestMusicMix !== 'function') dailyMix.status = 'unsupported';
+    renderDailyMix();
+    if (dailyMix.status !== 'loading') return;
+    call('requestMusicMix', pageScope, dailyMix.requestId, date);
+    const pending = dailyMix.requestId;
+    setTimeout(() => {
+      if (dailyMix.status === 'loading' && dailyMix.requestId === pending) {
+        dailyMix = { ...dailyMix, status: 'error', error: 'O mix demorou para carregar.' };
+        renderDailyMix();
+      }
+    }, 10000);
+  }
+
+  function dailyMixReply(result) {
+    if (dailyMix.status !== 'loading' || result.requestId !== dailyMix.requestId || result.scope !== pageScope) return;
+    dailyMix = { ...dailyMix, status: result.error ? 'error' : 'ready',
+      items: Array.isArray(result.items) ? result.items.filter(isTrack) : [], error: result.error || '' };
+    renderDailyMix();
+  }
+
+  function playMix(seed = '', start = '') {
+    call('playMusicMix', pageScope, localDay(), seed, start);
+  }
+
+  function loadExclusions() {
+    if (typeof bridge?.getExclusions !== 'function') return;
+    try {
+      const answer = JSON.parse(call('getExclusions'));
+      exclusions = { tracks: answer?.tracks || [], artists: answer?.artists || [], error: answer?.error || '' };
+    } catch (_) {
+      exclusions = { tracks: [], artists: [], error: 'Não foi possível carregar suas preferências.' };
+    }
+    renderExclusions();
+  }
+
+  function updatePreference(method, id, hide) {
+    if (!mutate(method, id, hide)) return;
+    loadExclusions();
+    dailyMix.status = 'idle';
+    if (tab === 'suggestions') loadDailyMix();
+  }
+
+  function addPreferenceActions(content, track) {
+    loadExclusions();
+    const key = track.trackKey || track.id;
+    const artist = track.artistId || (track.artist
+      ? 'name:' + track.artist.normalize('NFD').replace(/\p{M}+/gu, '').trim().toLowerCase() : '');
+    function option(label, show, method, id) {
+      return button(label, () => {
+        updatePreference(method, id, !show);
+        ui.closeModal('#music-dialog');
+      }, 'music-dialog-row');
+    }
+    const hidden = exclusions.tracks.includes(key);
+    content.append(option(hidden ? 'Mostrar nas recomendações' : 'Ocultar das recomendações', hidden, 'hideTrack', key));
+    if (artist) {
+      const hiddenArtist = exclusions.artists.includes(artist);
+      content.append(option(hiddenArtist ? 'Mostrar artista nas recomendações' : 'Ocultar artista das recomendações',
+        hiddenArtist, 'hideArtist', artist));
+    }
+  }
+
+  function renderDailyMix() {
+    const container = $('#music-daily-mix');
+    const play = $('#music-mix-play');
+    play.disabled = !dailyMix.items.length;
+    if (dailyMix.status === 'unsupported') {
+      container.replaceChildren(n('p', 'mix-status', 'Atualize o app para tocar seu mix.'));
+    } else if (dailyMix.status === 'loading' || dailyMix.status === 'idle') {
+      container.replaceChildren(n('p', 'mix-status', 'Preparando seu mix…'));
+    } else if (dailyMix.status === 'error') {
+      container.replaceChildren(n('p', 'mix-status', dailyMix.error), button('Tentar novamente', loadDailyMix));
+    } else if (!dailyMix.items.length) {
+      container.replaceChildren(n('p', 'mix-status', 'Ouça ou salve músicas para começar seu mix.'),
+        button('Buscar música', () => $('#music-query').focus()));
+    } else {
+      const rows = n('ol', 'mix-rows');
+      for (const track of dailyMix.items.slice(0, 4)) {
+        const row = n('li');
+        const start = button('', () => playMix('', track.trackKey), 'mix-track');
+        start.setAttribute('aria-label', 'Tocar mix a partir de ' + text(track.title, 'música'));
+        const copy = n('span', 'mix-track-copy');
+        copy.append(n('strong', '', text(track.title, 'Música sem título')),
+          n('span', 'meta', text(track.artist, 'Artista não informado')));
+        start.append(cover(track), copy, n('span', 'meta', track.durationMs ? clock(track.durationMs) : ''));
+        row.append(start, button('Opções de ' + text(track.title, 'música'), () => savedOptions(track),
+          'icon-button', 'more'));
+        rows.append(row);
+      }
+      container.replaceChildren(n('p', 'meta', count(dailyMix.items.length, 'faixa na fila', 'faixas na fila')), rows);
+    }
+  }
+
+  function renderExclusions() {
+    const status = $('#exclusions-status');
+    status.textContent = exclusions.error;
+    status.hidden = !exclusions.error;
+    const known = [...tracks().values(), ...dailyMix.items];
+    for (const [kind, ids, method] of [
+      ['tracks', exclusions.tracks, 'hideTrack'], ['artists', exclusions.artists, 'hideArtist']
+    ]) {
+      const content = $('#exclusions-' + kind);
+      content.replaceChildren(...ids.map(id => {
+        const row = n('div', 'exclusion-row');
+        const info = known.find(track => kind === 'tracks' ? (track.trackKey || track.id) === id : track.artistId === id);
+        row.append(n('span', '', kind === 'tracks' ? (info?.title || id) : (info?.artist || id.replace(/^name:/, ''))),
+          button('Mostrar', () => updatePreference(method, id, false)));
+        return row;
+      }));
+      if (!ids.length && !exclusions.error) content.append(n('p', 'meta', 'Nenhum item oculto.'));
+    }
+  }
+
+  $('#music-mix-play').addEventListener('click', () => playMix());
+  $('#music-exclusions').addEventListener('toggle', event => { if (event.target.open) loadExclusions(); });
+
+  // Capsule state
+  let capsules = { availableMonths: [], currentMonth: null, detail: null, status: 'idle', error: '' };
+
+  function loadAvailableMonths() {
+    if (capsules.status === 'loading') return;
+    capsules = { ...capsules, status: 'loading', availableMonths: [], error: '' };
+    renderCapsuleMonths();
+    if (bridge && typeof bridge.getAvailableMonths === 'function') {
+      call('getAvailableMonths');
+    } else {
+      capsules = { ...capsules, status: 'error', error: 'Abra o APK atualizado do Slasher para ver suas cápsulas.' };
+      renderCapsuleMonths();
+    }
+  }
+
+  function availableMonthsReply(result) {
+    if (capsules.status !== 'loading') return;
+    capsules = {
+      ...capsules,
+      status: result.error ? 'error' : 'ready',
+      availableMonths: Array.isArray(result.months) ? result.months : [],
+      error: typeof result.error === 'string' ? result.error : ''
+    };
+    renderCapsuleMonths();
+    // Auto-load current month if available
+    if (capsules.status === 'ready' && capsules.availableMonths.length > 0) {
+      const currentMonth = new Date().toISOString().split('T')[0].substring(0, 7);
+      if (capsules.availableMonths.includes(currentMonth)) {
+        loadCapsule(currentMonth);
+      } else {
+        loadCapsule(capsules.availableMonths[0]);
+      }
+    }
+  }
+
+  function loadCapsule(yearMonth) {
+    if (capsules.detail && capsules.currentMonth === yearMonth && capsules.status === 'ready') return;
+    capsules = { ...capsules, status: 'loading', currentMonth: yearMonth, detail: null, error: '' };
+    renderCapsuleDetail();
+    if (bridge && typeof bridge.getCapsule === 'function') {
+      call('getCapsule', yearMonth);
+    } else {
+      capsules = { ...capsules, status: 'error', error: 'Não foi possível carregar a cápsula.' };
+      renderCapsuleDetail();
+    }
+  }
+
+  function capsuleReply(result) {
+    if (capsules.status !== 'loading' || result.month !== capsules.currentMonth) return;
+    capsules = {
+      ...capsules,
+      status: result.error ? 'error' : 'ready',
+      currentMonth: result.month,
+      detail: result.error ? null : result,
+      error: typeof result.error === 'string' ? result.error : ''
+    };
+    renderCapsuleDetail();
+    renderCapsuleComparison();
+  }
+
+  function loadCurrentCapsule() {
+    if (bridge && typeof bridge.getCurrentCapsule === 'function') {
+      call('getCurrentCapsule');
+    }
+  }
+
+  function currentCapsuleReply(result) {
+    if (!capsules.currentMonth) {
+      capsules.currentMonth = result.month;
+    }
+    capsuleReply(result);
+  }
+
+  function generateMonthlyPlaylist(yearMonth, limit = 50) {
+    const btn = event?.target;
+    if (btn) btn.disabled = true;
+    if (bridge && typeof bridge.generateMonthlyPlaylist === 'function') {
+      const result = call('generateMonthlyPlaylist', yearMonth, limit);
+      if (result) {
+        try {
+          const answer = JSON.parse(result);
+          if (answer.ok) {
+            ui.toast('Playlist criada: ' + answer.name);
+            if (answer.playlistId) {
+              selected = { id: answer.playlistId, type: 'playlist' };
+              showTab('playlist');
+            }
+          } else {
+            ui.toast(answer.error || 'Não foi possível criar a playlist.');
+          }
+        } catch (_) {
+          ui.toast('Não foi possível confirmar a criação da playlist.');
+        }
+      }
+    } else {
+      ui.toast('Abra o APK atualizado do Slasher para gerar playlist.');
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  function generateRecap(yearMonth) {
+    if (bridge && typeof bridge.generateRecap === 'function') {
+      const result = call('generateRecap', yearMonth);
+      if (result) {
+        try {
+          const answer = JSON.parse(result);
+          if (answer.ok && answer.text) {
+            // Copy to clipboard or show share dialog
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(answer.text).then(() => {
+                ui.toast('Recap copiado para a área de transferência!');
+              }).catch(() => {
+                showRecapDialog(answer.text, yearMonth);
+              });
+            } else {
+              showRecapDialog(answer.text, yearMonth);
+            }
+          } else {
+            ui.toast(answer.error || 'Não foi possível gerar o recap.');
+          }
+        } catch (_) {
+          ui.toast('Não foi possível confirmar o recap.');
+        }
+      }
+    } else {
+      ui.toast('Abra o APK atualizado do Slasher para gerar recap.');
+    }
+  }
+
+  function showRecapDialog(text, yearMonth) {
+    const content = n('div', 'music-song-options');
+    const textarea = n('textarea');
+    textarea.value = text;
+    textarea.rows = 12;
+    textarea.readOnly = true;
+    textarea.style.width = '100%';
+    textarea.style.fontFamily = 'monospace';
+    textarea.style.fontSize = '14px';
+    content.append(textarea);
+    content.append(button('Copiar', () => {
+      navigator.clipboard.writeText(text).then(() => ui.toast('Copiado!'));
+    }, 'primary-button'));
+    dialog('Recap ' + yearMonth, 'Compartilhe seu mês em músicas', content);
+  }
+
+  function saveCapsuleCard(yearMonth) {
+    const btn = event?.target;
+    if (btn) btn.disabled = true;
+    if (bridge && typeof bridge.saveCapsuleCard === 'function') {
+      const fileName = 'capsula-' + yearMonth.replace('-', '');
+      const result = call('saveCapsuleCard', yearMonth, fileName);
+      if (result) {
+        try {
+          const answer = JSON.parse(result);
+          if (answer.ok && answer.path) {
+            ui.toast('Cápsula salva em: ' + answer.path);
+          } else {
+            ui.toast(answer.error || 'Não foi possível salvar a cápsula.');
+          }
+        } catch (_) {
+          ui.toast('Não foi possível confirmar o salvamento.');
+        }
+      }
+    } else {
+      ui.toast('Abra o APK atualizado do Slasher para salvar a cápsula.');
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  function generatePdfReport(yearMonth) {
+    const btn = event?.target;
+    if (btn) btn.disabled = true;
+    if (bridge && typeof bridge.generatePdfReport === 'function') {
+      const fileName = 'capsula-' + yearMonth.replace('-', '');
+      const result = call('generatePdfReport', yearMonth, fileName);
+      if (result) {
+        try {
+          const answer = JSON.parse(result);
+          if (answer.ok && answer.path) {
+            ui.toast('PDF gerado em: ' + answer.path);
+          } else {
+            ui.toast(answer.error || 'Não foi possível gerar o PDF.');
+          }
+        } catch (_) {
+          ui.toast('Não foi possível confirmar a geração do PDF.');
+        }
+      }
+    } else {
+      ui.toast('Abra o APK atualizado do Slasher para gerar PDF.');
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  function renderCapsuleMonths() {
+    const container = $('#capsule-months');
+    if (!container) return;
+
+    if (capsules.status === 'loading') {
+      container.replaceChildren(n('div', 'loading-row', n('span', 'loader'), n('span', '', 'Carregando meses…')));
+      $('#capsule-detail').hidden = true;
+      return;
+    }
+
+    if (capsules.status === 'error') {
+      container.replaceChildren(empty('Erro ao carregar cápsulas', capsules.error, 'Tentar novamente', loadAvailableMonths));
+      $('#capsule-detail').hidden = true;
+      return;
+    }
+
+    if (!capsules.availableMonths.length) {
+      container.replaceChildren(empty('Nenhuma cápsula ainda', 'Ouça músicas para gerar sua primeira cápsula do tempo.', 'Ir para música', () => showTab('suggestions')));
+      $('#capsule-detail').hidden = true;
+      return;
+    }
+
+    const currentMonth = new Date().toISOString().split('T')[0].substring(0, 7);
+    const monthsHtml = capsules.availableMonths.map(month => {
+      const isCurrent = month === currentMonth;
+      const isSelected = month === capsules.currentMonth;
+      const btn = button(formatMonth(month) + (isCurrent ? ' (atual)' : ''), () => loadCapsule(month),
+        'capsule-month-btn' + (isSelected ? ' selected' : ''));
+      btn.dataset.month = month;
+      if (isCurrent) btn.classList.add('current');
+      return btn;
+    });
+
+    container.replaceChildren(...monthsHtml);
+    $('#capsule-content').hidden = false;
+  }
+
+  function renderCapsuleDetail() {
+    const container = $('#capsule-detail');
+    if (!container) return;
+
+    if (capsules.status === 'loading') {
+      container.replaceChildren(n('div', 'loading-row', n('span', 'loader'), n('span', '', 'Carregando cápsula…')));
+      return;
+    }
+
+    if (capsules.status === 'error' || !capsules.detail) {
+      container.replaceChildren(empty('Cápsula indisponível', capsules.error || 'Nenhuma cápsula selecionada.', 'Tentar novamente', () => loadCapsule(capsules.currentMonth)));
+      return;
+    }
+
+    const detail = capsules.detail;
+    const totalMs = detail.totalMs || 0;
+    const totalPlays = detail.totalPlays || 0;
+    const trackCount = detail.trackCount || 0;
+    const artistCount = detail.artistCount || 0;
+    const topTracks = detail.topTracks || [];
+    const topArtists = detail.topArtists || [];
+    const trends = detail.trends || [];
+
+    let html = '';
+
+    // Header stats
+    html += `
+      <div class="capsule-header">
+        <h3>${formatMonth(detail.month)}</h3>
+        <div class="capsule-stats">
+          <div class="stat"><strong>${formatDuration(totalMs)}</strong><span>Ouvido</span></div>
+          <div class="stat"><strong>${trackCount}</strong><span>Faixas</span></div>
+          <div class="stat"><strong>${artistCount}</strong><span>Artistas</span></div>
+          <div class="stat"><strong>${totalPlays}</strong><span>Reproduções</span></div>
+        </div>
+      </div>
+    `;
+
+    // Top tracks
+    if (topTracks.length > 0) {
+      html += '<div class="capsule-section"><h4>Top faixas</h4><div class="capsule-tracks">';
+      for (let i = 0; i < Math.min(10, topTracks.length); i++) {
+        const t = topTracks[i];
+        const rank = t.rank || i + 1;
+        const rankClass = rank <= 3 ? 'top-3' : '';
+        html += `
+          <div class="capsule-track ${rankClass}" data-track-key="${t.trackKey || ''}">
+            <span class="rank">${rank}</span>
+            <div class="track-info">
+              <strong>${text(t.title, 'Desconhecido')}</strong>
+              <span>${text(t.artist, 'Desconhecido')}</span>
+            </div>
+            <span class="duration">${formatDuration(t.ms || 0)}</span>
+          </div>
+        `;
+      }
+      html += '</div></div>';
+    }
+
+    // Top artists
+    if (topArtists.length > 0) {
+      html += '<div class="capsule-section"><h4>Top artistas</h4><div class="capsule-artists">';
+      for (let i = 0; i < Math.min(5, topArtists.length); i++) {
+        const a = topArtists[i];
+        const rank = a.rank || i + 1;
+        html += `
+          <div class="capsule-artist" data-artist-id="${a.artistId || ''}">
+            <span class="rank">${rank}</span>
+            <div class="artist-info">
+              <strong>${text(a.artist, 'Desconhecido')}</strong>
+              <span>${formatDuration(a.ms || 0)} · ${a.plays || 0} plays</span>
+            </div>
+          </div>
+        `;
+      }
+      html += '</div></div>';
+    }
+
+    // Trends
+    if (trends.length > 0) {
+      html += '<div class="capsule-section"><h4>Tendências</h4><div class="capsule-trends">';
+      for (const trend of trends.slice(0, 5)) {
+        const type = trend.type;
+        let trendText = '';
+        switch (type) {
+          case 'new_track':
+            trendText = '🆕 Nova faixa: ' + text(trend.title) + ' — ' + text(trend.artist);
+            break;
+          case 'rising_track':
+            trendText = '📈 ' + text(trend.title) + ' subiu ' + trend.changePct + '%';
+            break;
+          case 'new_artist':
+            trendText = '🎤 Novo artista: ' + text(trend.artist);
+            break;
+          case 'rising_artist':
+            trendText = '📈 ' + text(trend.artist) + ' subiu ' + trend.changePct + '%';
+            break;
+          case 'listening_volume':
+            const dir = trend.changePct >= 0 ? '⬆️' : '⬇️';
+            trendText = dir + ' Volume de audição ' + (trend.changePct >= 0 ? 'aumentou' : 'diminuiu') + ' ' + Math.abs(trend.changePct) + '%';
+            break;
+        }
+        if (trendText) {
+          html += '<div class="trend-item">' + trendText + '</div>';
+        }
+      }
+      html += '</div></div>';
+    }
+
+    // Actions
+    html += `
+      <div class="capsule-actions">
+        <button class="secondary-button" onclick="window.slasherGeneratePlaylist('${detail.month}')">Gerar playlist do mês</button>
+        <button class="secondary-button" onclick="window.slasherGenerateRecap('${detail.month}')">Compartilhar recap</button>
+        <button class="text-button" onclick="window.slasherSaveCapsuleCard('${detail.month}')">Salvar card de imagem</button>
+        <button class="text-button" onclick="window.slasherGeneratePdf('${detail.month}')">Gerar PDF</button>
+      </div>
+    `;
+
+    container.innerHTML = html;
+    $('#capsule-content').hidden = false;
+  }
+
+  function renderCapsuleComparison() {
+    const container = $('#capsule-bars');
+    if (!container) return;
+
+    if (!capsules.availableMonths.length) {
+      container.replaceChildren(n('p', 'meta', 'Ouça músicas em meses diferentes para ver a comparação.'));
+      return;
+    }
+
+    // Get data for all available months to build comparison
+    const months = capsules.availableMonths.slice().reverse(); // Most recent first
+    let html = '<div class="capsule-bars">';
+    for (const month of months.slice(0, 12)) {
+      // We'll fetch each month's data on demand or use cached
+      // For now, show placeholder
+      html += `
+        <div class="bar-row" data-month="${month}">
+          <span class="bar-month">${formatMonth(month)}</span>
+          <div class="bar-container"><div class="bar-fill" style="width: 0%"></div></div>
+          <span class="bar-value">—</span>
+        </div>
+      `;
+    }
+    html += '</div>';
+    container.innerHTML = html;
+
+    // Load data for each month to fill bars
+    if (bridge && typeof bridge.getCapsule === 'function') {
+      for (const month of months.slice(0, 12)) {
+        call('getCapsule', month);
+      }
+    }
+  }
+
+  function capsuleComparisonReply(result) {
+    if (result.error || !result.exists) return;
+    const barRow = $('#capsule-bars .bar-row[data-month="' + result.month + '"]');
+    if (!barRow) return;
+    const totalMs = result.totalMs || 0;
+    const barFill = barRow.querySelector('.bar-fill');
+    const barValue = barRow.querySelector('.bar-value');
+    // We'll normalize against the max found so far
+    // For simplicity, just show the value
+    if (barValue) barValue.textContent = formatDuration(totalMs);
+    // Width will be set after we know the max
+    // For now, use a reasonable scale
+    const maxMs = 20 * 60 * 60 * 1000; // 20 hours as reference
+    const pct = Math.min(100, (totalMs / maxMs) * 100);
+    if (barFill) barFill.style.width = pct + '%';
+  }
+
+  function formatMonth(yearMonth) {
+    if (!yearMonth || yearMonth.length !== 7) return yearMonth;
+    const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const year = yearMonth.substring(0, 4);
+    const month = parseInt(yearMonth.substring(5, 7), 10);
+    return months[month - 1] + ' ' + year;
+  }
+
+  // Expose functions to global scope for onclick handlers
+  window.slasherLoadCapsule = loadCapsule;
+  window.slasherGeneratePlaylist = generateMonthlyPlaylist;
+  window.slasherGenerateRecap = generateRecap;
+  window.slasherSaveCapsuleCard = saveCapsuleCard;
+  window.slasherGeneratePdf = generatePdfReport;
+
+  window.addEventListener('slasher-before-video-search', cancelDiscovery);
+  const priorBack = window.onSlasherBack; window.onSlasherBack = () => { if (document.querySelector('.modal-backdrop:not([hidden])')) return priorBack(); if (location.hash.split('?')[0] === '#musica' && selected) { selected = null; renderCollections(); return true; } return priorBack(); };
+  const priorEvent = window.onNativeEvent; window.onNativeEvent = event => { let value = event; if (typeof value === 'string') try { value = JSON.parse(value); } catch (_) { return; } priorEvent(event); if (!value || typeof value !== 'object') return; if (value.type === 'searchResults') discoveryReply(value); if(value.type==='musicPage')pageReply(value);if (value.type === 'playlistCover' && value.scope === pageScope) {
+    const item = updatePlaylist(value.id, {coverPath: value.coverPath});
+    const editor = $('.playlist-editor');
+    if (item && editor?.dataset.playlistId === item.id) editor.dispatchEvent(new CustomEvent('playlist-cover', {detail: item}));
+    if (value.message) ui.toast(value.message);
+  } if(value.type==='offline'&&value.scope===pageScope&&value.collectionId===selected)renderOffline(); if (value.type === 'playback' || value.type === 'state') readPlayback(); if (value.type === 'musicMix') dailyMixReply(value); if (value.type === 'availableMonths') availableMonthsReply(value); if (value.type === 'capsule') capsuleReply(value); if (value.type === 'currentCapsule') currentCapsuleReply(value); if (value.type === 'account') { if (value.scopeChanged !== false) { if ($(".playlist-editor") && !$("#music-dialog").hidden) ui.closeModal("#music-dialog"); clearTimeout(pageTimer);knownCollections.clear();paged={kind:'',items:[],status:'idle',requestId:'',scope:value.scope||''};pageScope=value.scope||'';$('#music-track-list').replaceChildren();cancelDiscovery(); clearTimeout(timer); discovery = { status: 'idle', query: '', requestId: '', items: [], error: '' }; $('#music-query').value = ''; renderDiscovery(); dailyMix = { status: 'idle', date: '', requestId: '', items: [], error: '' }; renderDailyMix(); $('#music-exclusions').open = false; exclusions = { tracks: [], artists: [], error: '' }; capsules = { availableMonths: [], currentMonth: null, detail: null, status: 'idle', error: '' }; selected = null; rawState = ''; renderNowPlaying(null); } read(true); if (location.hash.startsWith('#musica') && tab === 'suggestions' && dailyMix.status === 'idle') loadDailyMix(); } else if (value.type === 'music') {
+    if (location.hash.split('?')[0] === '#musica') read();
+    else readPlayback();
+  } };
+  window.addEventListener('slasher-open-music-tab', event => showTab(event.detail));
+  window.addEventListener('slasher-media-changed', () => {
+    read();
+    if (tab === 'downloaded') requestPage();
+  });
+  window.addEventListener('slasher-play-capsule-track', event => { const track = event.detail; if (!isTrack(track)) return; if (isOnlineTrack(track)) playResult({ url: track.uri, title: track.title, uploader: track.artist, durationSeconds: (Number(track.durationMs) || 0) / 1000, thumbnailPath: track.thumbnailPath }); else playTrack(track); });
+  function routeChanged() { if (location.hash.split('?')[0] === '#musica') { const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('tab'); if (requested && requested !== tab) showTab(requested); read(); if (tab === 'suggestions' && (dailyMix.status === 'idle' || dailyMix.date !== localDay())) loadDailyMix(); } else cancelDiscovery(); }
+  window.addEventListener('hashchange', routeChanged); document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash.split('?')[0] === '#musica') {
+    read();
+    if (tab === 'suggestions' && typeof bridge?.requestMusicMix === 'function') loadDailyMix();
+  } });
+  render(); renderDiscovery(); routeChanged(); readPlayback();
+})();

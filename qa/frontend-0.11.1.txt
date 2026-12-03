@@ -1,0 +1,501 @@
+{
+  "passed": 124,
+  "checks": [
+    {
+      "name": "Music keeps five main destinations, one heading and a visible direct-search job",
+      "ok": true
+    },
+    {
+      "name": "New listening search does not open a page, download, or start an unsolicited song",
+      "ok": true
+    },
+    {
+      "name": "Music rejects replies from a mismatched query",
+      "ok": true
+    },
+    {
+      "name": "Song results safely render metadata, square covers and separate listening/playlist/menu controls",
+      "ok": true
+    },
+    {
+      "name": "Untrusted thumbnail paths are ignored",
+      "ok": true
+    },
+    {
+      "name": "Listen starts the native online path without downloading or opening the source page",
+      "ok": true
+    },
+    {
+      "name": "Listening passes the visible search results to native playback so Next has a following song",
+      "ok": true
+    },
+    {
+      "name": "An accepted request is still loading until native playback actually starts",
+      "ok": true
+    },
+    {
+      "name": "Native playback updates the row and mini-player to the real playing state",
+      "ok": true
+    },
+    {
+      "name": "The current online row pauses in place instead of resolving or downloading a second copy",
+      "ok": true
+    },
+    {
+      "name": "Buffering is represented as buffering rather than false playback",
+      "ok": true
+    },
+    {
+      "name": "A native stream failure remains visible with a usable route to the native player",
+      "ok": true
+    },
+    {
+      "name": "Reopening an errored track uses the real native player",
+      "ok": true
+    },
+    {
+      "name": "Saving an online result registers only metadata and opens the playlist chooser",
+      "ok": true
+    },
+    {
+      "name": "An undownloaded result joins a playlist by stable canonical URL",
+      "ok": true
+    },
+    {
+      "name": "A mixed playlist resolves online and local members with honest source labels",
+      "ok": true
+    },
+    {
+      "name": "A saved online member beyond index499 remains available within the native1000-item catalog limit",
+      "ok": true
+    },
+    {
+      "name": "Mixed playlist playback stays native and preserves collection context",
+      "ok": true
+    },
+    {
+      "name": "Online members can be reordered alongside local music",
+      "ok": true
+    },
+    {
+      "name": "An unavailable local member remains removable without disabling online members",
+      "ok": true
+    },
+    {
+      "name": "A playlist can be created directly around an undownloaded result",
+      "ok": true
+    },
+    {
+      "name": "A fresh front-end read restores native-fixture online metadata and playlist membership",
+      "ok": true
+    },
+    {
+      "name": "Downloaded view never mislabels online metadata as downloaded music",
+      "ok": true
+    },
+    {
+      "name": "Downloaded online member keeps its playlist identity and shows local availability",
+      "ok": true
+    },
+    {
+      "name": "Downloaded playlist member retains the canonical playback command",
+      "ok": true
+    },
+    {
+      "name": "Removed download restores the online playlist label without losing the member",
+      "ok": true
+    },
+    {
+      "name": "Copy stays available from the song menu without starting playback or a download",
+      "ok": true
+    },
+    {
+      "name": "Download remains explicit and opens the existing MP3/MP4 picker",
+      "ok": true
+    },
+    {
+      "name": "Canceled discovery cannot publish a late result",
+      "ok": true
+    },
+    {
+      "name": "Search failures stay scoped, retryable and distinct from an empty result",
+      "ok": true
+    },
+    {
+      "name": "An empty result offers search editing instead of a fabricated catalog",
+      "ok": true
+    },
+    {
+      "name": "Capsule totals and top artist reflect actual provided native listening data",
+      "ok": true
+    },
+    {
+      "name": "Recorded month121 remains selectable within the native1200-month history bound",
+      "ok": true
+    },
+    {
+      "name": "Monthly comparison uses recorded durations and labels the incomplete current month",
+      "ok": true
+    },
+    {
+      "name": "A previous monthly capsule stays browseable with its own closed state and listening total",
+      "ok": true
+    },
+    {
+      "name": "A nonzero capsule with truncated detail preserves totals and explains the missing ranking honestly",
+      "ok": true
+    },
+    {
+      "name": "Capsule songs can reopen native listening",
+      "ok": true
+    },
+    {
+      "name": "Notification permission is not requested by opening or refreshing the capsule",
+      "ok": true
+    },
+    {
+      "name": "Capsule notifications require the explicit native action and then reflect native enabled state",
+      "ok": true
+    },
+    {
+      "name": "A capsule read failure preserves the last real data with a scoped status",
+      "ok": true
+    },
+    {
+      "name": "Google sign-in opens the real native account action without inventing an authenticated identity",
+      "ok": true
+    },
+    {
+      "name": "A native Google provider error is visible while identity remains guest and retry stays available",
+      "ok": true
+    },
+    {
+      "name": "Search survives same-scope auth cancellation but account changes clear it and reject old-scope replies",
+      "ok": true
+    },
+    {
+      "name": "Only the native account response reveals the signed-in profile and sign-out action",
+      "ok": true
+    },
+    {
+      "name": "Changing account clears the selected collection and shows only that account’s playlist data",
+      "ok": true
+    },
+    {
+      "name": "A new account starts with honest zero listening and no fabricated past months",
+      "ok": true
+    },
+    {
+      "name": "Signing out restores the preserved guest playlists instead of migrating or merging accounts",
+      "ok": true
+    },
+    {
+      "name": "Unconfigured Google access has an honest availability state while guest use remains reachable",
+      "ok": true
+    },
+    {
+      "name": "Home capsule opens the real capsule route and selected music tab",
+      "ok": true
+    },
+    {
+      "name": "Horizontal tabs and genres stay inside their own scroll containers",
+      "ok": true
+    },
+    {
+      "name": "Remote discovery still validates, deduplicates and caps the native response",
+      "ok": true
+    },
+    {
+      "name": "Playing a capsule song does not adopt an unrelated active search queue",
+      "ok": true
+    },
+    {
+      "name": "music fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at dark 1440px",
+      "ok": true
+    },
+    {
+      "name": "home fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits dark 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at light 1440px",
+      "ok": true
+    },
+    {
+      "name": "home fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits light 1440px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at dark 768px",
+      "ok": true
+    },
+    {
+      "name": "home fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits dark 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at light 768px",
+      "ok": true
+    },
+    {
+      "name": "home fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits light 768px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at dark 390px",
+      "ok": true
+    },
+    {
+      "name": "home fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits dark 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at light 390px",
+      "ok": true
+    },
+    {
+      "name": "home fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits light 390px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at dark 320px",
+      "ok": true
+    },
+    {
+      "name": "home fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits dark 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "music fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "Listening and playlist actions remain at least44px at light 320px",
+      "ok": true
+    },
+    {
+      "name": "home fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "sites fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "downloads fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "library fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "settings fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "capsule fits light 320px with one title and reachable content",
+      "ok": true
+    },
+    {
+      "name": "The add-to-playlist sheet offers search plus existing online and local songs",
+      "ok": true
+    },
+    {
+      "name": "Collection names reject values beyond the native80-character limit",
+      "ok": true
+    },
+    {
+      "name": "Rename preserves mixed membership and updates the selected heading",
+      "ok": true
+    },
+    {
+      "name": "Delete remains explicit and does not imply file removal",
+      "ok": true
+    },
+    {
+      "name": "Deleting a mixed playlist edits metadata without deleting media or source catalog",
+      "ok": true
+    },
+    {
+      "name": "Reduced motion keeps repeated controls immediate",
+      "ok": true
+    },
+    {
+      "name": "Every requested cover remains on the exact registered native image routes",
+      "ok": true
+    },
+    {
+      "name": "No browser runtime exceptions occurred",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "testedAt": "2026-11-03T13:42:21Z",
+  "version": "0.7.0",
+  "buildVariant": "release",
+  "apkSha256": "2a88935270245053ad7bfe9f06a8a28991ed61545b89dfe90ac0bc4d753269f3",
+  "widthDp": 320,
+  "densityDpi": 540,
+  "checks": [
+    {
+      "name": "Light music at320dp retains embedded artwork and all labeled48dp controls without overlapping bounds",
+      "result": "PASS"
+    },
+    {
+      "name": "Light landscape music at320dp keeps native actions inside its content area with48dp targets",
+      "result": "PASS"
+    },
+    {
+      "name": "Long title and artist metadata coexist with the genuine no-cover fallback and reachable controls at320dp",
+      "result": "PASS"
+    },
+    {
+      "name": "Native video portrait and landscape at320dp retain labeled48dp controls without clipping or overlap",
+      "result": "PASS"
+    }
+  ],
+  "measurements": {
+    "music-light-320": {
+      "rootBounds": [
+        0,
+        136,
+        1080,
+        2178
+      ],
+      "buttons": [
+        {
+          "id": "player_close",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            27,
+            149,
+            189,
+            311
+          ]
+        },
+        {
+          "id": "player_add_collection",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            729,
+            149,
+            891,
+            311
+          ]
+        },
+        {
+          "id": "player_share",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            891,
+            149,
+            1053,
+            311
+          ]
+        },
+        {
+          "id": "player_previous",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            67,
+            1754,
+            229,
+            1916
+          ]
+        },
+        {
+          "id": "player_skip_back",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            229,
+            1754,
+            391,
+            1916
+          ]
+        },
+        {
+          "id": "player_play_pause",
+          "widthDp": 80.0,
+          "heightDp": 80.0,
+          "bounds": [
+            405,
+            1700,
+            675,
+            1970
+          ]
+        },
+        {
+          "id": "player_skip_forward",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            689,
+            1754,
+            851,
+            1916
+          ]
+        },
+        {
+          "id": "player_next",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            851,
+            1754,
+            1013,
+            1916
+          ]
+        },
+        {
+          "id": "player_shuffle",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            54,
+            1990,
+            297,
+            2152
+          ]
+        },
+        {
+          "id": "player_repeat",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            297,
+            1990,
+            540,
+            2152
+          ]
+        },
+        {
+          "id": "player_speed",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            540,
+            1990,
+            783,
+            2152
+          ]
+        },
+        {
+          "id": "player_queue",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            783,
+            1990,
+            1026,
+            2152
+          ]
+        }
+      ]
+    },
+    "music-light-landscape-320": {
+      "rootBounds": [
+        136,
+        81,
+        2178,
+        1080
+      ],
+      "buttons": [
+        {
+          "id": "player_close",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            163,
+            94,
+            325,
+            256
+          ]
+        },
+        {
+          "id": "player_shuffle",
+          "widthDp": 56.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1071,
+            94,
+            1260,
+            256
+          ]
+        },
+        {
+          "id": "player_repeat",
+          "widthDp": 56.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1260,
+            94,
+            1449,
+            256
+          ]
+        },
+        {
+          "id": "player_speed",
+          "widthDp": 56.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1449,
+            94,
+            1638,
+            256
+          ]
+        },
+        {
+          "id": "player_queue",
+          "widthDp": 56.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1638,
+            94,
+            1827,
+            256
+          ]
+        },
+        {
+          "id": "player_add_collection",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1827,
+            94,
+            1989,
+            256
+          ]
+        },
+        {
+          "id": "player_share",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1989,
+            94,
+            2151,
+            256
+          ]
+        },
+        {
+          "id": "player_previous",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1119,
+            872,
+            1281,
+            1034
+          ]
+        },
+        {
+          "id": "player_skip_back",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1281,
+            872,
+            1443,
+            1034
+          ]
+        },
+        {
+          "id": "player_play_pause",
+          "widthDp": 80.0,
+          "heightDp": 77.63,
+          "bounds": [
+            1457,
+            818,
+            1727,
+            1080
+          ]
+        },
+        {
+          "id": "player_skip_forward",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1741,
+            872,
+            1903,
+            1034
+          ]
+        },
+        {
+          "id": "player_next",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1903,
+            872,
+            2065,
+            1034
+          ]
+        }
+      ]
+    },
+    "music-long-title-fallback-320": {
+      "rootBounds": [
+        0,
+        136,
+        1080,
+        2178
+      ],
+      "buttons": [
+        {
+          "id": "player_close",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            27,
+            149,
+            189,
+            311
+          ]
+        },
+        {
+          "id": "player_add_collection",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            729,
+            149,
+            891,
+            311
+          ]
+        },
+        {
+          "id": "player_share",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            891,
+            149,
+            1053,
+            311
+          ]
+        },
+        {
+          "id": "player_previous",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            67,
+            1754,
+            229,
+            1916
+          ]
+        },
+        {
+          "id": "player_skip_back",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            229,
+            1754,
+            391,
+            1916
+          ]
+        },
+        {
+          "id": "player_play_pause",
+          "widthDp": 80.0,
+          "heightDp": 80.0,
+          "bounds": [
+            405,
+            1700,
+            675,
+            1970
+          ]
+        },
+        {
+          "id": "player_skip_forward",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            689,
+            1754,
+            851,
+            1916
+          ]
+        },
+        {
+          "id": "player_next",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            851,
+            1754,
+            1013,
+            1916
+          ]
+        },
+        {
+          "id": "player_shuffle",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            54,
+            1990,
+            297,
+            2152
+          ]
+        },
+        {
+          "id": "player_repeat",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            297,
+            1990,
+            540,
+            2152
+          ]
+        },
+        {
+          "id": "player_speed",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            540,
+            1990,
+            783,
+            2152
+          ]
+        },
+        {
+          "id": "player_queue",
+          "widthDp": 72.0,
+          "heightDp": 48.0,
+          "bounds": [
+            783,
+            1990,
+            1026,
+            2152
+          ]
+        }
+      ]
+    },
+    "video-320": {
+      "rootBounds": [
+        0,
+        136,
+        1080,
+        2178
+      ],
+      "buttons": [
+        {
+          "id": "player_close",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            27,
+            163,
+            189,
+            325
+          ]
+        },
+        {
+          "id": "player_share",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            891,
+            163,
+            1053,
+            325
+          ]
+        },
+        {
+          "id": "player_skip_back",
+          "widthDp": 56.0,
+          "heightDp": 56.0,
+          "bounds": [
+            154,
+            1062,
+            343,
+            1251
+          ]
+        },
+        {
+          "id": "player_play_pause",
+          "widthDp": 76.15,
+          "heightDp": 76.15,
+          "bounds": [
+            411,
+            1028,
+            668,
+            1285
+          ]
+        },
+        {
+          "id": "player_skip_forward",
+          "widthDp": 56.0,
+          "heightDp": 56.0,
+          "bounds": [
+            736,
+            1062,
+            925,
+            1251
+          ]
+        },
+        {
+          "id": "player_repeat",
+          "widthDp": 58.96,
+          "heightDp": 48.0,
+          "bounds": [
+            41,
+            1990,
+            240,
+            2152
+          ]
+        },
+        {
+          "id": "player_speed",
+          "widthDp": 58.96,
+          "heightDp": 48.0,
+          "bounds": [
+            240,
+            1990,
+            439,
+            2152
+          ]
+        },
+        {
+          "id": "player_queue",
+          "widthDp": 59.26,
+          "heightDp": 48.0,
+          "bounds": [
+            439,
+            1990,
+            639,
+            2152
+          ]
+        },
+        {
+          "id": "player_fit",
+          "widthDp": 59.26,
+          "heightDp": 48.0,
+          "bounds": [
+            639,
+            1990,
+            839,
+            2152
+          ]
+        },
+        {
+          "id": "player_fullscreen",
+          "widthDp": 59.26,
+          "heightDp": 48.0,
+          "bounds": [
+            839,
+            1990,
+            1039,
+            2152
+          ]
+        }
+      ]
+    },
+    "video-landscape-320": {
+      "rootBounds": [
+        136,
+        81,
+        2178,
+        1080
+      ],
+      "buttons": [
+        {
+          "id": "player_close",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            163,
+            108,
+            325,
+            270
+          ]
+        },
+        {
+          "id": "player_share",
+          "widthDp": 48.0,
+          "heightDp": 48.0,
+          "bounds": [
+            1989,
+            108,
+            2151,
+            270
+          ]
+        },
+        {
+          "id": "player_skip_back",
+          "widthDp": 56.0,
+          "heightDp": 56.0,
+          "bounds": [
+            771,
+            378,
+            960,
+            567
+          ]
+        },
+        {
+          "id": "player_play_pause",
+          "widthDp": 76.15,
+          "heightDp": 76.15,
+          "bounds": [
+            1028,
+            344,
+            1285,
+            601
+          ]
+        },
+        {
+          "id": "player_skip_forward",
+          "widthDp": 56.0,
+          "heightDp": 56.0,
+          "bounds": [
+            1353,
+            378,
+            1542,
+            567
+          ]
+        },
+        {
+          "id": "player_repeat",
+          "widthDp": 116.15,
+          "heightDp": 48.0,
+          "bounds": [
+            177,
+            892,
+            569,
+            1054
+          ]
+        },
+        {
+          "id": "player_speed",
+          "widthDp": 116.15,
+          "heightDp": 48.0,
+          "bounds": [
+            569,
+            892,
+            961,
+            1054
+          ]
+        },
+        {
+          "id": "player_queue",
+          "widthDp": 116.15,
+          "heightDp": 48.0,
+          "bounds": [
+            961,
+            892,
+            1353,
+            1054
+          ]
+        },
+        {
+          "id": "player_fit",
+          "widthDp": 116.15,
+          "heightDp": 48.0,
+          "bounds": [
+            1353,
+            892,
+            1745,
+            1054
+          ]
+        },
+        {
+          "id": "player_fullscreen",
+          "widthDp": 116.15,
+          "heightDp": 48.0,
+          "bounds": [
+            1745,
+            892,
+            2137,
+            1054
+          ]
+        }
+      ]
+    }
+  }
+}

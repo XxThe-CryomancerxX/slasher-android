@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "fixtureLyrics": "Original text written for this regression; no public provider lyrics",
+  "groups": {
+    "network_bounds_and_backoff": 12,
+    "manual_replacement_and_failure_preservation": 19,
+    "http_plain_instrumental_search_and_no_match": 18,
+    "lrc_parsing_and_actual_clock": 27,
+    "deferred_queue_fairness": 4,
+    "conservative_matching_and_provider_boundary": 19,
+    "download_metadata_recovery_and_write_failure": 10,
+    "durable_cache_and_edit_validation": 24,
+    "metadata_cleanup_without_version_guessing": 9,
+    "pending_capacity_and_idempotence": 5,
+    "automatic_policy_and_stopped_jobs": 12,
+    "inflight_manual_race": 5
+  },
+  "testedAt": "2026-11-04T11:37:41.211382233Z",
+  "assertions": 164,
+  "networkRequests": 25,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/LyricsDocument.java": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f",
+    "app/src/main/java/com/slasher/app/LyricsRepository.java": "9a257f3699882f00ec79bd58765def3291dbbba2ecff5ff277fd6af8a342363a",
+    "scripts/lyrics-regression.py": "62fde07eb696519d88c66c634d1817418fcb80fb977d1c6a84d190ae0cdca0af"
+  }
+}

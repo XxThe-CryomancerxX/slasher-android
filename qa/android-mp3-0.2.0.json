@@ -1,0 +1,16 @@
+{
+  "testedAt": "2026-10-28T17:54:47.593Z",
+  "source": "http://127.0.0.1:8766/sample.wav",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "running",
+    "converting",
+    "completed"
+  ],
+  "outputBytes": 40751,
+  "outputFile": "qa/mp3-0.2.0/queue-conversion.mp3"
+}

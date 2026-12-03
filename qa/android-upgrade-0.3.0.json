@@ -1,0 +1,42 @@
+{
+  "testedAt": "2026-10-29T12:06:20.512Z",
+  "device": "isolated Android34 emulator5556",
+  "buildVariant": "release",
+  "apkSha256": "8985d8a13b3f3125192de7ef640bb4e4cc1f8c5a0fb57b87123c3cd4bcb6f176",
+  "fromVersion": "0.2.0",
+  "toVersion": "0.3.0",
+  "checks": [
+    {
+      "name": "In-place release upgrade preserves download ID/file/URI/library and all saved settings",
+      "result": "PASS"
+    },
+    {
+      "name": "Unsafe download URL schemes, credentials and whitespace remain rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "HTML5, Open Graph, JSON-LD and redirected HTML pages discover verified audio plus MP3 output",
+      "result": "PASS"
+    },
+    {
+      "name": "A page without public media returns an explicit resolution error and no fictitious formats",
+      "result": "PASS"
+    },
+    {
+      "name": "Home, sites, downloads, library and settings routes render one title without horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "Sites catalog search finds Bandcamp",
+      "result": "PASS"
+    },
+    {
+      "name": "Isolated browser returns JavaScript DOM media and explicit multi-media choice to home",
+      "result": "PASS"
+    },
+    {
+      "name": "Home text query opens selected public service search in isolated browser",
+      "result": "PASS"
+    }
+  ]
+}

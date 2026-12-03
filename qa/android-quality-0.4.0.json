@@ -1,0 +1,73 @@
+{
+  "testedAt": "2026-10-29T16:37:59.867Z",
+  "buildVariant": "release",
+  "apkSha256": "9f77a5d0d2bfe1696fbd64eec3f35d955cb4863d54823a31f9307c5244ccee9e",
+  "version": "0.4.0",
+  "checks": [
+    {
+      "name": "In-place release upgrade preserves completed files, URIs, library entries and settings",
+      "result": "PASS"
+    },
+    {
+      "name": "Resolver offers only MP3/MP4 outputs and a real 320 kbps MP3 conversion contract",
+      "result": "PASS"
+    },
+    {
+      "name": "Paired MP4 rejects an unsafe audio URL before transfer",
+      "result": "PASS"
+    },
+    {
+      "name": "Paired task protects against duplication; cancellation removes both components and cannot publish an MP4",
+      "result": "PASS"
+    },
+    {
+      "name": "Real two-download queue publishes 1080p60 MP4 with AAC; original compressed samples and PTS are identical",
+      "result": "PASS"
+    },
+    {
+      "name": "Audio HTTP failure stops the in-progress video peer and never publishes an MP4",
+      "result": "PASS"
+    },
+    {
+      "name": "Mux failure retains both complete sources; retry changes attempt token and reuses transfers without publishing invalid media",
+      "result": "PASS"
+    },
+    {
+      "name": "Removing a completed MP4 record without deleting its file preserves the playable library file",
+      "result": "PASS"
+    },
+    {
+      "name": "Short public YouTube adaptive video and AAC merge successfully through the release queue",
+      "result": "PASS"
+    }
+  ],
+  "fixtureMp4": {
+    "id": "daa30718-b462-409a-917f-b89be541c70f",
+    "status": "completed",
+    "mime": "video/mp4",
+    "outputSize": 135464,
+    "height": 1080,
+    "width": 1920,
+    "qualityHeight": 1080,
+    "fps": 60,
+    "mergeProgress": 100,
+    "conversionProgress": 100
+  },
+  "states": [
+    "merging",
+    "completed"
+  ],
+  "liveMp4": {
+    "id": "dc053c2d-22ff-4849-8e33-3345ca4860f3",
+    "status": "completed",
+    "mime": "video/mp4",
+    "outputSize": 506151,
+    "height": 144,
+    "width": 192,
+    "qualityHeight": 144,
+    "fps": 15,
+    "mergeProgress": 100,
+    "conversionProgress": 100
+  },
+  "appVersion": "0.4.0"
+}

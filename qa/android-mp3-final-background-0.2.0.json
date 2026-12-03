@@ -1,0 +1,19 @@
+{
+  "testedAt": "2026-10-29T11:31:19.223Z",
+  "source": "http://127.0.0.1:8766/sample.m4a",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Conversion completed with UI paused; verification read persisted state only",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "converting",
+    "completed"
+  ],
+  "outputBytes": 40751,
+  "outputFile": "qa/mp3-0.2.0/final-background/queue-conversion.mp3",
+  "buildVariant": "release",
+  "apkSha256": "cfbcd189dc23f7a65452f6027e50410779b9a36108ecd9608b931857d2afc0e5",
+  "persistedStateAccess": "emulator su 0 cat /data/user/0/com.slasher.app/shared_prefs/slasher_v1.xml; no UI polling while paused"
+}

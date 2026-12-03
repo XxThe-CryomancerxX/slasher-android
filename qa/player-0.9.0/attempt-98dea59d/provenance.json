@@ -1,0 +1,5 @@
+{
+  "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9",
+  "result": "Rotation exposed a real LyricsPanel nullable ternary crash; all preceding lyric checks and pulled media hashes passed",
+  "baselineReport": "../baseline-98dea59d730d3d63.json"
+}

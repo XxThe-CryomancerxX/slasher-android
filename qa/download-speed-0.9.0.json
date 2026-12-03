@@ -1,0 +1,216 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-11-04T19:36:04.708089+00:00",
+  "baselineVersion": "0.8.0",
+  "beforeEngineSha256": "025a0ff7ab37f481013a225f2e3019bbaa9a50dbbc9699ab6ad9478f429e9131",
+  "afterEngineSha256": "bbcd29634a28d47d7d87f470a9d025d47e457e4cdbce1e309514c6fedf6f976a",
+  "fixtureBytes": 67108864,
+  "fixtureSha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+  "roundsPerCase": 3,
+  "scope": "Actual Java engine on Linux host; alternating old/new order, localhost fast and per-connection64KiB/5ms throttle. Not an Android-device or Internet-speed guarantee.",
+  "structuralChange": {
+    "before": "Four range files plus a full serial assembly copy,5syncs",
+    "after": "Four disjoint writers to one private assembly,1sync",
+    "maximumDataConnections": 4
+  },
+  "server": {
+    "active": 0,
+    "peak": 4,
+    "ranges": 60,
+    "validated": 48
+  },
+  "summary": [
+    {
+      "mode": "fast",
+      "before": {
+        "elapsedMs": 232.748397,
+        "MiBps": 274.9750409666624,
+        "rchar": 134292280,
+        "wchar": 134218565
+      },
+      "after": {
+        "elapsedMs": 117.734054,
+        "MiBps": 543.5980315431931,
+        "rchar": 67188682,
+        "wchar": 67109701
+      },
+      "medianTimeReductionPercent": 49.41574012215431,
+      "observedSpeedRatio": 1.9768995383442756
+    },
+    {
+      "mode": "throttled",
+      "before": {
+        "elapsedMs": 1528.995995,
+        "MiBps": 41.857532792294855,
+        "rchar": 134292340,
+        "wchar": 134218585
+      },
+      "after": {
+        "elapsedMs": 1401.688782,
+        "MiBps": 45.65920825069427,
+        "rchar": 67188750,
+        "wchar": 67109721
+      },
+      "medianTimeReductionPercent": 8.32619662944245,
+      "observedSpeedRatio": 1.0908241648466015
+    }
+  ],
+  "runs": [
+    {
+      "bytes": 67108864,
+      "elapsedMs": 232.748397,
+      "MiBps": 274.9750409666624,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292280,
+      "wchar": 134218565,
+      "read_bytes": 20480,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "fast",
+      "round": 1
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 112.637608,
+      "MiBps": 568.1938842309222,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188682,
+      "wchar": 67109701,
+      "read_bytes": 0,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "fast",
+      "round": 1
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 117.734054,
+      "MiBps": 543.5980315431931,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188686,
+      "wchar": 67109701,
+      "read_bytes": 4096,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "fast",
+      "round": 2
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 239.062485,
+      "MiBps": 267.71243509829657,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292276,
+      "wchar": 134218565,
+      "read_bytes": 0,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "fast",
+      "round": 2
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 221.976643,
+      "MiBps": 288.3186227841098,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292280,
+      "wchar": 134218565,
+      "read_bytes": 4096,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "fast",
+      "round": 3
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1353.944468,
+      "MiBps": 47.26929465175081,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188682,
+      "wchar": 67109701,
+      "read_bytes": 0,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "fast",
+      "round": 3
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1506.721223,
+      "MiBps": 42.47633803987375,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292340,
+      "wchar": 134218585,
+      "read_bytes": 12288,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "throttled",
+      "round": 1
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1401.688782,
+      "MiBps": 45.65920825069427,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188750,
+      "wchar": 67109721,
+      "read_bytes": 8192,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "throttled",
+      "round": 1
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1397.128654,
+      "MiBps": 45.808236640746756,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188750,
+      "wchar": 67109721,
+      "read_bytes": 4096,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "throttled",
+      "round": 2
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 2677.226918,
+      "MiBps": 23.905332629708752,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292340,
+      "wchar": 134218585,
+      "read_bytes": 4096,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "throttled",
+      "round": 2
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1528.995995,
+      "MiBps": 41.857532792294855,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 134292340,
+      "wchar": 134218585,
+      "read_bytes": 20480,
+      "write_bytes": 134217728,
+      "engine": "before",
+      "mode": "throttled",
+      "round": 3
+    },
+    {
+      "bytes": 67108864,
+      "elapsedMs": 1401.707824,
+      "MiBps": 45.65858797689068,
+      "sha256": "82b8f6e25fca37cfa6ce179b59a6a8e147186d2523b4258d8b875f21d5e3e033",
+      "rchar": 67188742,
+      "wchar": 67109721,
+      "read_bytes": 4096,
+      "write_bytes": 67108864,
+      "engine": "after",
+      "mode": "throttled",
+      "round": 3
+    }
+  ]
+}

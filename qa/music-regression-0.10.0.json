@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "groups": {
+    "names_and_persistence": 25,
+    "local_history_ranking": 5,
+    "concurrency_deletion_and_limits": 114,
+    "members_reorder_and_missing": 224,
+    "corrupt_storage_recovery": 3,
+    "actual_audio_snapshot": 13,
+    "bounded_playback_context": 108
+  },
+  "testedAt": "2026-11-05T16:36:48.411120259Z",
+  "assertions": 492,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "6f44c6c0cecc1907e58ec6430f51e10dadf165d0cb23481a2f3a40a89663d7da",
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "scripts/music-regression.py": "ec5e19b4ed2e0bf408bae8ce66ab246af4969e31b38604db697a5b27dd9ff8e4"
+  }
+}

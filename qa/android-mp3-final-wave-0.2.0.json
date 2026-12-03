@@ -1,0 +1,17 @@
+{
+  "testedAt": "2026-10-29T11:30:52.376Z",
+  "source": "http://127.0.0.1:8766/sample.wav",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "running",
+    "completed"
+  ],
+  "outputBytes": 40751,
+  "outputFile": "qa/mp3-0.2.0/final-wave/queue-conversion.mp3",
+  "buildVariant": "release",
+  "apkSha256": "cfbcd189dc23f7a65452f6027e50410779b9a36108ecd9608b931857d2afc0e5"
+}

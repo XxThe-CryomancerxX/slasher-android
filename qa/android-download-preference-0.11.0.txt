@@ -1,0 +1,184 @@
+{
+  "concurrentProgressBurst": {
+    "durationMs": 4000,
+    "updateIntervalMs": 100,
+    "updatesAtHandoff": 3,
+    "handoffDelayMs": 300,
+    "handoffDuringBurst": true
+  },
+  "capsuleAfterHandoff": {
+    "key": "2026-11",
+    "title": "novembro de 2026",
+    "closed": false,
+    "listenedMs": 7995,
+    "minutes": 0.13325,
+    "plays": 1,
+    "daysInMonth": 30,
+    "startedAt": 1793502000000,
+    "endsAt": 1796094000000,
+    "progress": 0.31545500925925923,
+    "progressPercent": 31.545500925925925,
+    "detailTruncated": false,
+    "topSongs": [
+      {
+        "uri": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "title": "Maré de teste",
+        "artist": "Slasher QA",
+        "source": "youtube",
+        "listenedMs": 7995,
+        "plays": 1
+      }
+    ],
+    "topArtist": {
+      "name": "Slasher QA",
+      "listenedMs": 2099
+    }
+  },
+  "playingHandoffStartMs": 18164,
+  "playingHandoffEndMs": 18639,
+  "result": "PASS",
+  "handoffPositionMs": 12000,
+  "androidApi": 34,
+  "checks": [
+    {
+      "name": "Disposable emulator only",
+      "result": "PASS"
+    },
+    {
+      "name": "Unfinished conversion keeps the stream",
+      "result": "PASS"
+    },
+    {
+      "name": "Completed-song handoff is not starved by unrelated download progress",
+      "result": "PASS"
+    },
+    {
+      "name": "Paused handoff preserves playback position",
+      "result": "PASS"
+    },
+    {
+      "name": "Paused handoff never starts audio",
+      "result": "PASS"
+    },
+    {
+      "name": "Handoff preserves speed repeat and shuffle",
+      "result": "PASS"
+    },
+    {
+      "name": "Downloaded decoder keeps canonical now-playing identity",
+      "result": "PASS"
+    },
+    {
+      "name": "Playlist membership survives download",
+      "result": "PASS"
+    },
+    {
+      "name": "Source handoff never adds a history play",
+      "result": "PASS"
+    },
+    {
+      "name": "Resume after handoff keeps one history play",
+      "result": "PASS"
+    },
+    {
+      "name": "Monthly capsule keeps one audible listen across source handoff",
+      "result": "PASS"
+    },
+    {
+      "name": "Removed download allows streaming again with same playlist identity",
+      "result": "PASS"
+    },
+    {
+      "name": "Playing handoff resumes at the current position",
+      "result": "PASS"
+    },
+    {
+      "name": "System controls expose scrubbing and restart/previous",
+      "result": "PASS"
+    },
+    {
+      "name": "Android 13+ reserves the next-button slot",
+      "result": "PASS"
+    },
+    {
+      "name": "System controls expose correctly ordered shuffle and repeat",
+      "result": "PASS"
+    },
+    {
+      "name": "Lock-screen metadata contains real duration and artist",
+      "result": "PASS"
+    },
+    {
+      "name": "Posted notification has session artwork and five media actions",
+      "result": "PASS"
+    },
+    {
+      "name": "Shuffle notification command reaches live queue",
+      "result": "PASS"
+    },
+    {
+      "name": "Fresh canonical playback selects the completed local download",
+      "result": "PASS"
+    },
+    {
+      "name": "Captured real Android system media panel",
+      "result": "PASS"
+    }
+  ],
+  "nowPlaying": {
+    "uri": "https://www.youtube.com/watch?v=abcdefghijk",
+    "title": "Segunda faixa",
+    "mime": "audio/*",
+    "artist": "Slasher QA",
+    "album": "Reprodução local",
+    "durationMs": 60029,
+    "source": "youtube",
+    "remote": true,
+    "requiresNetwork": false,
+    "artworkUrl": "",
+    "thumbnailPath": "",
+    "scope": "guest",
+    "playbackUri": "content://com.slasher.app.files/player-audio-02.mp3",
+    "downloaded": true,
+    "active": true,
+    "playing": true,
+    "wantsPlayback": true,
+    "status": "playing",
+    "position": 2301,
+    "duration": 60029,
+    "speed": 1,
+    "bufferedPercent": 100,
+    "error": "",
+    "artworkPath": "https://slasher.local/artwork/1b3e2a2af3a81ff53198c53f72d8309ca9da34fe87654096d0ac3ccbb14e3053"
+  },
+  "scope": "Real API34 emulator/decoder/session/notification. Original synthesized loopback stream replaces provider resolution only; no Samsung-device rendering claim.",
+  "apkSha256": "c4e037014bd0a196916025844e58499a3466183b8f5314337742754d82cd9659",
+  "fixtures": {
+    "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+    "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+  },
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/DownloadedAudio.java": "7af344a904b6ae10967e9e78ba710d5f1997914980bd42c33a2482267facf1d9",
+    "app/src/main/java/com/slasher/app/DownloadRepository.java": "477192c9a4b920848747f802dd2cfaff09f2fc60f4498b5de8a490368df5684e",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "207231ec0d36d1998f4c17d83ed3be237ed34b3e9752626c7fab35a71c3ef5ce",
+    "app/src/main/java/com/slasher/app/PlaybackService.java": "72b8d893acef50e770ca07cc35272435ee7128189223e641585512e58556932e",
+    "app/src/main/java/com/slasher/app/PlaybackEngine.java": "c5c72ec5f535acaea86cfc41895c433baa601a406241b311fa60d9ea0e78a774",
+    "app/src/main/java/com/slasher/app/ArtworkStore.java": "3b576ae932176713e9682add24b86ceb73509f6836a08b5851a476c90dbfd989",
+    "app/src/main/java/com/slasher/app/PlayerActivity.java": "6cf365e318b3634a3cc42e895e3142f00754d9e5d8b9c767f3223433878bac3e"
+  },
+  "harnessSha256": {
+    "scripts/android-download-preference.py": "2df166898b93e756012653b515824de49a208285da0212a9aa91ed8482ebc26d",
+    "scripts/playback-preference-smoke/PlaybackPreferenceInstrumentation.java": "8420f90b42a7b418564e4ea4fccdf635e8087a2aa5fa3f3992560271fb8d796c"
+  },
+  "deviceMediaHashesAfterPlayback": {
+    "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+    "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+  },
+  "evidence": {
+    "notification.txt": "5439890354d91d11450876d68010e38c37f67ae15228c45c58932e8b57cb40b7",
+    "instrumentation.txt": "831fe383f01c3590244092ee661bf3d4cfa1aa9f4481569e88bc8006eae2c6a2",
+    "media-session.txt": "f38690f0dd23ecd29f047ae4690ea6d9779b65183e9b72af74b593743dc37463",
+    "quick-settings.png": "861702538b3dc5ec609069807f3b1d213b079bf9e72df6759512a3a07e855096",
+    "native-player.png": "8bdb0aec8fff5d291f385978a0ad32966ae0dcc88aedcafac2d7d498b00d3d29"
+  }
+}

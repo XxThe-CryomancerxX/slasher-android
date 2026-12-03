@@ -1,0 +1,53 @@
+{
+  "testedAt": "2026-10-29T16:37:22.193Z",
+  "version": "0.3.0",
+  "settings": {
+    "theme": "light",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "downloads": [
+    {
+      "id": "35cb2087-f6a7-4c74-aedb-d2e62d578129",
+      "fileName": "35cb2087_Migração Slasher 0.2.0.wav",
+      "uri": "content://com.slasher.app.files/35cb2087_Migra%C3%A7%C3%A3o%20Slasher%200.2.0.wav"
+    },
+    {
+      "id": "8e8ea6b6-94a9-4f46-80ac-ab5eb338ed51",
+      "fileName": "8e8ea6b6_Teste de áudio Slasher.mp3",
+      "uri": "content://com.slasher.app.files/8e8ea6b6_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "outputSize": 40751
+    },
+    {
+      "id": "18aac836-8b55-4c90-bb49-9af251f90dd6",
+      "fileName": "18aac836_Teste de áudio Slasher.mp3",
+      "uri": "content://com.slasher.app.files/18aac836_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "outputSize": 40751
+    },
+    {
+      "id": "856322ce-0573-4b65-8315-11393fe0f0dc",
+      "fileName": "856322ce_Teste de áudio Slasher.mp3",
+      "uri": "content://com.slasher.app.files/856322ce_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "outputSize": 381910
+    }
+  ],
+  "library": [
+    {
+      "uri": "content://com.slasher.app.files/856322ce_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "size": 381910
+    },
+    {
+      "uri": "content://com.slasher.app.files/18aac836_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "size": 40751
+    },
+    {
+      "uri": "content://com.slasher.app.files/8e8ea6b6_Teste%20de%20%C3%A1udio%20Slasher.mp3",
+      "size": 40751
+    },
+    {
+      "uri": "content://com.slasher.app.files/35cb2087_Migra%C3%A7%C3%A3o%20Slasher%200.2.0.wav",
+      "size": 64044
+    }
+  ]
+}

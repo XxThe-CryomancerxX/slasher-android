@@ -1,0 +1,739 @@
+{
+  "status": "passed",
+  "verificationScope": "Frozen Slasher 0.9.0 production source rebuild",
+  "verifiedAtUtc": "2026-11-05T11:46:38.046752+00:00",
+  "releaseApkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+  "releaseApkBytes": 2250330,
+  "stagedArchiveSha256": "1bb2fe0d9ee1cda5447aa6dcd84bff789ab243c19eb620789038459d4c3aa672",
+  "stagedArchiveBytes": 59773303,
+  "zipCrc": "passed",
+  "files": 706,
+  "applicationFilesMatched": 53,
+  "productionInputFilesMatched": 86,
+  "gradlewMode": "0o755",
+  "excludedBuildCacheLocalConfigApksAndSigningKeys": true,
+  "cleanSourceStartedWithoutProjectCachesBuildOutputsOrLocalProperties": true,
+  "sourceRoot": "/tmp/slasher-0.9.0-source-check/Slasher-0.9.0-source",
+  "stageOutputDirectory": "/tmp/slasher-0.9.0-stage",
+  "note": "This staging archive proves the frozen production application/build inputs. It predates final QA reports and captures. Final distribution packaging is separate and must include finalized reports; this staged ZIP hash is not the final distribution ZIP hash.",
+  "nonProductionFilesChangedAfterStage": [
+    "design/LYRICS_MOTION-0.9.0.md",
+    "qa/VALIDATION-0.9.0.md",
+    "qa/android-player-0.9.0.json",
+    "qa/source-build-0.9.0-final.txt",
+    "scripts/android-redesign-smoke.py"
+  ],
+  "cleanOfflineBuild": "passed",
+  "cleanOfflineBuildCommand": "./gradlew :app:assembleRelease --offline --console=plain --no-daemon",
+  "androidHome": "/home/gabrielcamargo/Android/Sdk",
+  "cleanOfflineBuildTasks": 46,
+  "cleanOfflineBuildLog": "qa/source-build-0.9.0-final.txt",
+  "rebuiltApkSha256": "5657105f53f460ae1cd2c83d057002c4498d4c62967346996d29d8ab82213af3",
+  "rebuiltApkBytes": 2250330,
+  "apkWholeFileByteIdentical": false,
+  "apkEntriesByteIdentical": 46,
+  "apkEntryContentDifferences": [],
+  "apkEntriesMissingFromRebuild": [],
+  "apkEntriesExtraInRebuild": [],
+  "releaseSignature": {
+    "verified": true,
+    "schemes": {
+      "v1": false,
+      "v2": true,
+      "v3": false,
+      "v3.1": false,
+      "v4": false
+    },
+    "certificateSha256": [
+      "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40"
+    ]
+  },
+  "rebuiltSignature": {
+    "verified": true,
+    "schemes": {
+      "v1": false,
+      "v2": true,
+      "v3": false,
+      "v3.1": false,
+      "v4": false
+    },
+    "certificateSha256": [
+      "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40"
+    ]
+  },
+  "signingCertificatesAndSchemesMatch": true,
+  "applicationSourcesMatchedAfterBuild": true,
+  "allProductionInputsMatchedAfterBuild": true,
+  "apkEntryContentEvidence": [
+    {
+      "name": "META-INF/com/android/build/gradle/app-metadata.properties",
+      "bytes": 56,
+      "sha256": "a09d8b6af11909b3f425a6229d47a3d4e6ebb701130367dd38edecf8d76c7944"
+    },
+    {
+      "name": "META-INF/version-control-info.textproto",
+      "bytes": 46,
+      "sha256": "38d377afa76b6364e5bf551cf4ffec1a881a46102a0047f523fbf148e0df6928"
+    },
+    {
+      "name": "classes.dex",
+      "bytes": 3807272,
+      "sha256": "621b4ff81089435c999da0476fb43b4cc41dfef878d7428c473bb475627a6ad5"
+    },
+    {
+      "name": "classes2.dex",
+      "bytes": 9224,
+      "sha256": "75c9f82122fa25b112745122d5e4a008a1ce5a216677b29430628ec0e891ef9b"
+    },
+    {
+      "name": "assets/app.js",
+      "bytes": 40949,
+      "sha256": "49c9e4e3d148ed6fb6f67a387e49e51a2bb14b2427e0f40424465c8ee37a10be"
+    },
+    {
+      "name": "assets/fonts/Inter.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "name": "assets/fonts/OFL.txt",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "name": "assets/index.html",
+      "bytes": 24419,
+      "sha256": "a358ec96519f5e046b9b0d13d56db247f7943c084c6778e79101f8eb72528222"
+    },
+    {
+      "name": "assets/licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "assets/licenses/CC-BY-2.5.html",
+      "bytes": 14322,
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db"
+    },
+    {
+      "name": "assets/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "assets/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "bytes": 16780,
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951"
+    },
+    {
+      "name": "assets/licenses/Slasher-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "assets/licenses/Slasher-NOTICES.md",
+      "bytes": 1914,
+      "sha256": "cb9bdd11d47edb805c4c8e34644d7aa1daf899cf112992d686c3570ef3e272d2"
+    },
+    {
+      "name": "assets/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "bytes": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916"
+    },
+    {
+      "name": "assets/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "bytes": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb"
+    },
+    {
+      "name": "assets/licenses/desugar-LICENSE.txt",
+      "bytes": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726"
+    },
+    {
+      "name": "assets/licenses/jsoup-MIT.txt",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "assets/licenses/jsr305-NOTICE.txt",
+      "bytes": 627,
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241"
+    },
+    {
+      "name": "assets/licenses/jump3r-LGPL-2.1.txt",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "name": "assets/licenses/nanojson-NOTICE.txt",
+      "bytes": 786,
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3"
+    },
+    {
+      "name": "assets/licenses/protobuf-BSD.txt",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "name": "assets/music.js",
+      "bytes": 26945,
+      "sha256": "d07c3bfeae8f43255128de5427e264bd200da50a68522caa0f5298bd08529732"
+    },
+    {
+      "name": "assets/style.css",
+      "bytes": 31470,
+      "sha256": "6ef17c921a40970cfac202802b9bb241e2d56b609c9c03c6a604e3a2383024e4"
+    },
+    {
+      "name": "META-INF/jsoup/LICENSE",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "META-INF/services/javax.script.ScriptEngineFactory",
+      "bytes": 55,
+      "sha256": "43f810330e8868b344da3f6111d2d3bb6ba2acfeaaa446e55453bb1ff52c3512"
+    },
+    {
+      "name": "core/java_features_proto-descriptor-set.proto.bin",
+      "bytes": 1310,
+      "sha256": "ab7ea7f069d69e9d17f8ef896856f4270a05493ed9e4c99ff568e98f61be4045"
+    },
+    {
+      "name": "google/protobuf/any.proto",
+      "bytes": 5552,
+      "sha256": "8e56f61e3078e9232d39ce1b1bab28613783af8191f93a910c3617933f87a179"
+    },
+    {
+      "name": "google/protobuf/api.proto",
+      "bytes": 8845,
+      "sha256": "6d47d6272eb687c806b6feb08ef3925243c64ea076cd9440b783e27a7aec5502"
+    },
+    {
+      "name": "google/protobuf/descriptor.proto",
+      "bytes": 58877,
+      "sha256": "f46ec56fc26c48433f4cebfdc98cf1cdd5ae15f129f150256dfa82c1ec77e0a3"
+    },
+    {
+      "name": "google/protobuf/duration.proto",
+      "bytes": 4892,
+      "sha256": "a3f7301ff2956ec2e30c2241ece07197e4a86c752348d5607224819d4921c9fe"
+    },
+    {
+      "name": "google/protobuf/empty.proto",
+      "bytes": 2363,
+      "sha256": "ecef3d54cc9e079673b9816c67bac770f7f3bf6dada2d4596ba69d71daa971e6"
+    },
+    {
+      "name": "google/protobuf/field_mask.proto",
+      "bytes": 8041,
+      "sha256": "9f031219ae54383afa84299fdd747e119b5f83c8e3dab060930ebb126af4460f"
+    },
+    {
+      "name": "google/protobuf/source_context.proto",
+      "bytes": 2341,
+      "sha256": "37d3401de89af1d1496fc949924a5f2011bd2fadfbeb0da1caa277159a96776d"
+    },
+    {
+      "name": "google/protobuf/struct.proto",
+      "bytes": 4317,
+      "sha256": "4f46aa6248ddcd0ac820aab2ffd4f4e02c5bcd09596edc763fa6764f74deb785"
+    },
+    {
+      "name": "google/protobuf/timestamp.proto",
+      "bytes": 6595,
+      "sha256": "fa6c44dca2c90a2aaf3a1e4776cef2e9177f70fba365f236269f0f41ac166c96"
+    },
+    {
+      "name": "google/protobuf/type.proto",
+      "bytes": 7774,
+      "sha256": "50a3b67b4d894e828173319aafcd6ac440c15340048452bd13a13e8b47cc6637"
+    },
+    {
+      "name": "google/protobuf/wrappers.proto",
+      "bytes": 5392,
+      "sha256": "6878dc7534cf9805eee56345cdc38b5e9ca39dece246710c663c7007a67fef49"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages.properties",
+      "bytes": 25659,
+      "sha256": "99c073ec6896c64817fdf0fe22f3f72f0d826df04012d6f33f397413b5889038"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_en.properties",
+      "bytes": 410,
+      "sha256": "b76440d8c6f928ff7a853ad2e07d3b0bc2cf27e68402eab77977af0e8fe6a19d"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_fr.properties",
+      "bytes": 26038,
+      "sha256": "440b2a355453be77fa39e205dbc094d845fc366617f7e2f5e98e2f753a52ae7e"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_zh_CN.properties",
+      "bytes": 22287,
+      "sha256": "52edaae5c5aa25165edf76de3dc97c22e4c77d7fb8f541a4aa540e04314e121d"
+    },
+    {
+      "name": "AndroidManifest.xml",
+      "bytes": 7076,
+      "sha256": "a74d9b49495219a67408459ebf414ad21b4488e7d40bf7d4e3ff3c951fe0bc86"
+    },
+    {
+      "name": "res/4j.xml",
+      "bytes": 1468,
+      "sha256": "62ad00cd7346d91bba2e18790f224495f5197bb349f9903788cb753562cdb2eb"
+    },
+    {
+      "name": "res/SA.xml",
+      "bytes": 836,
+      "sha256": "f5f61e3ab7ebbca16f31dd878b76c31a7922327348e8f436292171da620eb8fa"
+    },
+    {
+      "name": "resources.arsc",
+      "bytes": 4216,
+      "sha256": "746c43c03f7d61118dac31010b14328dd79e97ae13f0a11a6fd55541f7d317f3"
+    }
+  ],
+  "stagedArchiveFile": "/tmp/slasher-0.9.0-stage/Slasher-0.9.0-source.zip",
+  "globalGradleDependencyCacheReusedOffline": true,
+  "productionInputEvidence": [
+    {
+      "name": "app/build.gradle",
+      "bytes": 996,
+      "sha256": "0b90b216af7a200416ae92e6a7bd0b837ab841156eb3ddd8f09bfc1996c857eb"
+    },
+    {
+      "name": "app/src/main/AndroidManifest.xml",
+      "bytes": 3125,
+      "sha256": "14fad30369beec4da2f4c95956ece1d3ad1c2bb751e072d1c09b980b1a16cab1"
+    },
+    {
+      "name": "app/src/main/assets/app.js",
+      "bytes": 40949,
+      "sha256": "49c9e4e3d148ed6fb6f67a387e49e51a2bb14b2427e0f40424465c8ee37a10be"
+    },
+    {
+      "name": "app/src/main/assets/fonts/Inter.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "name": "app/src/main/assets/fonts/OFL.txt",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "name": "app/src/main/assets/index.html",
+      "bytes": 24419,
+      "sha256": "a358ec96519f5e046b9b0d13d56db247f7943c084c6778e79101f8eb72528222"
+    },
+    {
+      "name": "app/src/main/assets/licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "app/src/main/assets/licenses/CC-BY-2.5.html",
+      "bytes": 14322,
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db"
+    },
+    {
+      "name": "app/src/main/assets/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "app/src/main/assets/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "bytes": 16780,
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951"
+    },
+    {
+      "name": "app/src/main/assets/licenses/Slasher-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "app/src/main/assets/licenses/Slasher-NOTICES.md",
+      "bytes": 1914,
+      "sha256": "cb9bdd11d47edb805c4c8e34644d7aa1daf899cf112992d686c3570ef3e272d2"
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "bytes": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916"
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "bytes": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb"
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-LICENSE.txt",
+      "bytes": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726"
+    },
+    {
+      "name": "app/src/main/assets/licenses/jsoup-MIT.txt",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "app/src/main/assets/licenses/jsr305-NOTICE.txt",
+      "bytes": 627,
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241"
+    },
+    {
+      "name": "app/src/main/assets/licenses/jump3r-LGPL-2.1.txt",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "name": "app/src/main/assets/licenses/nanojson-NOTICE.txt",
+      "bytes": 786,
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3"
+    },
+    {
+      "name": "app/src/main/assets/licenses/protobuf-BSD.txt",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "name": "app/src/main/assets/music.js",
+      "bytes": 26945,
+      "sha256": "d07c3bfeae8f43255128de5427e264bd200da50a68522caa0f5298bd08529732"
+    },
+    {
+      "name": "app/src/main/assets/style.css",
+      "bytes": 31470,
+      "sha256": "6ef17c921a40970cfac202802b9bb241e2d56b609c9c03c6a604e3a2383024e4"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ArtworkBackdrop.java",
+      "bytes": 4571,
+      "sha256": "b07ac2183b4982ae95167cbaf5e7ca94919ac3ab87652204d3af8709aa2311da"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ArtworkStore.java",
+      "bytes": 16363,
+      "sha256": "75749b7270c4a767398c9bb93676561768c867e926ce76eb54208e0a6c767bdb"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/BrowserActivity.java",
+      "bytes": 10679,
+      "sha256": "edd4764d5a17c391654e944319778318d88f481a2e94690cb3830e0716f5bd61"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ConversionJobService.java",
+      "bytes": 4478,
+      "sha256": "44f3f916365a1c722b1c09edb9e8fe05882b18d80cda08cb863d01b1f3efeda5"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/DownloadCompleteReceiver.java",
+      "bytes": 740,
+      "sha256": "0aa6de3978fd3958a196a73cdec7c7b40ab674e58414cda462363643b56a2826"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/DownloadRepository.java",
+      "bytes": 49702,
+      "sha256": "9d5e7b794de770d74ca8182cb055b6c7476419b9195c0f8b297f06f4387c3136"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsDocument.java",
+      "bytes": 6017,
+      "sha256": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsFollowMotion.java",
+      "bytes": 1644,
+      "sha256": "6911686f656c337a43ed9222d7c9f32bc85deee21790d66a286e84dea14c0777"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsJobService.java",
+      "bytes": 2399,
+      "sha256": "5e812286903f2d1b27e5d618a017beb363911dcfe3c900967fbfc2591ab000f6"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsPanel.java",
+      "bytes": 34502,
+      "sha256": "0a18a883ffa3e7e7f8486d21a0d36d3931387da0abbce7958ab8c1c2a37d331e"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsRepository.java",
+      "bytes": 25648,
+      "sha256": "9a257f3699882f00ec79bd58765def3291dbbba2ecff5ff277fd6af8a342363a"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MainActivity.java",
+      "bytes": 22245,
+      "sha256": "072aa5213a31cef8430a80d7b078b9392baf5430743dd18702ce5b8da74476f5"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MediaResolver.java",
+      "bytes": 51843,
+      "sha256": "824cd1c676795d11fc47d71ac0530d8d6697b38ccdb1651fe8a67868ebfd334e"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MediaSearch.java",
+      "bytes": 8539,
+      "sha256": "1737472c14f6da25477cc84a23ab9308b81192ab4035f889131185f42a85bb54"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp3Converter.java",
+      "bytes": 21209,
+      "sha256": "0fce70b1c17cb8d425b5340453c9e7be94e524797eb2f3fc77c4538a85f479b0"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp3Tags.java",
+      "bytes": 4075,
+      "sha256": "5b8bc0ef2d4a9d9ed40faf4cc3af104754e1d39a3e6f7076c75e1fa7a121c43b"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp4Muxer.java",
+      "bytes": 9328,
+      "sha256": "6e9010223686ae06473a9265f897a341cf45ad3f4a099273bb7ef57583bf9f05"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MusicRepository.java",
+      "bytes": 18824,
+      "sha256": "69804881503b3cff82e9ccf3e0dcba004a1ad86c95b8a1247e5c788606cd872b"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/NetworkJobService.java",
+      "bytes": 3187,
+      "sha256": "10339f548109e4dd2f6fcbc5bb76911185a20837aeb42f5ab8ca8f300288bed6"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlaybackEngine.java",
+      "bytes": 20351,
+      "sha256": "9884fe56d790041206f39310cfbfcde8349c24f9b8352d334b93bac103326c57"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlaybackService.java",
+      "bytes": 23780,
+      "sha256": "409659c57ab50c8e3e4a9483e2dcad18271f2dcac2390acb4d4e510ece05b618"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlayerActivity.java",
+      "bytes": 36558,
+      "sha256": "2c3ee4ee634e31788d6a734d3965a92639a688816ad9ec1e80738ff6a7d1297e"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlayerUi.java",
+      "bytes": 37436,
+      "sha256": "3d7b3272efa1b4b689e424632e2e148a85199b411f3562be7b00a8ae236b080e"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/RangeDownloader.java",
+      "bytes": 10325,
+      "sha256": "bbcd29634a28d47d7d87f470a9d025d47e457e4cdbce1e309514c6fedf6f976a"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/SearchThumbnails.java",
+      "bytes": 6127,
+      "sha256": "69217bc9190135603995edfc6b0cd209803cbffe52b94034fc2a2d313354fd18"
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/SlasherFileProvider.java",
+      "bytes": 3385,
+      "sha256": "6a0ef0150aebce4dabb8841ace32856a51bada75e5257be1971abd160dee25ad"
+    },
+    {
+      "name": "app/src/main/res/drawable/ic_slasher.xml",
+      "bytes": 438,
+      "sha256": "c482d1e54c1281d4906707a9f71ff04b64b37518987ab51e2108f27a197823d9"
+    },
+    {
+      "name": "app/src/main/res/values/player_ids.xml",
+      "bytes": 2505,
+      "sha256": "62761b54cc1c8548c2a3e56f6b74386b88bf1e6cc3d14da73993c93677077109"
+    },
+    {
+      "name": "app/src/main/res/values/player_styles.xml",
+      "bytes": 872,
+      "sha256": "780be266ec9ac47fbc59aba20f18444261fed2d9b7b03f260021fb50dadf4fec"
+    },
+    {
+      "name": "app/src/main/res/values/strings.xml",
+      "bytes": 274,
+      "sha256": "df4c4fdd50a38c7c2590d5ff35637f9dc00eda2ed526b4fe691c85dccb22917b"
+    },
+    {
+      "name": "app/src/main/res/values/styles.xml",
+      "bytes": 535,
+      "sha256": "e5bb5364f9844860f568e8923db18bc6d75adaca26375d44f25d10923e2453b4"
+    },
+    {
+      "name": "app/src/main/res/xml/data_extraction_rules.xml",
+      "bytes": 671,
+      "sha256": "8b55ff5489071bb19a4e89967b604a16c0e4d1e87a2df3c73c64417314a59f22"
+    },
+    {
+      "name": "build.gradle",
+      "bytes": 73,
+      "sha256": "a7b00ef2e57a341a971a4e0ff8cbe0857f978e53181a0a907da87b7d33d31f1e"
+    },
+    {
+      "name": "gradle.properties",
+      "bytes": 133,
+      "sha256": "fe3316020aabe27e93b4921ae1d9f198d5754d42a3a75304d728d1724efd702f"
+    },
+    {
+      "name": "gradle/wrapper/gradle-wrapper.jar",
+      "bytes": 43453,
+      "sha256": "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8"
+    },
+    {
+      "name": "gradle/wrapper/gradle-wrapper.properties",
+      "bytes": 337,
+      "sha256": "52ea8162b8f1785f6afd8341694be39e0f14c593ac6ba3072f16d6292f3c129b"
+    },
+    {
+      "name": "gradlew",
+      "bytes": 8692,
+      "sha256": "fc977a94723af68aaffa4e5d60496fb4aeed1884b6b19e5e2f2fd7612673313d"
+    },
+    {
+      "name": "gradlew.bat",
+      "bytes": 2918,
+      "sha256": "bdecf875b6868cbcbd36a1f85eedf0832f358ff28092c5797ed645f7edce77d9"
+    },
+    {
+      "name": "settings.gradle",
+      "bytes": 376,
+      "sha256": "8a81883a27fc29ac2993d420a913941d9ff432197efbe52d2483f1f1874d7f98"
+    },
+    {
+      "name": "third_party/DOWNLOADS.json",
+      "bytes": 3606,
+      "sha256": "a627ccd78e39b9e0b2a58e7f53d1dd3b3bfe858b294a4f88bc461ada5a187482"
+    },
+    {
+      "name": "third_party/README.md",
+      "bytes": 3151,
+      "sha256": "969425da02bc99e35fb71b5b46dad551cb84cc3f62a488a9f9562520979a0e64"
+    },
+    {
+      "name": "third_party/desugar-source.txt",
+      "bytes": 297,
+      "sha256": "548fcaefd9a469536b71279206eeb2ee096d9aedc24487d4a921986ad7af4dff"
+    },
+    {
+      "name": "third_party/jump3r-DEPENDENCY.json",
+      "bytes": 1047,
+      "sha256": "4003b13dde7ed4cba8646abc4de25097684a411777e7a131b4ec91532ea6d4dc"
+    },
+    {
+      "name": "third_party/licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "third_party/licenses/CC-BY-2.5.html",
+      "bytes": 14322,
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db"
+    },
+    {
+      "name": "third_party/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "third_party/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "bytes": 16780,
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951"
+    },
+    {
+      "name": "third_party/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "bytes": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916"
+    },
+    {
+      "name": "third_party/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "bytes": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb"
+    },
+    {
+      "name": "third_party/licenses/desugar-LICENSE.txt",
+      "bytes": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726"
+    },
+    {
+      "name": "third_party/licenses/jsoup-MIT.txt",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "third_party/licenses/jsr305-NOTICE.txt",
+      "bytes": 627,
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241"
+    },
+    {
+      "name": "third_party/licenses/jump3r-LGPL-2.1.txt",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "name": "third_party/licenses/nanojson-NOTICE.txt",
+      "bytes": 786,
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3"
+    },
+    {
+      "name": "third_party/licenses/protobuf-BSD.txt",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "name": "third_party/source/NewPipeExtractor-v0.26.5.tar.gz",
+      "bytes": 34074938,
+      "sha256": "3de58d634737399ab0bc2da256aeee7b2940a4c4494e7f3d43b8ee98aa3a583e"
+    },
+    {
+      "name": "third_party/source/jsoup-1.22.2-sources.jar",
+      "bytes": 271783,
+      "sha256": "3aed3e38ec1e0373eb6755213b01d197802f858850bce20e63d99c93e08818bc"
+    },
+    {
+      "name": "third_party/source/jsr305-3.0.2-sources.jar",
+      "bytes": 18102,
+      "sha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b"
+    },
+    {
+      "name": "third_party/source/jump3r-1.0.5-sources.jar",
+      "bytes": 255739,
+      "sha256": "bbd353fcb01d6192b7faf00939cbb4f65e31c6911de4972007af0dd9775614e9"
+    },
+    {
+      "name": "third_party/source/jump3r-1.0.5.pom",
+      "bytes": 1726,
+      "sha256": "d410ec372ba9ecf6572ae39a84ab5fc0a56abd07378fd471d5bdc39f7723a29d"
+    },
+    {
+      "name": "third_party/source/nanojson-e9d656d-sources.jar",
+      "bytes": 29880,
+      "sha256": "a4ac5f0d7163220039527b45cc846df44e66a3293ac10af85a2d35b204a8e82d"
+    },
+    {
+      "name": "third_party/source/protobuf-javalite-4.35.1-sources.jar",
+      "bytes": 461109,
+      "sha256": "de71721d787177c241461f8c4b36ae16394bffeb1e7dcbc0a85e76a5d943b124"
+    },
+    {
+      "name": "third_party/source/rhino-1.8.1-sources.jar",
+      "bytes": 912671,
+      "sha256": "2303a0e5aa222faae0b95865c25442da89ec14c0fc81ac1608f2a6095e3d2459"
+    },
+    {
+      "name": "third_party/source/rhino-engine-1.8.1-sources.jar",
+      "bytes": 9007,
+      "sha256": "c3316bdfd713c92d2688ea921b5cc7568a5a879ecd395847559407862fce5089"
+    }
+  ],
+  "finalProductionInputRecheckAtUtc": "2026-11-05T11:47:10.338110+00:00",
+  "qaXmlFilesIncludedInStagedArchive": 36,
+  "replacesEarlierVerificationReports": [
+    "qa/source-build-0.9.0-before-rotation-fix.txt",
+    "qa/source-bundle-0.9.0-before-rotation-fix.json"
+  ]
+}

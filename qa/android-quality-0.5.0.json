@@ -1,0 +1,80 @@
+{
+  "testedAt": "2026-10-30T11:29:40.149Z",
+  "buildVariant": "release",
+  "apkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "version": "0.5.0",
+  "fromVersion": "0.4.0",
+  "baselinePath": "qa/android-upgrade-baseline-0.5.0.json",
+  "checks": [
+    {
+      "name": "In-place release upgrade preserves completed files, URIs, library entries and settings",
+      "result": "PASS"
+    },
+    {
+      "name": "Resolver offers only MP3/MP4 outputs and a real 320 kbps MP3 conversion contract",
+      "result": "PASS"
+    },
+    {
+      "name": "Paired MP4 rejects an unsafe audio URL before transfer",
+      "result": "PASS"
+    },
+    {
+      "name": "Paired task protects against duplication; cancellation removes both components and cannot publish an MP4",
+      "result": "PASS"
+    },
+    {
+      "name": "Real two-download queue publishes 1080p60 MP4 with AAC; original compressed samples and PTS are identical",
+      "result": "PASS"
+    },
+    {
+      "name": "Audio HTTP failure stops the in-progress video peer and never publishes an MP4",
+      "result": "PASS"
+    },
+    {
+      "name": "Mux failure retains both complete sources; retry changes attempt token and reuses transfers without publishing invalid media",
+      "result": "PASS"
+    },
+    {
+      "name": "Removing a completed MP4 record without deleting its file preserves the playable library file",
+      "result": "PASS"
+    },
+    {
+      "name": "Short public YouTube adaptive video and AAC merge successfully through the release queue",
+      "result": "PASS"
+    }
+  ],
+  "fixtureMp4": {
+    "id": "6f5ceae3-b3e7-43bc-afb5-2de572530f11",
+    "status": "completed",
+    "mime": "video/mp4",
+    "outputSize": 135464,
+    "height": 1080,
+    "width": 1920,
+    "qualityHeight": 1080,
+    "fps": 60,
+    "mergeProgress": 100,
+    "conversionProgress": 100,
+    "downloadEngine": "android",
+    "fallbackReason": "range-not-supported"
+  },
+  "states": [
+    "queued",
+    "running",
+    "merging",
+    "completed"
+  ],
+  "liveMp4": {
+    "id": "3fc96521-a34c-4c60-b783-156a3d4d5c77",
+    "status": "completed",
+    "mime": "video/mp4",
+    "outputSize": 506151,
+    "height": 144,
+    "width": 192,
+    "qualityHeight": 144,
+    "fps": 15,
+    "mergeProgress": 100,
+    "conversionProgress": 100,
+    "downloadEngine": "android",
+    "fallbackReason": "range-not-supported"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "testedAt": "2026-10-30T11:30:56.729Z",
+  "buildVariant": "release",
+  "apkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "version": "0.5.0",
+  "checks": [
+    {
+      "name": "OS restarts the persisted job after process death, falls back to Android, and publishes identical complete bytes without activity polling",
+      "result": "PASS"
+    }
+  ],
+  "bytesBeforeKill": 532480,
+  "outputBytes": 6291456,
+  "outputSha256": "8f39cb8efcbd258f4069809923b66457d0c388883e1e72c1702f04b3688a8e73",
+  "fallbackReason": "background-restart"
+}

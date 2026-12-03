@@ -1,0 +1,39 @@
+{
+  "version": "0.9.0",
+  "checks": [
+    {
+      "name": "media_hash_before",
+      "result": "PASS",
+      "details": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      }
+    },
+    {
+      "name": "installed_release_identity",
+      "result": "PASS",
+      "details": {
+        "sha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+      }
+    },
+    {
+      "name": "group_layout",
+      "result": "FAIL",
+      "error": "{'error': 'java.lang.IllegalStateException: No active accessibility root'}"
+    }
+  ],
+  "evidence": {
+    "fixtureSource": "Original synthesized 60-second MP3s, 320 kbps, embedded artwork; original 3-second LRC intervals; no provider response.",
+    "mediaSha256_before": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    }
+  },
+  "limitations": [
+    "Software API26 emulator, no physical-device listening or hardware frame-rate claim.",
+    "Direct native launch; old bundled main WebView and public lyric-provider network lookup are outside this run."
+  ],
+  "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9",
+  "serial": "emulator-5558",
+  "androidApi": "26"
+}

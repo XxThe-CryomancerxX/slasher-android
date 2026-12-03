@@ -1,0 +1,33 @@
+{
+  "version": "0.6.0",
+  "versionCode": 6,
+  "buildVariant": "release",
+  "apkSha256": "88a80c08ada40f05f0e2c75ab62f31b5f4de7db4f9e45bd4158bee3c172f3574",
+  "reports": {
+    "android-player-0.6.0.json": {
+      "checks": 13,
+      "result": "PASS"
+    },
+    "android-player-layout-0.6.0.json": {
+      "checks": 4,
+      "result": "PASS"
+    },
+    "android-smoke-0.6.0.json": {
+      "checks": 8,
+      "result": "PASS"
+    }
+  },
+  "dedicatedScenarios": {
+    "headsetDisconnectAndNormalHomeReturn": {
+      "result": "PASS",
+      "report": "android-player-noisy-0.6.0.json"
+    }
+  },
+  "runtimeChecks": 25,
+  "dedicatedScenarioCount": 1,
+  "webUiChecks": {
+    "base": 60,
+    "search": 45,
+    "total": 105
+  }
+}

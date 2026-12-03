@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bridge theme for PlayerActivity to use with ComposeView -->
+    <style name="BasePlayerTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Video player uses black background -->
+        <item name="android:windowBackground">@android:color/black</item>
+        <!-- Transparent status and navigation bars for immersive video -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- No action bar -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <!-- Full screen -->
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="PlayerNavigationTheme" parent="BasePlayerTheme" />
+    <style name="PlayerThemeComposeBridge" parent="PlayerNavigationTheme" />
+
+    <!-- Theme for PiP mode -->
+    <style name="PlayerTheme.Pip" parent="PlayerThemeComposeBridge">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

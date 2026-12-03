@@ -1,0 +1,26 @@
+{
+  "testedAt": "2026-10-28T17:30:55.841Z",
+  "device": "emulator-5556",
+  "checks": [
+    {
+      "name": "Background completion advances waiting job without UI refresh",
+      "result": "PASS"
+    },
+    {
+      "name": "Settings and completed jobs survive process restart",
+      "result": "PASS"
+    },
+    {
+      "name": "Downloaded audio opens native player",
+      "result": "PASS"
+    },
+    {
+      "name": "External browser has no privileged SlasherNative bridge",
+      "result": "PASS"
+    },
+    {
+      "name": "Removing a task record without deleteFile retains the media",
+      "result": "PASS"
+    }
+  ]
+}

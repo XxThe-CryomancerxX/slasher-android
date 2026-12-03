@@ -1,0 +1,16 @@
+{
+  "testedAt": "2026-10-28T18:00:56.397Z",
+  "source": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "running",
+    "converting",
+    "completed"
+  ],
+  "outputBytes": 381910,
+  "outputFile": "/tmp/slasher-live-mp3/queue-conversion.mp3"
+}

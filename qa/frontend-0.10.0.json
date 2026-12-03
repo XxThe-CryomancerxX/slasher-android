@@ -1,0 +1,132 @@
+{
+  "result": "PASS",
+  "verifiedAtUtc": "2026-11-05T21:46:10.202651+00:00",
+  "version": "0.10.0",
+  "browserChecks": 119,
+  "browserReport": ".taste-skill/tests/streaming-0.10.0/results.json",
+  "sourceSha256": {
+    "app/src/main/assets/app.js": "cbeb7b692cd8410b8302d7bb69c242af7a12ffd126fff332e9d4ecbbbdf84721",
+    "app/src/main/assets/music.js": "14e38fbc937bf3a47fe0e47b23f149b8aadadee73d7e7190d231ec83f7675e2d",
+    "app/src/main/assets/journey.js": "b3bdb9cb9161ed75cf64b918a0a6d05fc76cc53243dd24e17be08093b8f6be3a",
+    "app/src/main/assets/index.html": "86c39d137396038312aef5bdda4097c135cb7b3bfd65e0845b93efc9c23d4b85",
+    "app/src/main/assets/style.css": "0128d0e2e34ab6e4848fbcd2b76fdd1bc23bc158e1ad40342fe012c565d7c93a"
+  },
+  "tasteInspections": [
+    {
+      "screen": "capsule",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-capsule/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "downloads",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-downloads/report.json",
+      "failures": 0,
+      "warnings": [
+        {
+          "level": "WARN",
+          "id": "hero-void",
+          "width": 1440,
+          "message": "44% of the first screen is one empty block (1200×480px at 240,420).",
+          "fix": "Place the void on purpose or fill it: move the picture, the film or one fact into it, grow the headline to meet it, or shrink the screen to its content. A void reads as placed only when something closes it on the far side and it is the screen's one rest."
+        }
+      ],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "home",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-home/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "library",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-library/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "music",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-music/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "settings",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-settings/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    },
+    {
+      "screen": "sites",
+      "report": ".taste-skill/tests/streaming-0.10.0/inspect-sites/report.json",
+      "failures": 0,
+      "warnings": [],
+      "widths": [
+        1440,
+        768,
+        390
+      ]
+    }
+  ],
+  "sourceLint": {
+    "report": ".taste-skill/tests/streaming-0.10.0/source-lint.txt",
+    "failures": 0,
+    "warnings": 2,
+    "justifications": [
+      "ISO YYYY-MM month keys require zero padding; they are calendar data, not decorative index labels.",
+      "Em dashes represent missing metadata or document-title punctuation, not repetitive prose decoration."
+    ]
+  },
+  "visualReview": {
+    "inspectorImagesOpened": 42,
+    "allInspectorViewportsReviewed": true,
+    "extra320pxLightSurfacesReviewed": [
+      "music",
+      "capsule",
+      "home",
+      "library",
+      "settings",
+      "downloads"
+    ],
+    "artifactRoot": ".taste-skill/tests/streaming-0.10.0"
+  },
+  "fixtureDisclosure": "Original QA titles/artwork and simulated native bridge/account/capsule data. None is included in production app assets. Inspector preview replays the original QA cover from localhost because native virtual image routes are unavailable in desktop Chrome.",
+  "scope": "Browser interaction, rendering and bridge contracts only; not a native decoder/OAuth/notification-delivery/physical-device performance proof.",
+  "additionalIntegrationCoverage": [
+    "Truncated nonzero month preserves totals and unavailable ranking",
+    "Same-scope auth error preserves discovery; actual scope change invalidates old replies",
+    "Native provider error remains visible without inventing authentication",
+    "Saved online entry beyond index499 remains available within native1000-item catalog bound",
+    "Recorded month121 remains selectable within native1200-month history bound"
+  ]
+}

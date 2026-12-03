@@ -1,0 +1,19 @@
+{
+  "testedAt": "2026-10-29T16:39:19.505Z",
+  "source": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "running",
+    "converting",
+    "completed"
+  ],
+  "outputBytes": 762240,
+  "outputFile": "/tmp/slasher-0.4.0-youtube-mp3/queue-conversion.mp3",
+  "buildVariant": "release",
+  "apkSha256": "9f77a5d0d2bfe1696fbd64eec3f35d955cb4863d54823a31f9307c5244ccee9e",
+  "appVersion": "0.4.0"
+}

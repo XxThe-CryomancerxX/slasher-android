@@ -1,0 +1,27 @@
+{
+  "testedAt": "2026-10-29T11:30:33.234399+00:00",
+  "result": "PASS",
+  "deterministic": "PASS",
+  "assertions": 50,
+  "live": [
+    {
+      "input": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+      "canonicalUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "formats": 7,
+      "mp3SourceMime": "audio/mp4",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "result": "PASS"
+    },
+    {
+      "input": "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+      "canonicalUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "formats": 7,
+      "mp3SourceMime": "audio/mp4",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "result": "PASS"
+    }
+  ],
+  "note": "Recorded from resolver-regression.py --live output during the final validation; bounded byte probes, not complete media downloads."
+}

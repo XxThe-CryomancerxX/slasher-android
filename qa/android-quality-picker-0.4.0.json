@@ -1,0 +1,18 @@
+{
+  "testedAt": "2026-10-29T16:40:20.004Z",
+  "source": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  "labels": [
+    "MP4 \u00b7 1080p \u00b7 60 fps",
+    "MP4 \u00b7 720p \u00b7 60 fps",
+    "MP4 \u00b7 480p \u00b7 30 fps",
+    "MP4 \u00b7 360p \u00b7 30 fps",
+    "MP4 \u00b7 240p \u00b7 30 fps",
+    "MP4 \u00b7 144p \u00b7 30 fps",
+    "MP3 \u00b7 320 kbps"
+  ],
+  "result": "PASS",
+  "note": "Actual release UI resolution; no complete download of this long video.",
+  "buildVariant": "release",
+  "apkSha256": "9f77a5d0d2bfe1696fbd64eec3f35d955cb4863d54823a31f9307c5244ccee9e",
+  "appVersion": "0.4.0"
+}

@@ -1,0 +1,46 @@
+{
+  "testedAt": "2026-10-30T11:20:32.637Z",
+  "appVersion": "0.4.0",
+  "downloads": [
+    {
+      "id": "404bea73-e974-467c-881c-d8a870d8a90b",
+      "attempt": "ad682693-0f81-4a5e-b123-29f02467a610",
+      "url": "http://127.0.0.1:8766/sample.wav",
+      "title": "Upgrade0.5Fixture.wav",
+      "mime": "audio/wav",
+      "formatMime": "",
+      "status": "completed",
+      "downloaded": 64044,
+      "total": 64044,
+      "createdAt": 1793359232206,
+      "reason": "",
+      "fileName": "404bea73_Upgrade0.5Fixture.wav",
+      "downloadId": 1,
+      "uri": "content://com.slasher.app.files/404bea73_Upgrade0.5Fixture.wav",
+      "outputSize": 64044
+    }
+  ],
+  "library": [
+    {
+      "id": "404bea73-e974-467c-881c-d8a870d8a90b",
+      "title": "Upgrade0.5Fixture.wav",
+      "uri": "content://com.slasher.app.files/404bea73_Upgrade0.5Fixture.wav",
+      "mime": "audio/wav",
+      "size": 64044,
+      "addedAt": 1793359232206
+    }
+  ],
+  "settings": {
+    "theme": "light",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "pendingUrl": null,
+  "storage": {
+    "available": 5832765440,
+    "total": 6228115456
+  },
+  "mediaAccess": false,
+  "videoAccess": "none"
+}

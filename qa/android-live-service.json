@@ -1,0 +1,41 @@
+{
+  "testedAt": "2026-10-28T17:31:30.643Z",
+  "device": "Android 34 emulator",
+  "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "downloadedMedia": false,
+  "result": "PASS",
+  "title": "Me at the zoo",
+  "formats": [
+    {
+      "label": "Vídeo · 360p · MP4",
+      "mime": "video/mp4",
+      "extension": "mp4"
+    },
+    {
+      "label": "Áudio · M4A · 48 kbps",
+      "mime": "audio/mp4",
+      "extension": "m4a"
+    },
+    {
+      "label": "Áudio · M4A · 128 kbps",
+      "mime": "audio/mp4",
+      "extension": "m4a"
+    },
+    {
+      "label": "Áudio · WEBM · 50 kbps",
+      "mime": "audio/webm",
+      "extension": "webm"
+    },
+    {
+      "label": "Áudio · WEBM · 70 kbps",
+      "mime": "audio/webm",
+      "extension": "webm"
+    },
+    {
+      "label": "Áudio · WEBM · 160 kbps",
+      "mime": "audio/webm",
+      "extension": "webm"
+    }
+  ],
+  "error": null
+}

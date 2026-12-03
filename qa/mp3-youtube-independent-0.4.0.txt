@@ -1,0 +1,2 @@
+{"file": "queue-conversion.mp3", "decoder": "libmpg123.so.0", "sampleRate": 48000, "channels": 2, "bitrateKbps": 320, "decodedDurationSeconds": 19.056, "rmsAmplitude": 1657.39, "result": "PASS"}
+1 genuine MP3 outputs independently decoded

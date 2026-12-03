@@ -1,0 +1,362 @@
+{
+  "version": "0.9.0",
+  "checks": [
+    {
+      "name": "media_hash_before",
+      "result": "PASS",
+      "details": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      }
+    },
+    {
+      "name": "installed_release_identity",
+      "result": "PASS",
+      "details": {
+        "sha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+      }
+    },
+    {
+      "name": "layout_portrait",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          280.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      }
+    },
+    {
+      "name": "layout_320dp",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          280.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      }
+    },
+    {
+      "name": "layout_landscape",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          520.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      }
+    },
+    {
+      "name": "native_play_pause_seek_clock",
+      "result": "PASS",
+      "details": {
+        "pausedSeconds": [
+          12,
+          12
+        ],
+        "playingSeconds": [
+          12,
+          14
+        ]
+      }
+    },
+    {
+      "name": "native_overflow_skip_speed",
+      "result": "PASS"
+    },
+    {
+      "name": "native_queue_shuffle_repeat_collection",
+      "result": "PASS"
+    },
+    {
+      "name": "background_media_clock_continues",
+      "result": "PASS",
+      "details": {
+        "beforeSeconds": 5,
+        "afterSeconds": 31
+      }
+    },
+    {
+      "name": "lyrics_adjacent_motion_observed",
+      "result": "PASS",
+      "details": {
+        "samples": 95,
+        "distinctActiveLines": [
+          "Nossa história segue devagar",
+          "Este verso é um teste original",
+          "A cidade respira em silêncio"
+        ],
+        "maximumDistinctYPositionsPerLine": 5,
+        "maximumDistinctYPositionsPerActiveLine": 3,
+        "activeLinePositions": {
+          "Nossa história segue devagar": [
+            299
+          ],
+          "Este verso é um teste original": [
+            287,
+            351,
+            380
+          ],
+          "A cidade respira em silêncio": [
+            287,
+            323,
+            368
+          ]
+        }
+      }
+    },
+    {
+      "name": "lyrics_drag_interrupts_follow",
+      "result": "PASS"
+    },
+    {
+      "name": "lyrics_explicit_follow_resumes",
+      "result": "PASS"
+    },
+    {
+      "name": "lyrics_backward_seek",
+      "result": "PASS"
+    },
+    {
+      "name": "lyrics_animators_disabled_still_follow",
+      "result": "PASS",
+      "details": {
+        "samples": 70,
+        "distinctActiveLines": [
+          "O vento desenha outro caminho",
+          "A luz atravessa esta janela"
+        ],
+        "maximumDistinctYPositionsPerLine": 2,
+        "maximumDistinctYPositionsPerActiveLine": 1,
+        "activeLinePositions": {
+          "O vento desenha outro caminho": [
+            244
+          ],
+          "A luz atravessa esta janela": [
+            299
+          ]
+        }
+      }
+    },
+    {
+      "name": "group_lyrics",
+      "result": "FAIL",
+      "error": "Timed out: Rotate native playback",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 212, in main\n    elif group=='lyrics':lyrics()\n                         ^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 195, in lyrics\n    shell('settings','put','global','animator_duration_scale','1');q.landscape();q.until(lambda:node('player_play_pause') is not None or node('lyrics_lines') is not None,'Rotate native playback');capture('rotated-during-lyrics');passed('rotation_during_lyrics_no_crash')\n                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 56, in until\n    raise AssertionError('Timed out: ' + label)\nAssertionError: Timed out: Rotate native playback\n"
+    },
+    {
+      "name": "media_hash_after",
+      "result": "PASS",
+      "details": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      }
+    }
+  ],
+  "evidence": {
+    "fixtureSource": "Original synthesized 60-second MP3s, 320 kbps, embedded artwork; original 3-second LRC intervals; no provider response.",
+    "mediaSha256_before": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    },
+    "lyrics-adjacent-motion": {
+      "samples": 95,
+      "distinctActiveLines": [
+        "Nossa história segue devagar",
+        "Este verso é um teste original",
+        "A cidade respira em silêncio"
+      ],
+      "maximumDistinctYPositionsPerLine": 5,
+      "maximumDistinctYPositionsPerActiveLine": 3,
+      "activeLinePositions": {
+        "Nossa história segue devagar": [
+          299
+        ],
+        "Este verso é um teste original": [
+          287,
+          351,
+          380
+        ],
+        "A cidade respira em silêncio": [
+          287,
+          323,
+          368
+        ]
+      }
+    },
+    "lyrics-reduced-motion": {
+      "samples": 70,
+      "distinctActiveLines": [
+        "O vento desenha outro caminho",
+        "A luz atravessa esta janela"
+      ],
+      "maximumDistinctYPositionsPerLine": 2,
+      "maximumDistinctYPositionsPerActiveLine": 1,
+      "activeLinePositions": {
+        "O vento desenha outro caminho": [
+          244
+        ],
+        "A luz atravessa esta janela": [
+          299
+        ]
+      }
+    },
+    "mediaSha256_after": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    }
+  },
+  "limitations": [
+    "Software API26 emulator, no physical-device listening or hardware frame-rate claim.",
+    "Direct native launch; old bundled main WebView and public lyric-provider network lookup are outside this run."
+  ],
+  "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9",
+  "serial": "emulator-5558",
+  "androidApi": "26",
+  "harnessRecoveries": [
+    {
+      "name": "group_layout",
+      "result": "FAIL",
+      "error": "{'error': 'java.lang.IllegalStateException: No active accessibility root'}"
+    },
+    {
+      "name": "group_controls",
+      "result": "FAIL",
+      "error": "Timed out: Native menu option Fechar",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 204, in main\n    elif group=='controls':controls()\n                           ^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 164, in controls\n    click('player_queue');assert 'Fila de reprodução · 2' in labels();q.tap_label('Fechar')\n                                                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 131, in tap_label\n    tap_node(until(find, 'Native menu option ' + label))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 56, in until\n    raise AssertionError('Timed out: ' + label)\nAssertionError: Timed out: Native menu option Fechar\n"
+    }
+  ],
+  "result": "REVIEW"
+}

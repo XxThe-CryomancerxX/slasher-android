@@ -1,0 +1,1244 @@
+{
+  "status": "passed",
+  "verificationScope": "Frozen Slasher 0.10.0 production source rebuild",
+  "verifiedAtUtc": "2026-11-05T21:51:27.882987+00:00",
+  "releaseApkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+  "releaseApkBytes": 4217928,
+  "stagedArchiveSha256": "c71f101c8051d3cf624fc050074a149adf0726df238f521c824b5318cac3c277",
+  "stagedArchiveBytes": 68388749,
+  "zipCrc": "passed",
+  "files": 901,
+  "applicationFilesMatched": 62,
+  "productionInputFilesMatched": 95,
+  "gradlewMode": "0o755",
+  "excludedBuildCacheLocalConfigApksAndSigningKeys": true,
+  "cleanSourceStartedWithoutProjectCachesBuildOutputsOrLocalProperties": true,
+  "sourceRoot": "/tmp/slasher-0.10.0-source-check/Slasher-0.10.0-source",
+  "stageOutputDirectory": "/tmp/slasher-0.10.0-stage",
+  "note": "This staging archive proves the frozen production application/build inputs. It predates final QA reports and captures. Final distribution packaging is separate and must include finalized reports; this staged ZIP hash is not the final distribution ZIP hash.",
+  "nonProductionFilesChangedAfterStage": [],
+  "cleanOfflineBuild": "passed",
+  "cleanOfflineBuildCommand": "./gradlew :app:assembleRelease --offline --console=plain --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx1536m -Dfile.encoding=UTF-8'",
+  "androidHome": "/home/gabrielcamargo/Android/Sdk",
+  "cleanOfflineBuildTasks": 46,
+  "cleanOfflineBuildLog": "qa/source-build-0.10.0-final.txt",
+  "rebuiltApkSha256": "6ba5d4eabcdf138f7cfcc4fca3e157191488a19aa8c2a5b7ad4adab75abd1329",
+  "rebuiltApkBytes": 4217928,
+  "apkWholeFileByteIdentical": false,
+  "apkEntriesByteIdentical": 140,
+  "apkEntryContentDifferences": [],
+  "apkEntriesMissingFromRebuild": [],
+  "apkEntriesExtraInRebuild": [],
+  "releaseSignature": {
+    "verified": true,
+    "schemes": {
+      "v1": false,
+      "v2": true,
+      "v3": false,
+      "v3.1": false,
+      "v4": false
+    },
+    "certificateSha256": [
+      "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40"
+    ]
+  },
+  "rebuiltSignature": {
+    "verified": true,
+    "schemes": {
+      "v1": false,
+      "v2": true,
+      "v3": false,
+      "v3.1": false,
+      "v4": false
+    },
+    "certificateSha256": [
+      "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40"
+    ]
+  },
+  "signingCertificatesAndSchemesMatch": true,
+  "applicationSourcesMatchedAfterBuild": true,
+  "allProductionInputsMatchedAfterBuild": true,
+  "apkEntryContentEvidence": [
+    {
+      "name": "META-INF/com/android/build/gradle/app-metadata.properties",
+      "bytes": 56,
+      "sha256": "a09d8b6af11909b3f425a6229d47a3d4e6ebb701130367dd38edecf8d76c7944"
+    },
+    {
+      "name": "META-INF/version-control-info.textproto",
+      "bytes": 46,
+      "sha256": "38d377afa76b6364e5bf551cf4ffec1a881a46102a0047f523fbf148e0df6928"
+    },
+    {
+      "name": "assets/dexopt/baseline.prof",
+      "bytes": 1151,
+      "sha256": "8337f6e3dca21b608c31d5b2978641bcabd5f8ea7e0ab2366160f408b15f11e0"
+    },
+    {
+      "name": "assets/dexopt/baseline.profm",
+      "bytes": 135,
+      "sha256": "c1a8fa7788f85ed731d737ebb27a74e4b7afecab4a70bffdf3bb6381cf383a7d"
+    },
+    {
+      "name": "classes.dex",
+      "bytes": 8917840,
+      "sha256": "10a1128a6bea61d0a7617d4b7575112ca8d0232ca68a11bc69ba90ab699fb318"
+    },
+    {
+      "name": "classes2.dex",
+      "bytes": 860,
+      "sha256": "70c507d8849a68182d5f80d1a302b2b69d970c536cd3a3d1c93f3a05a1393db3"
+    },
+    {
+      "name": "classes3.dex",
+      "bytes": 9224,
+      "sha256": "75c9f82122fa25b112745122d5e4a008a1ce5a216677b29430628ec0e891ef9b"
+    },
+    {
+      "name": "assets/app.js",
+      "bytes": 41653,
+      "sha256": "cbeb7b692cd8410b8302d7bb69c242af7a12ffd126fff332e9d4ecbbbdf84721"
+    },
+    {
+      "name": "assets/fonts/Inter.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "name": "assets/fonts/OFL.txt",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "name": "assets/index.html",
+      "bytes": 28967,
+      "sha256": "86c39d137396038312aef5bdda4097c135cb7b3bfd65e0845b93efc9c23d4b85"
+    },
+    {
+      "name": "assets/journey.js",
+      "bytes": 17204,
+      "sha256": "b3bdb9cb9161ed75cf64b918a0a6d05fc76cc53243dd24e17be08093b8f6be3a"
+    },
+    {
+      "name": "assets/licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "assets/licenses/CC-BY-2.5.html",
+      "bytes": 14322,
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db"
+    },
+    {
+      "name": "assets/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "assets/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "bytes": 16780,
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951"
+    },
+    {
+      "name": "assets/licenses/Slasher-GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "assets/licenses/Slasher-NOTICES.md",
+      "bytes": 3102,
+      "sha256": "b14d1fbefa297cfad1b686eafa76bd3494e6f074892469ceb64586893bde8e99"
+    },
+    {
+      "name": "assets/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "bytes": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916"
+    },
+    {
+      "name": "assets/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "bytes": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb"
+    },
+    {
+      "name": "assets/licenses/desugar-LICENSE.txt",
+      "bytes": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726"
+    },
+    {
+      "name": "assets/licenses/jsoup-MIT.txt",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "assets/licenses/jsr305-NOTICE.txt",
+      "bytes": 627,
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241"
+    },
+    {
+      "name": "assets/licenses/jump3r-LGPL-2.1.txt",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "name": "assets/licenses/nanojson-NOTICE.txt",
+      "bytes": 786,
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3"
+    },
+    {
+      "name": "assets/licenses/protobuf-BSD.txt",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "name": "assets/music.js",
+      "bytes": 33404,
+      "sha256": "14e38fbc937bf3a47fe0e47b23f149b8aadadee73d7e7190d231ec83f7675e2d"
+    },
+    {
+      "name": "assets/style.css",
+      "bytes": 58635,
+      "sha256": "0128d0e2e34ab6e4848fbcd2b76fdd1bc23bc158e1ad40342fe012c565d7c93a"
+    },
+    {
+      "name": "DebugProbesKt.bin",
+      "bytes": 1738,
+      "sha256": "ae8a082dd609313835ba93c3ef479a3af9903977d7bdc81df45bbd209ec7d0da"
+    },
+    {
+      "name": "META-INF/androidx.activity_activity.version",
+      "bytes": 6,
+      "sha256": "dfe7d71b3f428eb73ed853f8fded65e2986896e21d69f45ebf06bb623b450e14"
+    },
+    {
+      "name": "META-INF/androidx.annotation_annotation-experimental.version",
+      "bytes": 6,
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+    },
+    {
+      "name": "META-INF/androidx.arch.core_core-runtime.version",
+      "bytes": 6,
+      "sha256": "c89b87c262e9d5ffd20e73aac74a1772adcc9f5a21682cc33adcf5086e5fef5c"
+    },
+    {
+      "name": "META-INF/androidx.credentials_credentials-play-services-auth.version",
+      "bytes": 6,
+      "sha256": "64d23f858ef51b0f996e4966d4e27c0371b437e2d2787890b1f7ad22d4ec5663"
+    },
+    {
+      "name": "META-INF/androidx.credentials_credentials.version",
+      "bytes": 6,
+      "sha256": "64d23f858ef51b0f996e4966d4e27c0371b437e2d2787890b1f7ad22d4ec5663"
+    },
+    {
+      "name": "META-INF/androidx.customview_customview.version",
+      "bytes": 6,
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+    },
+    {
+      "name": "META-INF/androidx.fragment_fragment.version",
+      "bytes": 6,
+      "sha256": "2ba0c4acefd378988cd7a510eb0ab4a45857306a5f54c3627a688d7e48240a3e"
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-livedata-core.version",
+      "bytes": 6,
+      "sha256": "99600f6a7bfe6c33ebd1a2518f44a861a67afc40c25da42bc622595716529584"
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-runtime.version",
+      "bytes": 6,
+      "sha256": "99600f6a7bfe6c33ebd1a2518f44a861a67afc40c25da42bc622595716529584"
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version",
+      "bytes": 6,
+      "sha256": "99600f6a7bfe6c33ebd1a2518f44a861a67afc40c25da42bc622595716529584"
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-viewmodel.version",
+      "bytes": 6,
+      "sha256": "99600f6a7bfe6c33ebd1a2518f44a861a67afc40c25da42bc622595716529584"
+    },
+    {
+      "name": "META-INF/androidx.savedstate_savedstate.version",
+      "bytes": 6,
+      "sha256": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d"
+    },
+    {
+      "name": "META-INF/androidx.tracing_tracing.version",
+      "bytes": 6,
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+    },
+    {
+      "name": "META-INF/androidx.viewpager_viewpager.version",
+      "bytes": 6,
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+    },
+    {
+      "name": "META-INF/jsoup/LICENSE",
+      "bytes": 1102,
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1"
+    },
+    {
+      "name": "META-INF/kotlinx_coroutines_android.version",
+      "bytes": 5,
+      "sha256": "179f9b723b6508aa1d6ce99991e8cd549ca819ee1b9b6102396c47815beffaaf"
+    },
+    {
+      "name": "META-INF/kotlinx_coroutines_core.version",
+      "bytes": 5,
+      "sha256": "179f9b723b6508aa1d6ce99991e8cd549ca819ee1b9b6102396c47815beffaaf"
+    },
+    {
+      "name": "META-INF/services/javax.script.ScriptEngineFactory",
+      "bytes": 55,
+      "sha256": "43f810330e8868b344da3f6111d2d3bb6ba2acfeaaa446e55453bb1ff52c3512"
+    },
+    {
+      "name": "META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler",
+      "bytes": 54,
+      "sha256": "3129b8edf6db07de6f8ff47695e2177c8bba4eed2962d3085c719e5acbb58a33"
+    },
+    {
+      "name": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory",
+      "bytes": 52,
+      "sha256": "a1ea77ea8f93f419256b6e66f29713f950d8d6e90442b608d880a48003b5eb72"
+    },
+    {
+      "name": "core/java_features_proto-descriptor-set.proto.bin",
+      "bytes": 1310,
+      "sha256": "ab7ea7f069d69e9d17f8ef896856f4270a05493ed9e4c99ff568e98f61be4045"
+    },
+    {
+      "name": "google/protobuf/any.proto",
+      "bytes": 5552,
+      "sha256": "8e56f61e3078e9232d39ce1b1bab28613783af8191f93a910c3617933f87a179"
+    },
+    {
+      "name": "google/protobuf/api.proto",
+      "bytes": 8845,
+      "sha256": "6d47d6272eb687c806b6feb08ef3925243c64ea076cd9440b783e27a7aec5502"
+    },
+    {
+      "name": "google/protobuf/descriptor.proto",
+      "bytes": 58877,
+      "sha256": "f46ec56fc26c48433f4cebfdc98cf1cdd5ae15f129f150256dfa82c1ec77e0a3"
+    },
+    {
+      "name": "google/protobuf/duration.proto",
+      "bytes": 4892,
+      "sha256": "a3f7301ff2956ec2e30c2241ece07197e4a86c752348d5607224819d4921c9fe"
+    },
+    {
+      "name": "google/protobuf/empty.proto",
+      "bytes": 2363,
+      "sha256": "ecef3d54cc9e079673b9816c67bac770f7f3bf6dada2d4596ba69d71daa971e6"
+    },
+    {
+      "name": "google/protobuf/field_mask.proto",
+      "bytes": 8041,
+      "sha256": "9f031219ae54383afa84299fdd747e119b5f83c8e3dab060930ebb126af4460f"
+    },
+    {
+      "name": "google/protobuf/source_context.proto",
+      "bytes": 2341,
+      "sha256": "37d3401de89af1d1496fc949924a5f2011bd2fadfbeb0da1caa277159a96776d"
+    },
+    {
+      "name": "google/protobuf/struct.proto",
+      "bytes": 4317,
+      "sha256": "4f46aa6248ddcd0ac820aab2ffd4f4e02c5bcd09596edc763fa6764f74deb785"
+    },
+    {
+      "name": "google/protobuf/timestamp.proto",
+      "bytes": 6595,
+      "sha256": "fa6c44dca2c90a2aaf3a1e4776cef2e9177f70fba365f236269f0f41ac166c96"
+    },
+    {
+      "name": "google/protobuf/type.proto",
+      "bytes": 7774,
+      "sha256": "50a3b67b4d894e828173319aafcd6ac440c15340048452bd13a13e8b47cc6637"
+    },
+    {
+      "name": "google/protobuf/wrappers.proto",
+      "bytes": 5392,
+      "sha256": "6878dc7534cf9805eee56345cdc38b5e9ca39dece246710c663c7007a67fef49"
+    },
+    {
+      "name": "googleid.properties",
+      "bytes": 52,
+      "sha256": "48a55a323f972db6cca76fbcbc5a8deaac25f325397b651b4f6eb5b90cd7ba8e"
+    },
+    {
+      "name": "kotlin/annotation/annotation.kotlin_builtins",
+      "bytes": 928,
+      "sha256": "e5eeca63f4c5635660d306577a4e30926833513cb47e20ecea9ae6bbc3125995"
+    },
+    {
+      "name": "kotlin/collections/collections.kotlin_builtins",
+      "bytes": 3685,
+      "sha256": "539b85c2403f6ef0638161ad99df7b11256412e9411335ed2ea3931a3efd7c76"
+    },
+    {
+      "name": "kotlin/coroutines/coroutines.kotlin_builtins",
+      "bytes": 200,
+      "sha256": "59a6d632b8a9f5dba26f2a689c3865e195351df7c3c08aa1669fe0df9f9eb883"
+    },
+    {
+      "name": "kotlin/internal/internal.kotlin_builtins",
+      "bytes": 646,
+      "sha256": "c76b70a3db1eccbe42ea91a53667d7661edfc615409d3d6e574b5843b1e2a05e"
+    },
+    {
+      "name": "kotlin/kotlin.kotlin_builtins",
+      "bytes": 18640,
+      "sha256": "7f25e682d9f83277112b3db9adfc1d577dc1d01cbf076477f416180f6794533c"
+    },
+    {
+      "name": "kotlin/ranges/ranges.kotlin_builtins",
+      "bytes": 3399,
+      "sha256": "2b8775e1aabd4a95dbfc4cd9c0cc9ff03058202dfd9cd7ee5875ba3e9720f228"
+    },
+    {
+      "name": "kotlin/reflect/reflect.kotlin_builtins",
+      "bytes": 2396,
+      "sha256": "6a8605ce63a38974ac595536c75b385e4e62ca2f61d755fecb53fccd83847af7"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages.properties",
+      "bytes": 25659,
+      "sha256": "99c073ec6896c64817fdf0fe22f3f72f0d826df04012d6f33f397413b5889038"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_en.properties",
+      "bytes": 410,
+      "sha256": "b76440d8c6f928ff7a853ad2e07d3b0bc2cf27e68402eab77977af0e8fe6a19d"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_fr.properties",
+      "bytes": 26038,
+      "sha256": "440b2a355453be77fa39e205dbc094d845fc366617f7e2f5e98e2f753a52ae7e"
+    },
+    {
+      "name": "org/mozilla/javascript/resources/Messages_zh_CN.properties",
+      "bytes": 22287,
+      "sha256": "52edaae5c5aa25165edf76de3dc97c22e4c77d7fb8f541a4aa540e04314e121d"
+    },
+    {
+      "name": "play-services-auth-api-phone.properties",
+      "bytes": 94,
+      "sha256": "45679326fd37bb011f63d3be3c0f5b96fd50c5d29bf35508cd85d9990c6fbc3b"
+    },
+    {
+      "name": "play-services-auth-base.properties",
+      "bytes": 86,
+      "sha256": "8bb68b617b58135a15cd36dbea0b6eec72e40ce64a2411f656bed1bcbb2a75f2"
+    },
+    {
+      "name": "play-services-auth.properties",
+      "bytes": 74,
+      "sha256": "d8c727fc5bca05da5df2aa541d730dea2657ae4f6535897384052b08a23fbeae"
+    },
+    {
+      "name": "play-services-base.properties",
+      "bytes": 74,
+      "sha256": "956ac5352b689260a4294059a650eb8d46acadd777a74d729f4cf3c79faf73d2"
+    },
+    {
+      "name": "play-services-basement.properties",
+      "bytes": 82,
+      "sha256": "f97448f9c0e17275238e7bfd89b7374433fa9f73c8cd13012f327f78afb83b6c"
+    },
+    {
+      "name": "play-services-fido.properties",
+      "bytes": 74,
+      "sha256": "5206d0482ca9cfbdd5751d14ba56b54fc909e0dca4d7ab6ec269c3129a95ddd0"
+    },
+    {
+      "name": "play-services-tasks.properties",
+      "bytes": 76,
+      "sha256": "dffd492d60677d27cc216d6687da9477242b7d9447029bf7c260a0147e84ee1f"
+    },
+    {
+      "name": "AndroidManifest.xml",
+      "bytes": 9476,
+      "sha256": "d87c012a47c31b41cb777f25d977ee1454d64c01c4f071b00267145630e5ac71"
+    },
+    {
+      "name": "res/-8.xml",
+      "bytes": 1152,
+      "sha256": "7dee1fe79297288f5dbd3a481065143581960c44ade87c07afc77aaefa47b4e6"
+    },
+    {
+      "name": "res/-p.png",
+      "bytes": 982,
+      "sha256": "90c44675525e290332f7dba6adb97c7af3b8299e56cf5211e893d0e1dec41547"
+    },
+    {
+      "name": "res/1C.9.png",
+      "bytes": 615,
+      "sha256": "9635dab0f3c0b0557f3535d9655784f68130db57ce3920ae68c2d4cab4edd35e"
+    },
+    {
+      "name": "res/47.xml",
+      "bytes": 892,
+      "sha256": "e3ec35236c50600f1611efd3edb492b9346e09dc7755f515ad88649e2d783027"
+    },
+    {
+      "name": "res/4B.xml",
+      "bytes": 452,
+      "sha256": "440c234ca8a09188ec558b13771cb29c2da228956bfb58bdade5c1770384acbe"
+    },
+    {
+      "name": "res/4F.xml",
+      "bytes": 1200,
+      "sha256": "ce5ae432bf94f3471ede5c235ed55792cabf97ae4639b14d3d98df5d62dca7e3"
+    },
+    {
+      "name": "res/4j.xml",
+      "bytes": 1468,
+      "sha256": "62ad00cd7346d91bba2e18790f224495f5197bb349f9903788cb753562cdb2eb"
+    },
+    {
+      "name": "res/5J.9.png",
+      "bytes": 1032,
+      "sha256": "9d62d3eabefaf89e6018d3902cc8c4bb888a8891d9639deda8fb58ba60fe1822"
+    },
+    {
+      "name": "res/5z.xml",
+      "bytes": 1128,
+      "sha256": "64fb930830d5e318935eeb6412bdaea39b0adc6e5a74f0bcc72fe35bc6629e51"
+    },
+    {
+      "name": "res/79.9.png",
+      "bytes": 694,
+      "sha256": "dc9a0ae125491ccdac95b57b5eee4060efd191294e171c8e369d7d0ec3ab2268"
+    },
+    {
+      "name": "res/7R.png",
+      "bytes": 516,
+      "sha256": "6083523032ab5df9e6cb82e4ff3d48af7738900a2e9b23d991beaa2eba7862e9"
+    },
+    {
+      "name": "res/Af.9.png",
+      "bytes": 683,
+      "sha256": "94a0b6363a09d466a3dc3722379ab367d9ff73a21ba0ff2c5bab6c30aa5f8b38"
+    },
+    {
+      "name": "res/BJ.xml",
+      "bytes": 1128,
+      "sha256": "9a0bb56e3f3365aeeb29817fd0a6d1b6360b32751ddf52573364c54eef6187b9"
+    },
+    {
+      "name": "res/BQ.9.png",
+      "bytes": 897,
+      "sha256": "9865619196624a3cba32a36b0111357afea3148f123221ba8c7265bc681ab8a9"
+    },
+    {
+      "name": "res/Bl.xml",
+      "bytes": 588,
+      "sha256": "e5eb3b39ff7d702fe1595d46d7b0dacff4f84ed583ffbc13c01e6e0d5c74d9e1"
+    },
+    {
+      "name": "res/Bz.xml",
+      "bytes": 892,
+      "sha256": "35b0dd26bf54826df4c0bf1ef6803b6c3b3319a43c9a6e8ba59bee0929d5bce9"
+    },
+    {
+      "name": "res/Dd.png",
+      "bytes": 281,
+      "sha256": "7c1e1629c95fb2603fbdeab93a8fbf30b9c80be11ef483d497f8a88e8f67bd6b"
+    },
+    {
+      "name": "res/EQ.xml",
+      "bytes": 588,
+      "sha256": "18af6eeb3986f1753834725d23550816174d7b766a8ae9b2b83d503d6f43bc19"
+    },
+    {
+      "name": "res/Eh.png",
+      "bytes": 410,
+      "sha256": "f73508090d3e6bbc3e39ba768e71855aad52ecaaaccda676d43a1860010cc557"
+    },
+    {
+      "name": "res/I3.9.png",
+      "bytes": 1255,
+      "sha256": "5624a284adf8a5e8e7c2560524eb05d7ee97d09a9c2dbe3a76a840766015ae30"
+    },
+    {
+      "name": "res/K-.xml",
+      "bytes": 588,
+      "sha256": "04bf5ef0e0f9a485ae42040b25595ee2ec8ffc78cc1e17352d99ed8dffc3ce89"
+    },
+    {
+      "name": "res/Lr.xml",
+      "bytes": 584,
+      "sha256": "4f872c49440e52f3ee9d65a6a379a6ef00ad3968acc9f7923bdd428fed02c6e6"
+    },
+    {
+      "name": "res/Pb.xml",
+      "bytes": 584,
+      "sha256": "3e628742b06157b7ba9bbb66ca506c6ed4da68b5473c85f9677362799e0d7cbc"
+    },
+    {
+      "name": "res/Qd.9.png",
+      "bytes": 776,
+      "sha256": "f62bf21d152a276ae8d9a0d62997f12c60d64ec812fd973ff60e3295deee34b4"
+    },
+    {
+      "name": "res/Rt.xml",
+      "bytes": 892,
+      "sha256": "554f7d2ea48193bcd9a6973f58639fa8ca00c0220524045b5383cd11bc4b642a"
+    },
+    {
+      "name": "res/Rx.xml",
+      "bytes": 908,
+      "sha256": "c80b4c77fc87eed780f6f048d6f197ac2bc1083dad8ef62432c277c20f9c5f1f"
+    },
+    {
+      "name": "res/SA.xml",
+      "bytes": 836,
+      "sha256": "f5f61e3ab7ebbca16f31dd878b76c31a7922327348e8f436292171da620eb8fa"
+    },
+    {
+      "name": "res/Sc.xml",
+      "bytes": 1128,
+      "sha256": "26aadd07b2900770e39a732b38f778a445cf6ae7127934ade550ed36612345b6"
+    },
+    {
+      "name": "res/T5.xml",
+      "bytes": 1132,
+      "sha256": "dc3f5a41def784946bfa770fd658defe3d9ffde674eb682c6429337854493075"
+    },
+    {
+      "name": "res/TK.xml",
+      "bytes": 892,
+      "sha256": "41b1549c4f66abda8674298b32f928f9217d8dd4faa8dbf18d140fea8f2b01a9"
+    },
+    {
+      "name": "res/ZI.png",
+      "bytes": 681,
+      "sha256": "e8e2fecfbf111cc5ef65dbb6c7395a5ae16a68f7e0922738d0c802b26e866e49"
+    },
+    {
+      "name": "res/ZL.9.png",
+      "bytes": 1086,
+      "sha256": "fcb4416a4f5f5b4d72854d91722289789b30bb562c6f0f57975818ab555cc809"
+    },
+    {
+      "name": "res/_p.png",
+      "bytes": 1441,
+      "sha256": "549a81cda776769840f37f184d34eb673ff9e5c0671c67172818e91273753e1a"
+    },
+    {
+      "name": "res/color/common_google_signin_btn_text_dark.xml",
+      "bytes": 712,
+      "sha256": "b8bade56054876b6a4f7450552b02dcce61b6c6485a7f3b2a6f18e8ec83b20fc"
+    },
+    {
+      "name": "res/color/common_google_signin_btn_text_light.xml",
+      "bytes": 712,
+      "sha256": "c3211b573e91b7a72037060400d4f0c5d5f423dd03064d446b6cfa2f0b0050e2"
+    },
+    {
+      "name": "res/color/common_google_signin_btn_tint.xml",
+      "bytes": 464,
+      "sha256": "c230db3d543d322c35c60b744c12b0aa7526f1ccfffbb570caee6f47c99f9626"
+    },
+    {
+      "name": "res/dB.9.png",
+      "bytes": 500,
+      "sha256": "77d8cc5447360efba3b3f1659bea9680eccbe47e2aaa07424d562f0e5c8af829"
+    },
+    {
+      "name": "res/f9.png",
+      "bytes": 562,
+      "sha256": "788a3b9472e9a46e1b6b68d918cd1571914b732e93aab014d77f20be5374e9de"
+    },
+    {
+      "name": "res/hP.9.png",
+      "bytes": 808,
+      "sha256": "092bf333080e2b3ece63147ea15e6ac04915968c010e5c3f85f8cb650d61ecb7"
+    },
+    {
+      "name": "res/hw.xml",
+      "bytes": 872,
+      "sha256": "bddb22f7bfeb32b4e2c925a758e3c2e9e3daa1572131cfbcab0aa46e1c5c1c90"
+    },
+    {
+      "name": "res/iQ.png",
+      "bytes": 489,
+      "sha256": "e816dc0998f4ee90d7b630f17e16fcc2e72d91078c5315adaac4bc2da4c226d7"
+    },
+    {
+      "name": "res/iW.png",
+      "bytes": 808,
+      "sha256": "f221f962a62c954a11b1734e9631fc8531e34bee557665fea864aa4386e25e39"
+    },
+    {
+      "name": "res/nC.9.png",
+      "bytes": 465,
+      "sha256": "08a416adad6c0e9bece3238674a76b24bbac2ce95c1cffca817b3c675ac69f6b"
+    },
+    {
+      "name": "res/oO.9.png",
+      "bytes": 610,
+      "sha256": "71bfd776b21b1102f26e31a0f6dc65d40de2cbae650c7528241d5cdc17eac991"
+    },
+    {
+      "name": "res/p7.xml",
+      "bytes": 548,
+      "sha256": "41a08531e426a0996ae037e14b4dd364b1dc0fe7b2c42af7cf2a8b6cd4406c33"
+    },
+    {
+      "name": "res/pI.xml",
+      "bytes": 548,
+      "sha256": "3cf061e4952c4d88e0fa6de44168c0365ccf16305204e2ed5cd44fbf9dfbf605"
+    },
+    {
+      "name": "res/pU.xml",
+      "bytes": 364,
+      "sha256": "650c54c5eff734092ee09354ffa1d833931b7706f2797e801f825604c47c2dd3"
+    },
+    {
+      "name": "res/pb.xml",
+      "bytes": 2092,
+      "sha256": "922121f43e7e6b43658615313a17cffe636828b63ea47ca4eefadc53e486325a"
+    },
+    {
+      "name": "res/q6.xml",
+      "bytes": 1128,
+      "sha256": "69e40dba6a95b3a53721b0f6b44df60478cd5a6fc6136c8eb62c0f24a9afcfbe"
+    },
+    {
+      "name": "res/qA.xml",
+      "bytes": 452,
+      "sha256": "0b51013fc0f5e916a727b75512c1ee9206178bd134509b7b4be6a397fa4d9a6b"
+    },
+    {
+      "name": "res/tr.9.png",
+      "bytes": 960,
+      "sha256": "d66f7061c274b1b6f8524993367af902737ddf9187db0cc8d91a8c64ad9b944a"
+    },
+    {
+      "name": "res/us.9.png",
+      "bytes": 1638,
+      "sha256": "42a1b93ba380eeba9d499582df981a535f872af234ad6600675fff37459306e5"
+    },
+    {
+      "name": "res/vo.png",
+      "bytes": 727,
+      "sha256": "5db3ab4d30063b5e8fa63ae2993f83efd0af71d6526b3a1468f9e3bf891af587"
+    },
+    {
+      "name": "res/w2.9.png",
+      "bytes": 1138,
+      "sha256": "71f14a18275f8678fd9f0c1c0affc400a975a0b815b82eca7345b6aaecf978ee"
+    },
+    {
+      "name": "res/xe.xml",
+      "bytes": 1228,
+      "sha256": "e8c647e87b56706a8541834ec9b6b5477f4bf355f122c79d4e4dd74c42919b6d"
+    },
+    {
+      "name": "res/y6.xml",
+      "bytes": 588,
+      "sha256": "3dd8122f9234530dc7066b34410667da934c4d4fc05199fca5917fb992dc1c3a"
+    },
+    {
+      "name": "res/zq.xml",
+      "bytes": 1040,
+      "sha256": "4dc7f6cceaa8a188a5d1d139a1d3535252e121fce58ad984171b26435a563d0c"
+    },
+    {
+      "name": "res/zw.9.png",
+      "bytes": 1510,
+      "sha256": "be03693c47d3c4d4466f14a695eaccd210b61e91d808c0c4a46d6f021b598278"
+    },
+    {
+      "name": "resources.arsc",
+      "bytes": 156064,
+      "sha256": "f8e826ab4d3709e500706e6992c550887cc65178580daea03aabc9e04cf9bbe7"
+    }
+  ],
+  "productionInputEvidence": [
+    {
+      "name": "app/build.gradle",
+      "sha256": "f11ce368c64e165bc4034ec54d1b820bdaa1ef96fd928e3259d37c1a8bb642d2",
+      "bytes": 1817
+    },
+    {
+      "name": "app/src/main/AndroidManifest.xml",
+      "sha256": "519d621471b0401663e9af3c401669a6201b66f3cef4333c425e2cf5b1979823",
+      "bytes": 3260
+    },
+    {
+      "name": "app/src/main/assets/app.js",
+      "sha256": "cbeb7b692cd8410b8302d7bb69c242af7a12ffd126fff332e9d4ecbbbdf84721",
+      "bytes": 41653
+    },
+    {
+      "name": "app/src/main/assets/fonts/Inter.ttf",
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+      "bytes": 876576
+    },
+    {
+      "name": "app/src/main/assets/fonts/OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "bytes": 4377
+    },
+    {
+      "name": "app/src/main/assets/index.html",
+      "sha256": "86c39d137396038312aef5bdda4097c135cb7b3bfd65e0845b93efc9c23d4b85",
+      "bytes": 28967
+    },
+    {
+      "name": "app/src/main/assets/journey.js",
+      "sha256": "b3bdb9cb9161ed75cf64b918a0a6d05fc76cc53243dd24e17be08093b8f6be3a",
+      "bytes": 17204
+    },
+    {
+      "name": "app/src/main/assets/licenses/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "app/src/main/assets/licenses/CC-BY-2.5.html",
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db",
+      "bytes": 14322
+    },
+    {
+      "name": "app/src/main/assets/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    {
+      "name": "app/src/main/assets/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951",
+      "bytes": 16780
+    },
+    {
+      "name": "app/src/main/assets/licenses/Slasher-GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    {
+      "name": "app/src/main/assets/licenses/Slasher-NOTICES.md",
+      "sha256": "b14d1fbefa297cfad1b686eafa76bd3494e6f074892469ceb64586893bde8e99",
+      "bytes": 3102
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "bytes": 2114
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "bytes": 1522
+    },
+    {
+      "name": "app/src/main/assets/licenses/desugar-LICENSE.txt",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "bytes": 19274
+    },
+    {
+      "name": "app/src/main/assets/licenses/jsoup-MIT.txt",
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1",
+      "bytes": 1102
+    },
+    {
+      "name": "app/src/main/assets/licenses/jsr305-NOTICE.txt",
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241",
+      "bytes": 627
+    },
+    {
+      "name": "app/src/main/assets/licenses/jump3r-LGPL-2.1.txt",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "bytes": 26530
+    },
+    {
+      "name": "app/src/main/assets/licenses/nanojson-NOTICE.txt",
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3",
+      "bytes": 786
+    },
+    {
+      "name": "app/src/main/assets/licenses/protobuf-BSD.txt",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "bytes": 1732
+    },
+    {
+      "name": "app/src/main/assets/music.js",
+      "sha256": "14e38fbc937bf3a47fe0e47b23f149b8aadadee73d7e7190d231ec83f7675e2d",
+      "bytes": 33404
+    },
+    {
+      "name": "app/src/main/assets/style.css",
+      "sha256": "0128d0e2e34ab6e4848fbcd2b76fdd1bc23bc158e1ad40342fe012c565d7c93a",
+      "bytes": 58635
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/AccountStore.java",
+      "sha256": "6a5fef0ee53d1bd5bf7b2fd8ad737fedf508635322bfc64502ad99c67b3c3e27",
+      "bytes": 3485
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ArtworkBackdrop.java",
+      "sha256": "a1e15b24f9cc0f6213c613ab1338e1e2a17f5e504da7cd5acbfe8655b0b5d760",
+      "bytes": 3380
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ArtworkStore.java",
+      "sha256": "6fe11d61c009909e8e29ec9962804bf6fd46ddf24f8c45c7626219367ad09d42",
+      "bytes": 18477
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/AudibleListeningClock.java",
+      "sha256": "f6155de3e0da976d09bfb0b148e16a0ef080f7ad960b938ba03120a886d080aa",
+      "bytes": 2708
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/BrowserActivity.java",
+      "sha256": "edd4764d5a17c391654e944319778318d88f481a2e94690cb3830e0716f5bd61",
+      "bytes": 10679
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/CapsuleJobService.java",
+      "sha256": "082c1699cdcda7a029028461014b50cda042bf58da02164b67d4ede96daa73ad",
+      "bytes": 4966
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ConversionJobService.java",
+      "sha256": "44f3f916365a1c722b1c09edb9e8fe05882b18d80cda08cb863d01b1f3efeda5",
+      "bytes": 4478
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/DownloadCompleteReceiver.java",
+      "sha256": "0aa6de3978fd3958a196a73cdec7c7b40ab674e58414cda462363643b56a2826",
+      "bytes": 740
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/DownloadRepository.java",
+      "sha256": "9d5e7b794de770d74ca8182cb055b6c7476419b9195c0f8b297f06f4387c3136",
+      "bytes": 49702
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/GoogleSignInController.java",
+      "sha256": "2677e7b5e61b963f60ddd2236c3de6ebe097f0fd4bbf36fc1f7c28d9b05542ac",
+      "bytes": 5195
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/GoogleTokenVerifier.java",
+      "sha256": "3aaca4ee53d41e331054b1699987ba55ee83d14797f49ea88c90042e4137075b",
+      "bytes": 6472
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/ListeningHistory.java",
+      "sha256": "cbae3116a54ad9b227ff9f9e62faf1c48cbfcbb36a585dfd0f26167c3b0b7bee",
+      "bytes": 16222
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsDocument.java",
+      "sha256": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f",
+      "bytes": 6017
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsFollowMotion.java",
+      "sha256": "6911686f656c337a43ed9222d7c9f32bc85deee21790d66a286e84dea14c0777",
+      "bytes": 1644
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsJobService.java",
+      "sha256": "5e812286903f2d1b27e5d618a017beb363911dcfe3c900967fbfc2591ab000f6",
+      "bytes": 2399
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsPanel.java",
+      "sha256": "0a18a883ffa3e7e7f8486d21a0d36d3931387da0abbce7958ab8c1c2a37d331e",
+      "bytes": 34502
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/LyricsRepository.java",
+      "sha256": "a020a440a8662559d9bfa14ca2f4c295f82168ca72470bc657d8b773a9086610",
+      "bytes": 25691
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MainActivity.java",
+      "sha256": "47995ba73bf8664a9691e99109722ed909432ee8ff678c9d48596360a483fdb7",
+      "bytes": 28649
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MediaResolver.java",
+      "sha256": "824cd1c676795d11fc47d71ac0530d8d6697b38ccdb1651fe8a67868ebfd334e",
+      "bytes": 51843
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MediaSearch.java",
+      "sha256": "1737472c14f6da25477cc84a23ab9308b81192ab4035f889131185f42a85bb54",
+      "bytes": 8539
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp3Converter.java",
+      "sha256": "0fce70b1c17cb8d425b5340453c9e7be94e524797eb2f3fc77c4538a85f479b0",
+      "bytes": 21209
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp3Tags.java",
+      "sha256": "5b8bc0ef2d4a9d9ed40faf4cc3af104754e1d39a3e6f7076c75e1fa7a121c43b",
+      "bytes": 4075
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/Mp4Muxer.java",
+      "sha256": "6e9010223686ae06473a9265f897a341cf45ad3f4a099273bb7ef57583bf9f05",
+      "bytes": 9328
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/MusicRepository.java",
+      "sha256": "6f44c6c0cecc1907e58ec6430f51e10dadf165d0cb23481a2f3a40a89663d7da",
+      "bytes": 23399
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/NetworkJobService.java",
+      "sha256": "10339f548109e4dd2f6fcbc5bb76911185a20837aeb42f5ab8ca8f300288bed6",
+      "bytes": 3187
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/OnlineAudioResolver.java",
+      "sha256": "9d159b70a1095c02a6b33ba99d22b6c4dfa8df91dcc1478a319556abf7ca9123",
+      "bytes": 7503
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/OnlineTrack.java",
+      "sha256": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+      "bytes": 6209
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlaybackEngine.java",
+      "sha256": "c5c72ec5f535acaea86cfc41895c433baa601a406241b311fa60d9ea0e78a774",
+      "bytes": 25566
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlaybackService.java",
+      "sha256": "6f7a7a1448a3f07c02113101fa6226f3e40709b86d1d5a6b5d5dc0c83579e0b1",
+      "bytes": 33503
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlayerActivity.java",
+      "sha256": "a7b7892955eb1928fb50da77eafda5e24f6d4eb6fc657fd440b4a8102f0a90c4",
+      "bytes": 37807
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/PlayerUi.java",
+      "sha256": "fcf747087cd568a3b445b851391b3190f9180a3899252876404db87f53f2b6a8",
+      "bytes": 38372
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/RangeDownloader.java",
+      "sha256": "bbcd29634a28d47d7d87f470a9d025d47e457e4cdbce1e309514c6fedf6f976a",
+      "bytes": 10325
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/SearchThumbnails.java",
+      "sha256": "6cbd82c51ff22f55c558e14db9480d5b68c4aa122cbe33d8ccee01360e4cf5a3",
+      "bytes": 7322
+    },
+    {
+      "name": "app/src/main/java/com/slasher/app/SlasherFileProvider.java",
+      "sha256": "6a0ef0150aebce4dabb8841ace32856a51bada75e5257be1971abd160dee25ad",
+      "bytes": 3385
+    },
+    {
+      "name": "app/src/main/res/drawable/ic_slasher.xml",
+      "sha256": "c482d1e54c1281d4906707a9f71ff04b64b37518987ab51e2108f27a197823d9",
+      "bytes": 438
+    },
+    {
+      "name": "app/src/main/res/values/player_ids.xml",
+      "sha256": "e7a36e68ddb6ff2396911766acbd9a505dc30ccb2a20db434a2d0c444b1c1d19",
+      "bytes": 2548
+    },
+    {
+      "name": "app/src/main/res/values/player_styles.xml",
+      "sha256": "780be266ec9ac47fbc59aba20f18444261fed2d9b7b03f260021fb50dadf4fec",
+      "bytes": 872
+    },
+    {
+      "name": "app/src/main/res/values/strings.xml",
+      "sha256": "df4c4fdd50a38c7c2590d5ff35637f9dc00eda2ed526b4fe691c85dccb22917b",
+      "bytes": 274
+    },
+    {
+      "name": "app/src/main/res/values/styles.xml",
+      "sha256": "e5bb5364f9844860f568e8923db18bc6d75adaca26375d44f25d10923e2453b4",
+      "bytes": 535
+    },
+    {
+      "name": "app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "8b55ff5489071bb19a4e89967b604a16c0e4d1e87a2df3c73c64417314a59f22",
+      "bytes": 671
+    },
+    {
+      "name": "build.gradle",
+      "sha256": "a7b00ef2e57a341a971a4e0ff8cbe0857f978e53181a0a907da87b7d33d31f1e",
+      "bytes": 73
+    },
+    {
+      "name": "gradle.properties",
+      "sha256": "fe3316020aabe27e93b4921ae1d9f198d5754d42a3a75304d728d1724efd702f",
+      "bytes": 133
+    },
+    {
+      "name": "gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8",
+      "bytes": 43453
+    },
+    {
+      "name": "gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "52ea8162b8f1785f6afd8341694be39e0f14c593ac6ba3072f16d6292f3c129b",
+      "bytes": 337
+    },
+    {
+      "name": "gradlew",
+      "sha256": "fc977a94723af68aaffa4e5d60496fb4aeed1884b6b19e5e2f2fd7612673313d",
+      "bytes": 8692
+    },
+    {
+      "name": "gradlew.bat",
+      "sha256": "bdecf875b6868cbcbd36a1f85eedf0832f358ff28092c5797ed645f7edce77d9",
+      "bytes": 2918
+    },
+    {
+      "name": "settings.gradle",
+      "sha256": "8a81883a27fc29ac2993d420a913941d9ff432197efbe52d2483f1f1874d7f98",
+      "bytes": 376
+    },
+    {
+      "name": "third_party/DOWNLOADS.json",
+      "sha256": "a627ccd78e39b9e0b2a58e7f53d1dd3b3bfe858b294a4f88bc461ada5a187482",
+      "bytes": 3606
+    },
+    {
+      "name": "third_party/README.md",
+      "sha256": "969425da02bc99e35fb71b5b46dad551cb84cc3f62a488a9f9562520979a0e64",
+      "bytes": 3151
+    },
+    {
+      "name": "third_party/desugar-source.txt",
+      "sha256": "548fcaefd9a469536b71279206eeb2ee096d9aedc24487d4a921986ad7af4dff",
+      "bytes": 297
+    },
+    {
+      "name": "third_party/jump3r-DEPENDENCY.json",
+      "sha256": "4003b13dde7ed4cba8646abc4de25097684a411777e7a131b4ec91532ea6d4dc",
+      "bytes": 1047
+    },
+    {
+      "name": "third_party/licenses/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "third_party/licenses/CC-BY-2.5.html",
+      "sha256": "7d9dd741a629ecd106d847eee3bf9c9fb856d28e55a9a1b0caa422984d9d90db",
+      "bytes": 14322
+    },
+    {
+      "name": "third_party/licenses/NewPipeExtractor-GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    {
+      "name": "third_party/licenses/Rhino-MPL-2.0-and-notices.txt",
+      "sha256": "ada0787f27b581e024972a18b51db92c8e8508d0f05017d104a1c70a61b59951",
+      "bytes": 16780
+    },
+    {
+      "name": "third_party/licenses/desugar-ADDITIONAL_LICENSE_INFO.txt",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "bytes": 2114
+    },
+    {
+      "name": "third_party/licenses/desugar-ASSEMBLY_EXCEPTION.txt",
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "bytes": 1522
+    },
+    {
+      "name": "third_party/licenses/desugar-LICENSE.txt",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "bytes": 19274
+    },
+    {
+      "name": "third_party/licenses/jsoup-MIT.txt",
+      "sha256": "f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1",
+      "bytes": 1102
+    },
+    {
+      "name": "third_party/licenses/jsr305-NOTICE.txt",
+      "sha256": "f11dbc3d4d04d066804f4f7eb5fa43873d4d498cf236e3a82a1f0b3a19c45241",
+      "bytes": 627
+    },
+    {
+      "name": "third_party/licenses/jump3r-LGPL-2.1.txt",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "bytes": 26530
+    },
+    {
+      "name": "third_party/licenses/nanojson-NOTICE.txt",
+      "sha256": "e97ce4aa9fe56a6caa0e442f423859c399299d3b070aedb2a671a36b5a11a1f3",
+      "bytes": 786
+    },
+    {
+      "name": "third_party/licenses/protobuf-BSD.txt",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "bytes": 1732
+    },
+    {
+      "name": "third_party/source/NewPipeExtractor-v0.26.5.tar.gz",
+      "sha256": "3de58d634737399ab0bc2da256aeee7b2940a4c4494e7f3d43b8ee98aa3a583e",
+      "bytes": 34074938
+    },
+    {
+      "name": "third_party/source/jsoup-1.22.2-sources.jar",
+      "sha256": "3aed3e38ec1e0373eb6755213b01d197802f858850bce20e63d99c93e08818bc",
+      "bytes": 271783
+    },
+    {
+      "name": "third_party/source/jsr305-3.0.2-sources.jar",
+      "sha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b",
+      "bytes": 18102
+    },
+    {
+      "name": "third_party/source/jump3r-1.0.5-sources.jar",
+      "sha256": "bbd353fcb01d6192b7faf00939cbb4f65e31c6911de4972007af0dd9775614e9",
+      "bytes": 255739
+    },
+    {
+      "name": "third_party/source/jump3r-1.0.5.pom",
+      "sha256": "d410ec372ba9ecf6572ae39a84ab5fc0a56abd07378fd471d5bdc39f7723a29d",
+      "bytes": 1726
+    },
+    {
+      "name": "third_party/source/nanojson-e9d656d-sources.jar",
+      "sha256": "a4ac5f0d7163220039527b45cc846df44e66a3293ac10af85a2d35b204a8e82d",
+      "bytes": 29880
+    },
+    {
+      "name": "third_party/source/protobuf-javalite-4.35.1-sources.jar",
+      "sha256": "de71721d787177c241461f8c4b36ae16394bffeb1e7dcbc0a85e76a5d943b124",
+      "bytes": 461109
+    },
+    {
+      "name": "third_party/source/rhino-1.8.1-sources.jar",
+      "sha256": "2303a0e5aa222faae0b95865c25442da89ec14c0fc81ac1608f2a6095e3d2459",
+      "bytes": 912671
+    },
+    {
+      "name": "third_party/source/rhino-engine-1.8.1-sources.jar",
+      "sha256": "c3316bdfd713c92d2688ea921b5cc7568a5a879ecd395847559407862fce5089",
+      "bytes": 9007
+    }
+  ],
+  "globalGradleDependencyCacheReusedOffline": true,
+  "nativeQaXmlFilesIncluded": 40,
+  "stagedArchiveFile": "/tmp/slasher-0.10.0-stage/Slasher-0.10.0-source.zip",
+  "finalProductionInputRecheckAtUtc": "2026-11-05T21:51:49.439312+00:00"
+}

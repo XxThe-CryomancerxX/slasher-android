@@ -1,0 +1,59 @@
+{
+  "version": "0.9.0",
+  "validatedAtUtc": "2026-11-05T11:57:03.868596+00:00",
+  "result": "PASS",
+  "releaseApkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+  "build": {
+    "debug": "PASS",
+    "release": "PASS",
+    "lintErrors": 0,
+    "lintWarnings": 10,
+    "report": "qa/build-0.9.0-final.txt"
+  },
+  "hostRegressions": {
+    "rangeAssertions": 67,
+    "lyricPolicyClockAssertions": 38,
+    "sourceHashesMatched": true
+  },
+  "browserRegressions": {
+    "passed": 183,
+    "base": 63,
+    "music": 75,
+    "search": 45
+  },
+  "native": {
+    "report": "qa/android-player-0.9.0.json",
+    "passedChecks": 18,
+    "checksByApkSha256": {
+      "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9": 8,
+      "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7": 10
+    },
+    "scope": "Unchanged layout/controls checked on first candidate; complete affected lyrics flow, rotation reproducer, identity, final media hashes and light artwork checked on corrected final APK. Each check retains its actual APK SHA.",
+    "finalPortrait": "qa/player-0.9.0/final-portrait.png",
+    "mediaBytesUnchanged": true
+  },
+  "sourceRebuild": {
+    "productionInputsMatched": 86,
+    "uncompressedApkEntriesMatched": 46,
+    "sameV2Signer": true,
+    "wholeApkByteIdentical": false,
+    "report": "qa/source-bundle-0.9.0-final.json"
+  },
+  "rea": {
+    "bundle": "qa/rea-release-0.9.0-evidence.json",
+    "capture": "qa/rea-player-0.9.0/screen.png",
+    "captureSha256": "c62da30d7437185076e94d08eec9b89736e2d1e2035636ccf4a02276f5af0c6b",
+    "foregroundActivity": "com.slasher.app/.PlayerActivity",
+    "limitations": "Android decompiler unavailable; archive inventory and one captured frame only. Capture lacks independent APK identity; installed pull/hash and Activity corroborate context."
+  },
+  "limits": [
+    "No physical-device listening/frame-rate measurement or guaranteed Internet-speed multiplier.",
+    "Native run directly launches Android Views on software API26; bundled old main WebView and new public-provider lyric lookup are outside this run."
+  ],
+  "cleanup": {
+    "reaSessionClosed": true,
+    "ownedEmulatorShutdownRequested": "emulator-5558",
+    "otherDevicesUntouched": true,
+    "ownedEmulatorStopped": "emulator-5558"
+  }
+}

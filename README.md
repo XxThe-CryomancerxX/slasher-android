@@ -1,0 +1,262 @@
+# Slasher
+
+Aplicativo Android para ouvir música online, baixar MP3/MP4, organizar playlists
+e acompanhar sua escuta em cápsulas mensais. Interface em português, criada com a
+Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptube.
+
+## Instalar
+
+Baixe o APK em [Slasher Updates](https://github.com/gabrielcamargoleme19-cloud/slasher-updates/releases/latest). Requer Android 8.0/API 26 ou
+superior e Android System WebView atualizado. Permita a instalação pela aplicação usada para abrir o arquivo.
+O APK usa uma assinatura local de teste; não é um pacote preparado para publicar
+na Play Store. O identificador é `com.slasher.app` e não substitui o Snaptube.
+
+## O que funciona
+
+- Ao concluir um MP3 do mesmo link do YouTube, a reprodução troca para o arquivo
+  local mantendo posição, pausa, velocidade e fila. Playlists continuam usando a
+  identidade original da música; novas reproduções preferem o download. Se o
+  arquivo for removido, o link continua disponível para ouvir online.
+- A notificação mantém o botão Próxima em filas de uma música e no fim da fila.
+  Ouvir um resultado de busca carrega os resultados na ordem exibida, permitindo
+  avançar entre músicas sem voltar à busca. Sem outra música na fila, Próxima
+  preserva a faixa e a posição atuais.
+- Controles de mídia do Android com capa nítida, artista, duração, busca na faixa,
+  anterior/reinício, próxima, aleatório e repetição. A One UI desenha a notificação
+  e a tela bloqueada; a aparência depende da versão do sistema.
+
+- Área principal redesenhada: pesquisar ou colar um link, atalhos de fontes,
+  arquivos recentes e fila real. Navegação Início, Sites, Downloads, Biblioteca e Música;
+  Ajustes fica no cabeçalho. A busca do YouTube mostra até 20 vídeos dentro
+  do Slasher, com **Copiar link** e **Baixar** em cada resultado. Baixar abre o
+  seletor MP3/MP4 sem abrir a página ou o player do vídeo. SoundCloud e Bandcamp
+  mantêm suas pesquisas públicas no navegador.
+- Diretório de sites com busca e categorias. As integrações de extração e os
+  atalhos de navegação são identificados separadamente; um atalho não garante
+  que todo conteúdo desse site possa ser baixado.
+- Colar um link HTTP/HTTPS e consultar os formatos disponíveis.
+- O seletor oferece somente **MP3 e MP4**. MP4 de serviços conhecidos é ordenado
+  pela qualidade real, até **1080p e 60 fps**, incluindo faixas separadas de vídeo
+  e áudio combinadas no aparelho sem recodificar o vídeo. O primeiro é o melhor
+  disponível dentro desse limite; não se aumenta a resolução ou o FPS da origem.
+- Resolver arquivos diretos e links de serviços aceitos pelo NewPipe Extractor.
+  Streams HTTP progressivos: vídeo que já contém áudio e áudio separado.
+- Encontrar arquivos progressivos expostos em páginas públicas por elementos
+  HTML5, Open Graph ou JSON-LD. Os candidatos são conferidos pelo servidor antes
+  de aparecerem nos formatos. Redirecionamentos para serviços conhecidos também
+  são reconhecidos.
+- MP3 real a **320 kbps**: baixa a melhor faixa de áudio disponível e suportada,
+  decodifica no aparelho e codifica um novo MP3 localmente. A opção MP3 aparece
+  no seletor de formatos; a fila mostra o progresso da conversão. MP3 original
+  é preservado sem outra compressão e sem inventar um bitrate maior. A saída
+  de 320 kbps não recupera detalhes ausentes em uma origem de qualidade inferior.
+- Download acelerado por até **quatro conexões paralelas** em arquivos a partir
+  de 2 MiB quando a origem aceita intervalos HTTP e identifica os mesmos bytes.
+  As faixas gravam diretamente em um único temporário validado, eliminando a
+  segunda cópia integral e reduzindo pela metade as gravações do payload.
+  Servidores incompatíveis usam o DownloadManager do Android. A velocidade real
+  depende da conexão e da origem; não existe um multiplicador garantido.
+- Fila persistente com progresso, limite de tarefas, cancelamento, nova tentativa
+  e exclusão explícita do arquivo. Os serviços Android mantêm a execução.
+- Biblioteca de downloads, arquivos escolhidos pelo seletor do Android e mídia
+  do dispositivo quando a permissão é concedida. Busca, filtros e ordenação locais.
+  A consulta ao MediaStore inclui até os 500 arquivos mais recentes de cada tipo;
+  downloads próprios e arquivos importados são listados separadamente.
+- Área Música com descoberta pelo YouTube, sugestões locais baseadas nas músicas
+  disponíveis e no histórico real, baixadas, álbuns e playlists. Coleções permitem
+  criar, renomear, adicionar/remover músicas, reordenar e reproduzir. Excluir uma
+  coleção preserva os arquivos; álbuns são grupos locais e não editam tags.
+- **Ouvir sem baixar** nos resultados da busca: a faixa é resolvida no momento
+  da reprodução e enviada ao player Android, com preparação/buffering e erro
+  reais. Playlists aceitam músicas online e arquivos locais na mesma sequência.
+  Salvar uma música online guarda seu link e metadados; não baixa o áudio nem
+  a torna disponível offline. Links temporários do áudio não são persistidos.
+- Player de música inspirado na referência enviada: fundo suavizado com a capa
+  real da faixa, capa grande e nítida, identidade compacta, controles próximos à base e botão principal
+  de 80 dp. Inclui linha do tempo, saltos de 10 segundos no menu, anterior/próximo,
+  repetição da faixa, ordem aleatória e fila local de até 50 arquivos do mesmo tipo.
+  Letras, coleções e compartilhamento ficam acessíveis na própria tela.
+  O fundo preserva a imagem original, limitada a 1024 pixels, sem blur artificial.
+- Música em segundo plano e com a tela apagada, mantida por serviço Android,
+  com controles de mídia na notificação e na tela de bloqueio. Voltar ao player
+  preserva faixa, posição e estado de pausa; Parar encerra a reprodução.
+- A mesma capa é usada na área Música, player e sessão de mídia. MP3 convertido
+  recebe título, artista e capa da origem quando disponíveis, preservando os
+  frames de áudio da conversão. MP3 original mantém seus bytes e pode usar uma
+  capa associada localmente. Arquivos sem imagem usam o marcador padrão.
+- **Cápsula mensal** com minutos de escuta, faixas mais ouvidas e artista/canal
+  em destaque. O mês atual mostra os dados em andamento; meses concluídos
+  continuam disponíveis no histórico e podem gerar um aviso mensal. Pausa,
+  buffering e saltos de posição não viram minutos ouvidos. A contagem começa
+  nesta versão, sem inventar tempo para reproduções anteriores.
+- Perfis Google com playlists, catálogo online e histórico separados no aparelho.
+  O modo convidado conserva os dados existentes. A integração usa Credential
+  Manager e valida a identidade recebida; não salva o token Google e não
+  sincroniza dados na nuvem. Para ativar a entrada Google, configure os clientes
+  OAuth do projeto conforme `docs/GOOGLE-SIGNIN-SETUP-0.10.0.md`.
+- Letras no player de música: busca automática no LRCLIB depois do download,
+  com correspondência por título, artista e duração. Letras LRC disponíveis
+  destacam o verso atual e acompanham pausa, saltos e velocidade. Toque em um
+  verso para ir até ele; ajuste a sincronização em passos de meio segundo.
+  A opção **Editar** permite colar letras comuns ou LRC, salvar e remover.
+  Letras salvas ficam disponíveis offline; texto sem tempos é identificado
+  como sem sincronização. **Buscar** permite corrigir título/artista da consulta.
+  O acompanhamento usa uma rolagem curta de 220 ms entre versos adjacentes;
+  arrastar interrompe o movimento e **Acompanhar** retorna ao verso atual.
+  Saltos, troca de faixa e movimento reduzido mantêm alinhamento imediato.
+- Player de vídeo com controles próprios, tela cheia, ajuste/preenchimento,
+  controles que se ocultam durante a reprodução e posição lembrada ao reabrir.
+  Velocidade de 0,5× a 2× nos dois modos, conforme suporte do codec, e
+  compartilhamento por URIs de leitura. O player usa os codecs do Android.
+- Navegador separado da interface privilegiada do app, com captura de links de
+  mídia reconhecíveis e de elementos de áudio/vídeo criados na página. Permite
+  escolher entre várias mídias, atualizar a página, digitar endereço ou busca
+  e retornar ao seletor de formatos.
+- Recebimento de links pela opção **Compartilhar** de outros aplicativos.
+- Tema escuro/claro/do sistema, Wi-Fi exclusivo para novas tarefas, quantidade
+  máxima de downloads e avisos de conclusão. O DownloadManager mantém seus avisos
+  obrigatórios para as transferências que gerencia.
+
+O app começa vazio. Não há números, downloads ou arquivos simulados na versão
+instalável. O navegador salva cookies normais do WebView; não oferece modo anônimo.
+
+## Limites desta versão
+
+A compatibilidade de serviços depende de mudanças nos sites e pode falhar.
+O app mostra os erros de resolução e do servidor; não garante que todo link ou
+toda resolução disponível no site possa ser baixada. Não há login em serviços,
+download de conteúdo protegido/restrito, interpretação de manifests HLS/DASH,
+cofre, limpeza do aparelho, transferência entre dispositivos,
+BitTorrent ou download de playlists em lote. Atalhos para sites
+abrem o navegador e não prometem suporte de extração.
+
+A área Música consulta até 500 arquivos de áudio da lista atual; permite até
+100 coleções e 200 membros por coleção. A reprodução inclui até 50 membros
+disponíveis por vez, incluindo o selecionado. Membros sem acesso permanecem
+removíveis; isso também pode indicar perda de permissão ou limite da consulta.
+Capas remotas dependem de imagem acessível na origem. O vídeo permanece ligado
+à atividade; a reprodução em segundo plano é para música. Reiniciar o aparelho,
+forçar a parada ou encerrar o processo não reinicia músicas automaticamente.
+
+A reprodução online desta versão usa links públicos do YouTube com áudio HTTP
+progressivo compatível e requer Internet. A qualidade é a disponível na origem e no codec do Android,
+sem transformar uma faixa de qualidade inferior em áudio de maior fidelidade.
+Arquivos do aparelho e ajustes de dispositivo continuam compartilhados no app;
+playlists, referências online e estatísticas pertencem ao perfil ativo.
+Entrar/sair de uma conta encerra a reprodução anterior para preservar essa divisão.
+Os avisos de cápsula dependem da permissão de notificações e do agendamento do
+Android, que pode adiar a entrega. O histórico pode ser consultado no app mesmo
+sem os avisos. O artista online é o autor/canal informado pela origem.
+
+A disponibilidade e os tempos das letras dependem da gravação cadastrada no
+LRCLIB. O Slasher confere título, artista e duração; não reconhece o áudio nem
+cria tempos para letras comuns. A busca automática pode ser desativada em
+Ajustes e respeita a política de rede. Apenas metadados da música são enviados
+ao provedor; o arquivo de áudio permanece no aparelho. Letras e ajustes são
+salvos nos dados privados do app, sem regravar o MP3.
+
+Os arquivos são salvos em
+`Android/data/com.slasher.app/files/Download/`. São removidos pelo Android ao
+desinstalar o aplicativo. Compartilhe os arquivos que deseja preservar.
+Nova tentativa reinicia o download; não é um comando de pausa com retomada
+garantida. A política de Wi-Fi é conferida pelo motor paralelo; transferências que já
+passaram ao DownloadManager mantêm a política usada na criação da tarefa.
+
+## Compilar
+
+Pré-requisitos: JDK 17, Android SDK com plataforma/build-tools 34 e rede para
+baixar dependências. O Gradle Wrapper fixa o Gradle em 8.7, o plugin Android em
+8.5.0 e o NewPipe Extractor em v0.26.5.
+
+Crie `local.properties` com `sdk.dir=/caminho/do/Android/Sdk` ou configure
+`ANDROID_HOME`. Execute:
+
+```sh
+./gradlew :app:assembleDebug :app:assembleRelease :app:lintDebug
+```
+
+Depois das verificações, gere o APK versionado, o ZIP de fontes, os metadados de
+assinatura e os hashes de distribuição:
+
+```sh
+python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-3.4.0.apk
+```
+
+O empacotador confere versão e assinatura reais do APK e preserva as versões
+anteriores em `dist/`. `dist/SHA256SUMS` permite conferir ambos os pacotes.
+
+O release está configurado com a chave de debug local para permitir instalação
+imediata. Use uma chave própria e estável antes de distribuir atualizações de
+produção. A chave não faz parte do pacote de fontes.
+
+### Atualizações no aplicativo
+
+No Android, abra **Ajustes → Atualizações**. O Slasher verifica a fonte ao abrir, com
+um intervalo de seis horas depois de uma consulta bem-sucedida. Você também pode
+tocar em **Verificar** a qualquer momento. Para instalar, permita que o Slasher
+abra o instalador se o Android solicitar essa autorização e confirme a instalação.
+
+O catálogo padrão fica em [Slasher Updates no GitHub](https://github.com/gabrielcamargoleme19-cloud/slasher-updates/releases).
+Para publicar uma próxima versão, aumente o `versionCode`, use a mesma chave
+de assinatura e prepare os arquivos com o endereço da tag da nova versão:
+
+```sh
+VERSION=3.4.0
+REPO=gabrielcamargoleme19-cloud/slasher-updates
+python3 scripts/package-release.py \
+  --apk "app/build/outputs/apk/release/Slasher-${VERSION}.apk" \
+  --update-apk-url "https://github.com/${REPO}/releases/download/v${VERSION}/Slasher-${VERSION}.apk"
+```
+
+Envie o APK, o ZIP de código-fonte e `slasher-update.json` como arquivos da
+mesma release e marque-a como a mais recente. Para exibir notas dentro do app,
+adicione `--update-notes-file` com um arquivo de texto UTF-8 ao empacotamento.
+
+## Validação
+
+Veja `qa/VALIDATION-0.11.1.md` para a correção de Próxima na notificação e fila da busca.
+Veja `qa/VALIDATION-0.11.0.md` para preferência local e controles de mídia.
+O login Google foi confirmado pelo usuário no aparelho em 6/11/2026.
+Veja `qa/VALIDATION-0.10.0.md` para streaming, playlists online, cápsula mensal,
+identidade e novo frontend. `docs/STREAM-PLAYBACK-0.10.0.md`,
+`docs/ONLINE-CATALOG-0.10.0.md` e `docs/LISTENING-HISTORY-0.10.0.md` descrevem os
+contratos. A configuração externa do Google é documentada separadamente;
+testes de tokens gerados não são apresentados como login real em uma conta.
+Veja `qa/VALIDATION-0.9.0.md` para o novo player, movimento das letras e download
+com menos I/O. `docs/DOWNLOAD-SPEED-0.9.0.md` apresenta medições controladas e seus
+limites; `design/PLAYER_REPORT-0.9.0.md` e `design/LYRICS_MOTION-0.9.0.md` explicam
+as decisões. A referência e os limites da investigação REA ficam em
+`design/PLAYER_REFERENCE-0.9.0.md`.
+Veja `qa/VALIDATION-0.8.0.md` para letras, sincronização, edição e consulta
+automática. `docs/LYRICS-0.8.0.md` descreve os contratos e limites;
+`design/LYRICS_REPORT-0.8.0.md` registra a revisão visual.
+Veja `qa/VALIDATION-0.7.0.md` para Música, coleções, capas e reprodução em segundo
+plano. `docs/MUSIC-0.7.0.md` descreve os contratos e limites;
+`design/MUSIC_REPORT-0.7.0.md` registra a revisão visual.
+Veja `qa/VALIDATION-0.6.0.md` para o novo player, os controles nativos e a
+atualização. `docs/PLAYER-0.6.0.md` descreve o funcionamento e os limites;
+`design/PLAYER_REPORT-0.6.0.md` registra a revisão visual.
+Veja `qa/VALIDATION-0.5.0.md` para busca, clipboard, download direto dos resultados,
+aceleração e fallback. `docs/SEARCH-0.5.0.md` descreve o contrato da busca.
+Veja `qa/VALIDATION-0.4.0.md` para MP3/MP4, 320 kbps, MP4 até 1080p60 e os testes
+de combinação. `docs/QUALITY-0.4.0.md` detalha seleção de qualidade e limites.
+Veja `qa/VALIDATION-0.3.0.md` para o redesign, compatibilidade de links e teste
+de atualização. `docs/LINK_COMPATIBILITY-0.3.0.md` registra o suporte e os limites
+de cada origem. Veja `qa/VALIDATION-0.2.0.md` para a correção YouTube/MP3 e
+`qa/VALIDATION.md` para a rodada anterior de testes. Os scripts
+em `scripts/` usam fixtures de áudio geradas localmente e o emulador isolado.
+A revisão visual atual está em `design/TASTE_REPORT-0.3.0.md`; o relatório da
+interface anterior foi preservado em `design/TASTE_REPORT.md`.
+As mudanças de seleção de qualidade e progresso estão em
+`design/FORMAT_REPORT-0.4.0.md`.
+
+`CLONE_SPEC.md` é o relatório anterior de descoberta do Snaptube. As declarações
+e os `UNKNOWN` desse documento não se tornam funcionalidades do Slasher por
+existirem na especificação. Veja `docs/IMPLEMENTATION.md` para a separação.
+
+## Licença e fontes
+
+Slasher é GPL-3.0-or-later. Veja `LICENSE`, `THIRD_PARTY_NOTICES.md` e
+`third_party/`. A licença da fonte da interface está incluída nos assets.
+Distribua o código correspondente junto ao APK. O ZIP de fontes exclui o APK de
+referência, dados do emulador, chaves e dependências de build em cache.

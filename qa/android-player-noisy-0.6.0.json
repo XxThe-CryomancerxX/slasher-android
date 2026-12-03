@@ -1,0 +1,19 @@
+{
+  "testedAt": "2026-10-30T16:34:41Z",
+  "version": "0.6.0",
+  "apkSha256": "88a80c08ada40f05f0e2c75ab62f31b5f4de7db4f9e45bd4158bee3c172f3574",
+  "device": "isolated Android34 emulator5556",
+  "result": "PASS",
+  "beforeHomePlaying": true,
+  "normalHomeReturnAction": "Pausar",
+  "broadcast": "Broadcasting: Intent { act=android.media.AUDIO_BECOMING_NOISY flg=0x400000 pkg=com.slasher.app }\nBroadcast completed: result=0",
+  "returnedAction": "Reproduzir",
+  "positionBeforeHome": 24,
+  "positionAfterReturn": 26,
+  "doubleSpeedObservation": {
+    "before": 10,
+    "after": 16,
+    "elapsedWallSeconds": 3.41,
+    "observedRate": 1.76
+  }
+}

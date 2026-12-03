@@ -1,0 +1,2420 @@
+[
+  {
+    "kind": "activity",
+    "xml_line": 202,
+    "name": "com.snaptube.premium.activity.SimpleInterstitialAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 208,
+    "name": "com.snaptube.premium.guide.launch.LaunchLanguageSettingActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 215,
+    "name": "com.snaptube.premium.activity.ExploreActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"navigation\" (Raw: \"navigation\")",
+      "A: android:scheme(0x01010027)=\"navigation\" (Raw: \"navigation\")",
+      "A: android:host(0x01010028)=\"mything\" (Raw: \"mything\")"
+    ]
+  },
+  {
+    "kind": "activity-alias",
+    "xml_line": 279,
+    "name": "com.snaptube.premium.activity.MainExploreAlias",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:targetActivity(0x01010202)=\"com.snaptube.premium.activity.ExploreActivity\" (Raw: \"com.snaptube.premium.activity.ExploreActivity\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 298,
+    "name": "com.snaptube.premium.activity.OldVersionExploreActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity-alias",
+    "xml_line": 306,
+    "name": "com.snaptube.premium.activity.OldVersionExploreAlias",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:targetActivity(0x01010202)=\"com.snaptube.premium.activity.OldVersionExploreActivity\" (Raw: \"com.snaptube.premium.activity.OldVersionExploreActivity\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 324,
+    "name": "com.snaptube.premium.activity.ThemeChangeActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 329,
+    "name": "com.snaptube.premium.sites.SpeedDialActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"app\" (Raw: \"app\")",
+      "A: android:host(0x01010028)=\"app\" (Raw: \"app\")",
+      "A: android:pathPrefix(0x0101002b)=\"/speeddial\" (Raw: \"/speeddial\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 345,
+    "name": "com.snaptube.premium.sites.BookmarkActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 351,
+    "name": "com.snaptube.premium.search.MixedSearchActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 364,
+    "name": "com.snaptube.premium.activity.VideoWebViewActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 371,
+    "name": "com.snaptube.premium.utils.install.ui.InstallActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 378,
+    "name": "com.snaptube.premium.hybrid.HybridWebViewActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 385,
+    "name": "com.snaptube.premium.activity.YoutubeVideoWebViewActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 393,
+    "name": "com.snaptube.premium.activity.LandingActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 399,
+    "name": "com.snaptube.premium.activity.ZendeskPushActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 407,
+    "name": "com.snaptube.premium.activity.CleanSettingActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 412,
+    "name": "com.snaptube.premium.activity.CreditsActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"app\" (Raw: \"app\")",
+      "A: android:host(0x01010028)=\"app\" (Raw: \"app\")",
+      "A: android:pathPrefix(0x0101002b)=\"/credits\" (Raw: \"/credits\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 429,
+    "name": "com.snaptube.premium.activity.DragonActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 436,
+    "name": "com.snaptube.premium.activity.ChooseDownloadPathActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 441,
+    "name": "com.snaptube.premium.activity.MultiSelectActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 458,
+    "name": "com.snaptube.premium.activity.CommonMultiTabActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 474,
+    "name": "com.snaptube.premium.activity.CommonMixedListActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 491,
+    "name": "com.snaptube.premium.activity.VideoPlaybackActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 502,
+    "name": "com.snaptube.premium.activity.VideoPlaybackActivityTransTheme",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 509,
+    "name": "com.snaptube.premium.preview.audio.LocalMediaPreviewActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"content\" (Raw: \"content\")",
+      "A: android:mimeType(0x01010026)=\"video/*\" (Raw: \"video/*\")",
+      "A: android:mimeType(0x01010026)=\"audio/*\" (Raw: \"audio/*\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 527,
+    "name": "com.snaptube.premium.activity.PlayerGuideActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 531,
+    "name": "com.snaptube.premium.activity.InstallGuideOverlayActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 538,
+    "name": "com.snaptube.premium.activity.GPInstallTipActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 546,
+    "name": "com.snaptube.premium.activity.YouTubeLoginActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 553,
+    "name": "com.snaptube.premium.activity.ChooseFormatActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 563,
+    "name": "com.snaptube.premium.ClipMonitor.ClipMonitorDownloadActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 573,
+    "name": "com.snaptube.premium.ads.splash.RewardSplashAdActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 583,
+    "name": "com.snaptube.premium.activity.ActionSendDispatchActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:mimeType(0x01010026)=\"text/plain\" (Raw: \"text/plain\")",
+      "A: android:mimeType(0x01010026)=\"image/*\" (Raw: \"image/*\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 602,
+    "name": "com.snaptube.premium.webview.tab.WebTabsActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 608,
+    "name": "com.snaptube.premium.whatsapp.WhatsAppStatusActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 614,
+    "name": "com.snaptube.premium.whatsapp.gallery.GalleryActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 620,
+    "name": "com.snaptube.premium.activity.DeepLinkActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity-alias",
+    "xml_line": 629,
+    "name": "com.snaptube.linkhook.LinkHandleActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:targetActivity(0x01010202)=\"com.snaptube.premium.activity.DeepLinkActivity\" (Raw: \"com.snaptube.premium.activity.DeepLinkActivity\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.thedylink.com\" (Raw: \"www.thedylink.com\")",
+      "A: android:scheme(0x01010027)=\"snaptube\" (Raw: \"snaptube\")",
+      "A: android:host(0x01010028)=\"deeplink\" (Raw: \"deeplink\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.fbwat.ch\" (Raw: \"m.fbwat.ch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.fbwat.ch\" (Raw: \"m.fbwat.ch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fbwat.ch\" (Raw: \"www.fbwat.ch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fbwat.ch\" (Raw: \"www.fbwat.ch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.watch\" (Raw: \"fb.watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.watch\" (Raw: \"fb.watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.fb.watch\" (Raw: \"m.fb.watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.fb.watch\" (Raw: \"m.fb.watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.watch\" (Raw: \"www.fb.watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.watch\" (Raw: \"www.fb.watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.watch\" (Raw: \"fb.watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.watch\" (Raw: \"fb.watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/stories/collab\" (Raw: \"/stories/collab\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/stories/collab\" (Raw: \"/stories/collab\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/stories/collab\" (Raw: \"/stories/collab\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/stories/collab\" (Raw: \"/stories/collab\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mobile-redirect/login\" (Raw: \"/mobile-redirect/login\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mobile-redirect/login\" (Raw: \"/mobile-redirect/login\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mobile-redirect/login\" (Raw: \"/mobile-redirect/login\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mobile-redirect/login\" (Raw: \"/mobile-redirect/login\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/donate\" (Raw: \"/donate\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/donate\" (Raw: \"/donate\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events\" (Raw: \"/events\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events\" (Raw: \"/events\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fundraisers\" (Raw: \"/fundraisers\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fundraisers\" (Raw: \"/fundraisers\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/groups\" (Raw: \"/groups\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/groups\" (Raw: \"/groups\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/group_subfeed/.*\" (Raw: \"/group_subfeed/.*\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/group_subfeed/.*\" (Raw: \"/group_subfeed/.*\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/recommendations\" (Raw: \"/recommendations\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/recommendations\" (Raw: \"/recommendations\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids/redirect/invite\" (Raw: \"/messenger_kids/redirect/invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids/redirect/invite\" (Raw: \"/messenger_kids/redirect/invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids\" (Raw: \"/messenger_kids\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids\" (Raw: \"/messenger_kids\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/privacy/checkup\" (Raw: \"/privacy/checkup\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/privacy/checkup\" (Raw: \"/privacy/checkup\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mediaplaylist\" (Raw: \"/mediaplaylist\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mediaplaylist\" (Raw: \"/mediaplaylist\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mediaplaylist\" (Raw: \"/mediaplaylist\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mediaplaylist\" (Raw: \"/mediaplaylist\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ads/experience/confirmation\" (Raw: \"/ads/experience/confirmation\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ads/experience/confirmation\" (Raw: \"/ads/experience/confirmation\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/live/\" (Raw: \"/free_suite_ads/live/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/live/\" (Raw: \"/free_suite_ads/live/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/stories/\" (Raw: \"/free_suite_ads/stories/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/stories/\" (Raw: \"/free_suite_ads/stories/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/offers/\" (Raw: \"/free_suite_ads/offers/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/offers/\" (Raw: \"/free_suite_ads/offers/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/groups/\" (Raw: \"/free_suite_ads/groups/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/groups/\" (Raw: \"/free_suite_ads/groups/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/groups\" (Raw: \"/groups\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/groups\" (Raw: \"/groups\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fanning_send_page_invite\" (Raw: \"/fanning_send_page_invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fanning_send_page_invite\" (Raw: \"/fanning_send_page_invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/recommendations_hub\" (Raw: \"/marketing_dl_facebook/recommendations_hub\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/recommendations_hub\" (Raw: \"/marketing_dl_facebook/recommendations_hub\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/mp_seller_listings\" (Raw: \"/marketing_dl_facebook/mp_seller_listings\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/mp_seller_listings\" (Raw: \"/marketing_dl_facebook/mp_seller_listings\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/page_surface\" (Raw: \"/marketing_dl_facebook/page_surface\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/page_surface\" (Raw: \"/marketing_dl_facebook/page_surface\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/poe_create\" (Raw: \"/marketing_dl_facebook/poe_create\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/poe_create\" (Raw: \"/marketing_dl_facebook/poe_create\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/live_shopping\" (Raw: \"/marketing_dl_facebook/live_shopping\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/live_shopping\" (Raw: \"/marketing_dl_facebook/live_shopping\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/inbox/\" (Raw: \"/free_suite_ads/inbox/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/inbox/\" (Raw: \"/free_suite_ads/inbox/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/choose_cta/\" (Raw: \"/free_suite_ads/choose_cta/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/choose_cta/\" (Raw: \"/free_suite_ads/choose_cta/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/create_post/get_messages\" (Raw: \"/free_suite_ads/create_post/get_messages\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/create_post/get_messages\" (Raw: \"/free_suite_ads/create_post/get_messages\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/loyalty_otp/magic_link\" (Raw: \"/loyalty_otp/magic_link\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/loyalty_otp/magic_link\" (Raw: \"/loyalty_otp/magic_link\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.alpha.facebook.com\" (Raw: \"www.alpha.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.alpha.facebook.com\" (Raw: \"www.alpha.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.beta.facebook.com\" (Raw: \"www.beta.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.beta.facebook.com\" (Raw: \"www.beta.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.alpha.facebook.com\" (Raw: \"www.alpha.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.alpha.facebook.com\" (Raw: \"www.alpha.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.beta.facebook.com\" (Raw: \"www.beta.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.beta.facebook.com\" (Raw: \"www.beta.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch\" (Raw: \"/watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch\" (Raw: \"/watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/storiescomposerforadscampaign\" (Raw: \"/storiescomposerforadscampaign\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/storiescomposerforadscampaign\" (Raw: \"/storiescomposerforadscampaign\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/storiescomposerforadscampaign\" (Raw: \"/storiescomposerforadscampaign\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/storiescomposerforadscampaign\" (Raw: \"/storiescomposerforadscampaign\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch\" (Raw: \"/watch\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch\" (Raw: \"/watch\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch/channel\" (Raw: \"/watch/channel\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/watch/channel\" (Raw: \"/watch/channel\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/donate\" (Raw: \"/donate\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/donate\" (Raw: \"/donate\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events\" (Raw: \"/events\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events\" (Raw: \"/events\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events/creation\" (Raw: \"/events/creation\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/events/creation\" (Raw: \"/events/creation\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/movies\" (Raw: \"/movies\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/movies\" (Raw: \"/movies\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fundraisers\" (Raw: \"/fundraisers\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fundraisers\" (Raw: \"/fundraisers\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ads/experience/confirmation\" (Raw: \"/ads/experience/confirmation\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ads/experience/confirmation\" (Raw: \"/ads/experience/confirmation\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/inbox/\" (Raw: \"/free_suite_ads/inbox/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/inbox/\" (Raw: \"/free_suite_ads/inbox/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/choose_cta/\" (Raw: \"/free_suite_ads/choose_cta/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/choose_cta/\" (Raw: \"/free_suite_ads/choose_cta/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/create_post/get_messages\" (Raw: \"/free_suite_ads/create_post/get_messages\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/create_post/get_messages\" (Raw: \"/free_suite_ads/create_post/get_messages\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/stories/\" (Raw: \"/free_suite_ads/stories/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/stories/\" (Raw: \"/free_suite_ads/stories/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/live/\" (Raw: \"/free_suite_ads/live/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/live/\" (Raw: \"/free_suite_ads/live/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/offers/\" (Raw: \"/free_suite_ads/offers/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/offers/\" (Raw: \"/free_suite_ads/offers/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/groups/\" (Raw: \"/free_suite_ads/groups/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/free_suite_ads/groups/\" (Raw: \"/free_suite_ads/groups/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/loyalty_otp/magic_link/\" (Raw: \"/loyalty_otp/magic_link/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/loyalty_otp/magic_link/\" (Raw: \"/loyalty_otp/magic_link/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/create/\" (Raw: \"/pages/create/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/create/\" (Raw: \"/pages/create/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/creation/\" (Raw: \"/pages/creation/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/creation/\" (Raw: \"/pages/creation/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/place_claim/redirect_email_invite\" (Raw: \"/pages/place_claim/redirect_email_invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/place_claim/redirect_email_invite\" (Raw: \"/pages/place_claim/redirect_email_invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/privacy/checkup\" (Raw: \"/privacy/checkup\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/privacy/checkup\" (Raw: \"/privacy/checkup\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/recommendations\" (Raw: \"/recommendations\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/recommendations\" (Raw: \"/recommendations\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids/redirect/invite\" (Raw: \"/messenger_kids/redirect/invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids/redirect/invite\" (Raw: \"/messenger_kids/redirect/invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids\" (Raw: \"/messenger_kids\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messenger_kids\" (Raw: \"/messenger_kids\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/safetycheck\" (Raw: \"/safetycheck\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/safetycheck\" (Raw: \"/safetycheck\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/safetycheck\" (Raw: \"/safetycheck\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/safetycheck\" (Raw: \"/safetycheck\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fanning_send_page_invite\" (Raw: \"/fanning_send_page_invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fanning_send_page_invite\" (Raw: \"/fanning_send_page_invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/recommendations_hub\" (Raw: \"/marketing_dl_facebook/recommendations_hub\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/recommendations_hub\" (Raw: \"/marketing_dl_facebook/recommendations_hub\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/mp_seller_listings\" (Raw: \"/marketing_dl_facebook/mp_seller_listings\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/mp_seller_listings\" (Raw: \"/marketing_dl_facebook/mp_seller_listings\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/poe_create\" (Raw: \"/marketing_dl_facebook/poe_create\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/poe_create\" (Raw: \"/marketing_dl_facebook/poe_create\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/live_shopping\" (Raw: \"/marketing_dl_facebook/live_shopping\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/marketing_dl_facebook/live_shopping\" (Raw: \"/marketing_dl_facebook/live_shopping\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/crisisresponse\" (Raw: \"/crisisresponse\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/crisisresponse\" (Raw: \"/crisisresponse\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/crisisresponse\" (Raw: \"/crisisresponse\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/crisisresponse\" (Raw: \"/crisisresponse\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/xdl/approve\" (Raw: \"/xdl/approve\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/private_sharing/home_view\" (Raw: \"/private_sharing/home_view\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/private_sharing/home_view\" (Raw: \"/private_sharing/home_view\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/private_sharing/home_view\" (Raw: \"/private_sharing/home_view\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/private_sharing/home_view\" (Raw: \"/private_sharing/home_view\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/location_history\" (Raw: \"/location_history\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/location_history\" (Raw: \"/location_history\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/location_history\" (Raw: \"/location_history\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/location_history\" (Raw: \"/location_history\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/place_curation\" (Raw: \"/place_curation\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/place_curation\" (Raw: \"/place_curation\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/dating\" (Raw: \"/dating\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/dating\" (Raw: \"/dating\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/dating\" (Raw: \"/dating\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/dating\" (Raw: \"/dating\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local_business_discovery\" (Raw: \"/local_business_discovery\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local_business_discovery\" (Raw: \"/local_business_discovery\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local_business_discovery\" (Raw: \"/local_business_discovery\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local_business_discovery\" (Raw: \"/local_business_discovery\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_nearby\" (Raw: \"/business_nearby\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_nearby\" (Raw: \"/business_nearby\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_nearby\" (Raw: \"/business_nearby\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_nearby\" (Raw: \"/business_nearby\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/supportsmallbusinessONP/groups\" (Raw: \"/supportsmallbusinessONP/groups\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/supportsmallbusinessONP/groups\" (Raw: \"/supportsmallbusinessONP/groups\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/supportsmallbusinessONP/groups\" (Raw: \"/supportsmallbusinessONP/groups\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/supportsmallbusinessONP/groups\" (Raw: \"/supportsmallbusinessONP/groups\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gameshow_invite\" (Raw: \"/gameshow_invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gameshow_invite\" (Raw: \"/gameshow_invite\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gameshow_invite\" (Raw: \"/gameshow_invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gameshow_invite\" (Raw: \"/gameshow_invite\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"facebook.com\" (Raw: \"facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/.*/subscribe\" (Raw: \"/.*/subscribe\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"facebook.com\" (Raw: \"facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/.*/subscribe\" (Raw: \"/.*/subscribe\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/.*/subscribe\" (Raw: \"/.*/subscribe\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/.*/subscribe\" (Raw: \"/.*/subscribe\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/book/\" (Raw: \"/book/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/book/\" (Raw: \"/book/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/covidsupport\" (Raw: \"/covidsupport\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/covidsupport\" (Raw: \"/covidsupport\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/coronavirus_info/request_offer_help\" (Raw: \"/coronavirus_info/request_offer_help\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.com\" (Raw: \"fb.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/coronavirus_info/request_offer_help\" (Raw: \"/coronavirus_info/request_offer_help\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/saved/list\" (Raw: \"/saved/list\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"facebook.com\" (Raw: \"facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/topic/request/\" (Raw: \"/topic/request/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/carrier_wifi/\" (Raw: \"/carrier_wifi/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/avatars_create\" (Raw: \"/avatars_create\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/avatars_create\" (Raw: \"/avatars_create\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local/communities\" (Raw: \"/local/communities\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/local/communities\" (Raw: \"/local/communities\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/neighborhoods\" (Raw: \"/neighborhoods\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/neighborhoods\" (Raw: \"/neighborhoods\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/wifi_profile/\" (Raw: \"/wifi_profile/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/whatsapp/\" (Raw: \"/pages/whatsapp/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/whatsapp/\" (Raw: \"/pages/whatsapp/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/whatsapp/\" (Raw: \"/pages/whatsapp/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/pages/whatsapp/\" (Raw: \"/pages/whatsapp/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/verification/\" (Raw: \"/page/whatsapp/verification/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/verification/\" (Raw: \"/page/whatsapp/verification/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/verification/\" (Raw: \"/page/whatsapp/verification/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/verification/\" (Raw: \"/page/whatsapp/verification/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/linking/\" (Raw: \"/page/whatsapp/linking/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/linking/\" (Raw: \"/page/whatsapp/linking/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/linking/\" (Raw: \"/page/whatsapp/linking/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page/whatsapp/linking/\" (Raw: \"/page/whatsapp/linking/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_admin_completion_meter\" (Raw: \"/page_admin_completion_meter\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_admin_completion_meter\" (Raw: \"/page_admin_completion_meter\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_admin_completion_meter\" (Raw: \"/page_admin_completion_meter\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_admin_completion_meter\" (Raw: \"/page_admin_completion_meter\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/transfer_your_information/redirect/\" (Raw: \"/transfer_your_information/redirect/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/transfer_your_information/redirect/\" (Raw: \"/transfer_your_information/redirect/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/tyi/mobile/redirect/\" (Raw: \"/tyi/mobile/redirect/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/tyi/mobile/redirect/\" (Raw: \"/tyi/mobile/redirect/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.me\" (Raw: \"www.fb.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.me\" (Raw: \"fb.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.audio\" (Raw: \"fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.audio\" (Raw: \"fb.audio\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.audio\" (Raw: \"fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"fb.audio\" (Raw: \"fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"fb.audio\" (Raw: \"fb.audio\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.fb.audio\" (Raw: \"www.fb.audio\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"wallets.facebook.com\" (Raw: \"wallets.facebook.com\")",
+      "A: android:host(0x01010028)=\"www.wallets.facebook.com\" (Raw: \"www.wallets.facebook.com\")",
+      "A: android:host(0x01010028)=\"m.wallets.facebook.com\" (Raw: \"m.wallets.facebook.com\")",
+      "A: android:host(0x01010028)=\"wallets.fb.com\" (Raw: \"wallets.fb.com\")",
+      "A: android:host(0x01010028)=\"www.wallets.fb.com\" (Raw: \"www.wallets.fb.com\")",
+      "A: android:host(0x01010028)=\"m.wallets.fb.com\" (Raw: \"m.wallets.fb.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.m.me\" (Raw: \"www.m.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.me\" (Raw: \"m.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.m.me\" (Raw: \"www.m.me\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.m.me\" (Raw: \"www.m.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.me\" (Raw: \"m.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.m.me\" (Raw: \"www.m.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gaming/\" (Raw: \"/gaming/\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/gaming/\" (Raw: \"/gaming/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:host(0x01010028)=\"facebook.com\" (Raw: \"facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/order_food\" (Raw: \"/order_food\")",
+      "A: android:pathPrefix(0x0101002b)=\"/orderfood\" (Raw: \"/orderfood\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_select_cta/\" (Raw: \"/page_select_cta/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/page_config_cta/\" (Raw: \"/page_config_cta/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/custom_cta/mobile_admin/destination_types/\" (Raw: \"/custom_cta/mobile_admin/destination_types/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/qr\" (Raw: \"/qr\")",
+      "A: android:pathPrefix(0x0101002b)=\"/coronavirus_info\" (Raw: \"/coronavirus_info\")",
+      "A: android:pathPrefix(0x0101002b)=\"/emotional_health\" (Raw: \"/emotional_health\")",
+      "A: android:pathPrefix(0x0101002b)=\"/biz_info_center\" (Raw: \"/biz_info_center\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_resources\" (Raw: \"/business_resources\")",
+      "A: android:pathPrefix(0x0101002b)=\"/coronavirus_business_info\" (Raw: \"/coronavirus_business_info\")",
+      "A: android:pathPrefix(0x0101002b)=\"/covidsupport\" (Raw: \"/covidsupport\")",
+      "A: android:pathPrefix(0x0101002b)=\"/deserve_to_be_found\" (Raw: \"/deserve_to_be_found\")",
+      "A: android:pathPrefix(0x0101002b)=\"/discovery/hub/.*\" (Raw: \"/discovery/hub/.*\")",
+      "A: android:pathPrefix(0x0101002b)=\"/votinginformationcenter\" (Raw: \"/votinginformationcenter\")",
+      "A: android:pathPrefix(0x0101002b)=\"/votinginfocenter\" (Raw: \"/votinginfocenter\")",
+      "A: android:pathPrefix(0x0101002b)=\"/voyager\" (Raw: \"/voyager\")",
+      "A: android:pathPrefix(0x0101002b)=\"/business_economic_relief\" (Raw: \"/business_economic_relief\")",
+      "A: android:pathPrefix(0x0101002b)=\"/facebook_pay\" (Raw: \"/facebook_pay\")",
+      "A: android:pathPrefix(0x0101002b)=\"/accountquality\" (Raw: \"/accountquality\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ar/commerce/try\" (Raw: \"/ar/commerce/try\")",
+      "A: android:pathPrefix(0x0101002b)=\"/mobile_center\" (Raw: \"/mobile_center\")",
+      "A: android:pathPrefix(0x0101002b)=\"/premium_content\" (Raw: \"/premium_content\")",
+      "A: android:pathPrefix(0x0101002b)=\"/communityexplore/.*\" (Raw: \"/communityexplore/.*\")",
+      "A: android:pathPrefix(0x0101002b)=\"/SoutenonsLesBonnesIdees\" (Raw: \"/SoutenonsLesBonnesIdees\")",
+      "A: android:pathPrefix(0x0101002b)=\"/VerdientGefundenZuWerden\" (Raw: \"/VerdientGefundenZuWerden\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fb_shop_referral\" (Raw: \"/fb_shop_referral\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fb_shop_leave_review\" (Raw: \"/fb_shop_leave_review\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fantasy_games\" (Raw: \"/fantasy_games\")",
+      "A: android:pathPrefix(0x0101002b)=\"/hub_order_details\" (Raw: \"/hub_order_details\")",
+      "A: android:pathPrefix(0x0101002b)=\"/orders_hub\" (Raw: \"/orders_hub\")",
+      "A: android:pathPrefix(0x0101002b)=\"/app_direct_install/\" (Raw: \"/app_direct_install/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/childhood_vaccines\" (Raw: \"/childhood_vaccines\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fb_mini_apps\" (Raw: \"/fb_mini_apps\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:host(0x01010028)=\"m.facebook.com\" (Raw: \"m.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/iw/\" (Raw: \"/iw/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/fx_cal/fb\" (Raw: \"/fx_cal/fb\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/inter_app/redirect\" (Raw: \"/inter_app/redirect\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.facebook.com\" (Raw: \"www.facebook.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/acredirect\" (Raw: \"/acredirect\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"instagram.com\" (Raw: \"instagram.com\")",
+      "A: android:host(0x01010028)=\"www.instagram.com\" (Raw: \"www.instagram.com\")",
+      "A: android:host(0x01010028)=\"applink.instagram.com\" (Raw: \"applink.instagram.com\")",
+      "A: android:host(0x01010028)=\"familycenter.instagram.com\" (Raw: \"familycenter.instagram.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"call.instagram.com\" (Raw: \"call.instagram.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"ig.me\" (Raw: \"ig.me\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"app-va.tiktokv.com\" (Raw: \"app-va.tiktokv.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/redirect\" (Raw: \"/redirect\")",
+      "A: android:pathPrefix(0x0101002b)=\"/v/\" (Raw: \"/v/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/V/\" (Raw: \"/V/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/live/\" (Raw: \"/live/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/usr/\" (Raw: \"/h5/share/usr/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/tag/\" (Raw: \"/h5/share/tag/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/music/\" (Raw: \"/h5/share/music/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"m.tiktok.com\" (Raw: \"m.tiktok.com\")",
+      "A: android:host(0x01010028)=\"t.tiktok.com\" (Raw: \"t.tiktok.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/redirect\" (Raw: \"/redirect\")",
+      "A: android:pathPrefix(0x0101002b)=\"/v/\" (Raw: \"/v/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/V/\" (Raw: \"/V/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/live/\" (Raw: \"/live/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/usr/\" (Raw: \"/h5/share/usr/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/tag/\" (Raw: \"/h5/share/tag/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/music/\" (Raw: \"/h5/share/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/H5/share/\" (Raw: \"/H5/share/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/music/\" (Raw: \"/i18n/share/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/video/\" (Raw: \"/i18n/share/video/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/challenge/\" (Raw: \"/i18n/share/challenge/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/user/\" (Raw: \"/i18n/share/user/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/stickers/detail/\" (Raw: \"/share/stickers/detail/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/live/\" (Raw: \"/share/live/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/game/\" (Raw: \"/share/game/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/playlist-music/\" (Raw: \"/playlist-music/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.tiktok.com\" (Raw: \"www.tiktok.com\")",
+      "A: android:host(0x01010028)=\"us.tiktok.com\" (Raw: \"us.tiktok.com\")",
+      "A: android:host(0x01010028)=\"www.tiktok.in\" (Raw: \"www.tiktok.in\")",
+      "A: android:pathPrefix(0x0101002b)=\"/redirect\" (Raw: \"/redirect\")",
+      "A: android:pathPrefix(0x0101002b)=\"/tag/\" (Raw: \"/tag/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/music/\" (Raw: \"/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/playlist-music/\" (Raw: \"/playlist-music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/sticker/\" (Raw: \"/sticker/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/v/\" (Raw: \"/v/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/V/\" (Raw: \"/V/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/live/\" (Raw: \"/share/live/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/stickers/detail/\" (Raw: \"/share/stickers/detail/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/game/\" (Raw: \"/share/game/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/tag/\" (Raw: \"/share/tag/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/music/\" (Raw: \"/share/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/sticker/\" (Raw: \"/share/sticker/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/video/\" (Raw: \"/share/video/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/user/\" (Raw: \"/share/user/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/share/challenge/\" (Raw: \"/share/challenge/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/usr/\" (Raw: \"/h5/share/usr/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/tag/\" (Raw: \"/h5/share/tag/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/h5/share/music/\" (Raw: \"/h5/share/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/H5/share/\" (Raw: \"/H5/share/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/music/\" (Raw: \"/i18n/share/music/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/video/\" (Raw: \"/i18n/share/video/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/challenge/\" (Raw: \"/i18n/share/challenge/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/i18n/share/user/\" (Raw: \"/i18n/share/user/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/messages/\" (Raw: \"/messages/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/t/\" (Raw: \"/t/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/search/campaign/\" (Raw: \"/search/campaign/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/question/\" (Raw: \"/question/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/discover/\" (Raw: \"/discover/\")",
+      "A: android:pathPrefix(0x0101002b)=\"/revenue/subscription/invitation\" (Raw: \"/revenue/subscription/invitation\")",
+      "A: android:pathPrefix(0x0101002b)=\"/ug/ads/landing/\" (Raw: \"/ug/ads/landing/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"vm.tiktok.com\" (Raw: \"vm.tiktok.com\")",
+      "A: android:host(0x01010028)=\"vt.tiktok.com\" (Raw: \"vt.tiktok.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"link.e.tiktok.com\" (Raw: \"link.e.tiktok.com\")",
+      "A: android:pathPrefix(0x0101002b)=\"/uni/\" (Raw: \"/uni/\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"oec-api.tiktokv.com\" (Raw: \"oec-api.tiktokv.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"youtube.com\" (Raw: \"youtube.com\")",
+      "A: android:host(0x01010028)=\"www.youtube.com\" (Raw: \"www.youtube.com\")",
+      "A: android:host(0x01010028)=\"m.youtube.com\" (Raw: \"m.youtube.com\")",
+      "A: android:host(0x01010028)=\"youtu.be\" (Raw: \"youtu.be\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"share.getsnap.link\" (Raw: \"share.getsnap.link\")",
+      "A: android:pathPrefix(0x0101002b)=\"/video\" (Raw: \"/video\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"share.getsnap.link\" (Raw: \"share.getsnap.link\")",
+      "A: android:pathPrefix(0x0101002b)=\"/campaigns\" (Raw: \"/campaigns\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"share.getsnap.link\" (Raw: \"share.getsnap.link\")",
+      "A: android:pathPrefix(0x0101002b)=\"/video\" (Raw: \"/video\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"share.getsnap.link\" (Raw: \"share.getsnap.link\")",
+      "A: android:pathPrefix(0x0101002b)=\"/campaigns\" (Raw: \"/campaigns\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"getsnap.link\" (Raw: \"getsnap.link\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"getsnap.link\" (Raw: \"getsnap.link\")",
+      "A: android:scheme(0x01010027)=\"snap\" (Raw: \"snap\")",
+      "A: android:host(0x01010028)=\"getsnap.link\" (Raw: \"getsnap.link\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:host(0x01010028)=\"www.snaptubeapp.com\" (Raw: \"www.snaptubeapp.com\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")",
+      "A: android:host(0x01010028)=\"www.snaptubeapp.com\" (Raw: \"www.snaptubeapp.com\")",
+      "A: android:scheme(0x01010027)=\"http\" (Raw: \"http\")",
+      "A: android:scheme(0x01010027)=\"https\" (Raw: \"https\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2385,
+    "name": "com.snaptube.taskManager.notification.TaskReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:scheme(0x01010027)=\"content\" (Raw: \"content\")",
+      "A: android:host(0x01010028)=\"com.snaptube.premium.provider.SnaptubeContentProvider\" (Raw: \"com.snaptube.premium.provider.SnaptubeContentProvider\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2400,
+    "name": "com.snaptube.premium.receiver.MediaMountReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"file\" (Raw: \"file\")",
+      "A: android:scheme(0x01010027)=\"file\" (Raw: \"file\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2414,
+    "name": "com.snaptube.premium.onlineconfig.SnapTubeOnlineConfigScheduleReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2421,
+    "name": "com.snaptube.premium.selfupgrade.CheckSelfUpgradeReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 2429,
+    "name": "com.snaptube.premium.playback.window.WindowPlaybackService",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2433,
+    "name": "com.snaptube.premium.alarm.AlarmService",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2436,
+    "name": "com.snaptube.premium.push.parser.PushEntityParseService",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2439,
+    "name": "com.snaptube.premium.ClipMonitor.ClipMonitorService",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2442,
+    "name": "com.snaptube.premium.push.fcm.FcmService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 2450,
+    "name": "com.snaptube.premium.notification.ToolbarService",
+    "facts": []
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2464,
+    "name": "com.snaptube.taskManager.provider.SnaptubeContentProvider",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.provider.SnaptubeContentProvider\" (Raw: \"com.snaptube.premium.provider.SnaptubeContentProvider\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2469,
+    "name": "com.snaptube.premium.provider.SnaptubeExportedProvider",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.provider.SnaptubeExportedProvider\" (Raw: \"com.snaptube.premium.provider.SnaptubeExportedProvider\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2476,
+    "name": "com.phoenix.launch.FirebasePerfProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.firebaseinitprovider\" (Raw: \"com.snaptube.premium.firebaseinitprovider\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2481,
+    "name": "com.snaptube.ipc.MainProcessProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.mainProcessProvider\" (Raw: \"com.snaptube.premium.mainProcessProvider\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2485,
+    "name": "com.snaptube.ipc.MessageProcessProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.messageProcessProvider\" (Raw: \"com.snaptube.premium.messageProcessProvider\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2491,
+    "name": "com.google.firebase.iid.FirebaseInstanceIdReceiverBridge",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 2518,
+    "name": "com.snaptube.premium.service.PlayerService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2523,
+    "name": "com.snaptube.premium.receiver.MediaScannerReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"file\" (Raw: \"file\")",
+      "A: android:scheme(0x01010027)=\"file\" (Raw: \"file\")",
+      "A: android:scheme(0x01010027)=\"file\" (Raw: \"file\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2544,
+    "name": "com.snaptube.premium.dialog.WindowPermissionActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2550,
+    "name": "com.snaptube.premium.activity.CleanActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2562,
+    "name": "com.snaptube.premium.activity.VaultActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2567,
+    "name": "com.dayuwuxian.clean.ui.base.CleanBaseActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2573,
+    "name": "com.snaptube.premium.activity.PhoneBoostActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2586,
+    "name": "com.snaptube.premium.activity.PhoneBoostInsideActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2598,
+    "name": "com.snaptube.premium.activity.PhoneBoostJumpActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2611,
+    "name": "com.snaptube.premium.activity.OuterScanActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2627,
+    "name": "com.snaptube.premium.activity.InsideScanActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2633,
+    "name": "com.snaptube.premium.activity.BatteryCleanActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2648,
+    "name": "com.snaptube.premium.activity.ScanAppJunkFinishActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2657,
+    "name": "com.snaptube.premium.activity.CleanAdRedirectActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2665,
+    "name": "com.snaptube.premium.activity.CleanSplashAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2673,
+    "name": "com.dayuwuxian.clean.ui.permission.GuidePermissionActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2678,
+    "name": "com.snaptube.premium.webview.common.CommonWebActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2685,
+    "name": "com.dayuwuxian.clean.ui.base.AppUninstallPopupActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2693,
+    "name": "com.snaptube.premium.activity.LockFromSendActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:mimeType(0x01010026)=\"video/*\" (Raw: \"video/*\")",
+      "A: android:mimeType(0x01010026)=\"audio/*\" (Raw: \"audio/*\")",
+      "A: android:mimeType(0x01010026)=\"image/*\" (Raw: \"image/*\")",
+      "A: android:mimeType(0x01010026)=\"video/*\" (Raw: \"video/*\")",
+      "A: android:mimeType(0x01010026)=\"audio/*\" (Raw: \"audio/*\")",
+      "A: android:mimeType(0x01010026)=\"image/*\" (Raw: \"image/*\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2721,
+    "name": "com.snaptube.premium.activity.LockFromInsideActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2728,
+    "name": "com.snaptube.premium.activity.SingleVaultActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2740,
+    "name": "com.snaptube.premium.log.report.LogReportActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2750,
+    "name": "com.snaptube.premium.selfupgrade.force.ForceUpdateActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2756,
+    "name": "com.snaptube.premium.selfupgrade.normal.NormalUpdateActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2762,
+    "name": "com.snaptube.premium.selfupgrade.InstallNewPackageActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2768,
+    "name": "com.snaptube.premium.search.local.LocalSearchActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2775,
+    "name": "com.snaptube.premium.search.local.VaultLocalSearchActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2782,
+    "name": "com.snaptube.premium.user.activity.MeAboutActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2787,
+    "name": "com.snaptube.premium.user.activity.MePoliciesActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2792,
+    "name": "com.snaptube.premium.vault.ui.ImagePreviewActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:mimeType(0x01010026)=\"image/*\" (Raw: \"image/*\")",
+      "A: android:scheme(0x01010027)=\"content\" (Raw: \"content\")",
+      "A: android:mimeType(0x01010026)=\"image/*\" (Raw: \"image/*\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2816,
+    "name": "com.snaptube.premium.vault.ui.ImageChooseActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2821,
+    "name": "com.snaptube.premium.vault.ui.ImageChooseLandingActivity",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2825,
+    "name": "com.phoenix.download.DownloadService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2836,
+    "name": "androidx.startup.InitializationProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.androidx-startup\" (Raw: \"com.snaptube.premium.androidx-startup\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2850,
+    "name": "com.snaptube.premium.share.GenericFileProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.fileprovider\" (Raw: \"com.snaptube.premium.fileprovider\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2867,
+    "name": "com.snaptube.premium.receiver.AppFirstStartReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2875,
+    "name": "com.snaptube.premium.notification.NotificationTimeoutReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 2882,
+    "name": "com.snaptube.premium.notification.NotificationToolBarReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2890,
+    "name": "com.snaptube.premium.activity.SwitchStorageActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2896,
+    "name": "com.snaptube.premium.activity.DownloadDialogWrapperActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2902,
+    "name": "com.snaptube.premium.activity.ExternalDownloadDialogWrapperActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2911,
+    "name": "com.snaptube.premium.activity.ForegroundAppActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2917,
+    "name": "com.snaptube.plugin.extension.chooseformat.SingleAllFormatActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2922,
+    "name": "com.snaptube.plugin.extension.chooseformat.subtitles.SubtitleChoiceActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2927,
+    "name": "com.snaptube.plugin.extension.chooseformat.ExternalYoutubeAllFormatActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2936,
+    "name": "com.snaptube.premium.activity.BroadcastDeliverActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2939,
+    "name": "com.snaptube.premium.activity.ServiceDeliverActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 2942,
+    "name": "com.snaptube.premium.home.social.SocialGuideAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 2951,
+    "name": "com.snaptube.premium.localplay.download.BackgroundDownloadService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 2961,
+    "name": "com.google.android.exoplayer2.scheduler.PlatformScheduler$PlatformSchedulerService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 2967,
+    "name": "com.dywx.premium.core.udid.impl.UDIDProvider",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.provider.UDIDProvider\" (Raw: \"com.snaptube.premium.provider.UDIDProvider\")"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3022,
+    "name": "io.intercom.android.sdk.fcm.IntercomFcmMessengerService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3031,
+    "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3037,
+    "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3041,
+    "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3049,
+    "name": "com.snaptube.premium.utils.install.InstallResultReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3057,
+    "name": "com.dayuwuxian.clean.ui.SettingsGuideActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3060,
+    "name": "com.dayuwuxian.clean.base.CleanDetailActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3065,
+    "name": "com.dayuwuxian.clean.base.PhotoCleanDetailActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3078,
+    "name": "com.snaptube.ads.selfbuild.AdRedirectService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3083,
+    "name": "com.snaptube.ads.activity.SplashAdActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3090,
+    "name": "com.snaptube.ads.AdsBrowser",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3094,
+    "name": "com.snaptube.ads.feedback.newui.AdFeedbackActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3099,
+    "name": "com.snaptube.ads.mraid.AdsHybridActivity",
+    "facts": []
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3106,
+    "name": "com.snaptube.ads.selfbuild.request.verify.StaticAppInstalledReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"package\" (Raw: \"package\")",
+      "A: android:scheme(0x01010027)=\"package\" (Raw: \"package\")"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3123,
+    "name": "com.dayuwuxian.safebox.ui.base.BaseSafeBoxActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3126,
+    "name": "com.wandoujia.zendesk.ZendeskActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3134,
+    "name": "com.wandoujia.zendesk.imagechoice.ZendeskFileChooseActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3139,
+    "name": "com.wandoujia.zendesk.imagechoice.ZendeskImagePreviewActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3158,
+    "name": "com.snaptube.ad.test.suit.MediationTestSuitActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3163,
+    "name": "com.snaptube.ad.test.suit.WaterfallEditActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3168,
+    "name": "com.snaptube.ad.test.suit.FrequencyTestSuitActivity",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 3174,
+    "name": "com.snaptube.ads.daemon.RebirthJobService",
+    "facts": []
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3178,
+    "name": "com.stumbler.stander.config.StanderReceiver",
+    "facts": []
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3179,
+    "name": "com.snaptube.ads.infomobi.receiver.ReceiverDelegate",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"package\" (Raw: \"package\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3195,
+    "name": "com.snaptube.ads.infomobi.receiver.InitReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3203,
+    "name": "com.zhihu.matisse.ui.MatisseActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3204,
+    "name": "com.zhihu.matisse.ui.MatisseActionActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3205,
+    "name": "com.zhihu.matisse.internal.ui.AlbumPreviewActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3210,
+    "name": "com.zhihu.matisse.internal.ui.SelectedPreviewActivity",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 3212,
+    "name": "com.google.firebase.components.ComponentDiscoveryService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 3266,
+    "name": "com.dywx.hybrid.InitProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.hybrid.initprovider\" (Raw: \"com.snaptube.premium.hybrid.initprovider\")"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3272,
+    "name": "com.snaptube.ads.keeper.StubService",
+    "facts": []
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3274,
+    "name": "com.snaptube.ads.keeper.StubReceiver",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 3276,
+    "name": "com.snaptube.ads.keeper.KeeperService",
+    "facts": []
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3280,
+    "name": "com.snaptube.ads.keeper.KeeperReceiver",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3284,
+    "name": "com.google.android.gms.auth.api.signin.internal.SignInHubActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3293,
+    "name": "com.google.android.gms.auth.api.signin.RevocationBoundService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3299,
+    "name": "com.inmobi.ads.rendering.InMobiAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3304,
+    "name": "com.inmobi.ads.rendering.InMobiInAppBrowserActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3309,
+    "name": "com.google.android.gms.common.api.GoogleApiActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3314,
+    "name": "com.google.firebase.sessions.SessionLifecycleService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3318,
+    "name": "androidx.work.impl.background.systemalarm.SystemAlarmService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=@0x7f050006",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3323,
+    "name": "androidx.work.impl.background.systemjob.SystemJobService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=@0x7f050008",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3329,
+    "name": "androidx.work.impl.foreground.SystemForegroundService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=@0x7f050007",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3335,
+    "name": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3340,
+    "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3350,
+    "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3360,
+    "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3370,
+    "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3379,
+    "name": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0x0",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3390,
+    "name": "androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=@0x7f050006",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3399,
+    "name": "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3417,
+    "name": "com.vungle.ads.internal.ui.VungleActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3432,
+    "name": "com.sensorsdata.analytics.android.sdk.dialog.SchemeActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"sa1840ddbb\" (Raw: \"sa1840ddbb\")"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3447,
+    "name": "androidx.room.MultiInstanceInvalidationService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 3452,
+    "name": "com.squareup.picasso.PicassoProvider",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.com.squareup.picasso\" (Raw: \"com.snaptube.premium.com.squareup.picasso\")"
+    ]
+  },
+  {
+    "kind": "provider",
+    "xml_line": 3456,
+    "name": "com.sensorsdata.analytics.android.sdk.data.SensorsDataContentProvider",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0",
+      "A: android:authorities(0x01010018)=\"com.snaptube.premium.SensorsDataContentProvider\" (Raw: \"com.snaptube.premium.SensorsDataContentProvider\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3469,
+    "name": "androidx.profileinstaller.ProfileInstallReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3488,
+    "name": "com.snaptube.titan.carrier.CarrierReceiver",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0xffffffff",
+      "A: android:scheme(0x01010027)=\"package\" (Raw: \"package\")"
+    ]
+  },
+  {
+    "kind": "receiver",
+    "xml_line": 3500,
+    "name": "com.google.android.gms.measurement.AppMeasurementReceiver",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3506,
+    "name": "com.google.android.gms.measurement.AppMeasurementService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3510,
+    "name": "com.google.android.gms.measurement.AppMeasurementJobService",
+    "facts": [
+      "A: android:enabled(0x0101000e)=(type 0x12)0xffffffff",
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "service",
+    "xml_line": 3519,
+    "name": "com.google.firebase.messaging.FirebaseMessagingService",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3528,
+    "name": "com.intercom.input.gallery.GalleryInputFullScreenActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3532,
+    "name": "com.intercom.input.gallery.GalleryLightBoxActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3540,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTLandingPageActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3545,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTPlayableLandingPageActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3550,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTVideoLandingPageLink2Activity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3555,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTDelegateActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3559,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTWebsiteActivity",
+    "facts": []
+  },
+  {
+    "kind": "service",
+    "xml_line": 3565,
+    "name": "com.bytedance.sdk.openadsdk.multipro.aidl.BinderPoolService",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3567,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTAppOpenAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3572,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3577,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3582,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3587,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3592,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3597,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3602,
+    "name": "com.bytedance.sdk.openadsdk.activity.TTAdActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3607,
+    "name": "com.mbridge.msdk.reward.player.MBRewardVideoActivity",
+    "facts": []
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3612,
+    "name": "com.mbridge.msdk.activity.MBCommonActivity",
+    "facts": [
+      "A: android:exported(0x01010010)=(type 0x12)0x0"
+    ]
+  },
+  {
+    "kind": "activity",
+    "xml_line": 3618,
+    "name": "com.mbridge.msdk.out.LoadingActivity",
+    "facts": []
+  }
+]

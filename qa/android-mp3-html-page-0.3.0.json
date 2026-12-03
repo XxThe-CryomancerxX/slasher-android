@@ -1,0 +1,18 @@
+{
+  "testedAt": "2026-10-29T12:06:53.042Z",
+  "source": "http://127.0.0.1:8767/html-media",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "running",
+    "completed"
+  ],
+  "outputBytes": 40751,
+  "outputFile": "qa/mp3-0.3.0/html-page/queue-conversion.mp3",
+  "buildVariant": "release",
+  "apkSha256": "8985d8a13b3f3125192de7ef640bb4e4cc1f8c5a0fb57b87123c3cd4bcb6f176",
+  "appVersion": "0.3.0"
+}

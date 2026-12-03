@@ -1,0 +1,38 @@
+{
+  "result": "PASS",
+  "checks": [
+    "Unicode title survives ID3v2.3",
+    "Artist preserved",
+    "Exactly one front-cover APIC",
+    "JPEG MIME retained",
+    "Exact supplied cover bytes embedded",
+    "All MPEG bytes identical after adding cover",
+    "Metadata replacement updates title",
+    "Rewriting does not duplicate pictures/tags",
+    "MPEG bytes identical after replacing existing tag",
+    "Cancellation cannot replace original file",
+    "Cancellation cleans private tag file",
+    "Stale task cannot replace original while copying MPEG frames",
+    "Stale task cleans private tag file while copying MPEG frames",
+    "Stale task cannot replace original while publishing tagged file",
+    "Stale task cleans private tag file while publishing tagged file",
+    "Malformed tag cannot damage original file",
+    "Malformed tag cleans private file",
+    "No metadata is a byte-preserving no-op",
+    "Independent libmpg123 decodes real audible 320 kbps output"
+  ],
+  "assertions": 19,
+  "sourceSha256": "5b8bc0ef2d4a9d9ed40faf4cc3af104754e1d39a3e6f7076c75e1fa7a121c43b",
+  "mpegSha256": "3b3a0ec05998cbe2a0cd36f86a1497394513f926fe6bd6a3166504ef2f1a8240",
+  "independentDecode": {
+    "file": "tagged.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitrateKbps": 320,
+    "id3Bytes": 1755,
+    "decodedDurationSeconds": 60.0294,
+    "rmsAmplitude": 3534.24,
+    "result": "PASS"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "androidCodeDecompiler": "unavailable",
+  "reason": "REA_JADX_MCP_JAR not configured for caller-supplied jadx-headless-mcp0.7.1",
+  "supportedWork": "REA APK inventory; provided screenshot visual analysis; native screenshot capture/PNGcomparison when runtime is available",
+  "reference": {
+    "path": "design/player-reference-0.9.0.png",
+    "sha256": "26c53283a84e539088759756b2cac9bf2fef0ddc06ce657bd8c62400fb0e94eb",
+    "dimensions": [
+      1440,
+      2918
+    ]
+  },
+  "scope": "Screenshot is user-provided visual evidence, not decompilation or proof of the original app implementation. Slasher0.8.0 APK is the shipped baseline, not the app that produced the reference.",
+  "finalRelease": {
+    "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+    "inventoryEvidence": "qa/rea-release-0.9.0-evidence.json",
+    "capture": {
+      "path": "qa/rea-player-0.9.0/screen.png",
+      "sha256": "c62da30d7437185076e94d08eec9b89736e2d1e2035636ccf4a02276f5af0c6b",
+      "bytes": 753974,
+      "width": 720,
+      "height": 1600,
+      "serial": "emulator-5558",
+      "foregroundActivity": "com.slasher.app/.PlayerActivity",
+      "limitation": "REA single-frame capture lacks independent artifact identity; installed APK pull/hash and resumed Activity corroborate context. No runtime behavior, frame-rate or semantic similarity score inferred from this single frame."
+    }
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "version": "0.9.0",
+  "checks": [
+    {
+      "name": "media_hash_before",
+      "result": "PASS",
+      "details": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "layout_portrait",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          280.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "layout_320dp",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          280.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "layout_landscape",
+      "result": "PASS",
+      "details": {
+        "close": [
+          48.0,
+          48.0
+        ],
+        "more": [
+          48.0,
+          48.0
+        ],
+        "shuffle": [
+          48.0,
+          48.0
+        ],
+        "previous": [
+          48.0,
+          48.0
+        ],
+        "play_pause": [
+          80.0,
+          80.0
+        ],
+        "next": [
+          48.0,
+          48.0
+        ],
+        "repeat": [
+          48.0,
+          48.0
+        ],
+        "seek": [
+          520.0,
+          48.0
+        ],
+        "lyrics": [
+          52.0,
+          48.0
+        ],
+        "share": [
+          48.0,
+          48.0
+        ],
+        "queue": [
+          48.0,
+          48.0
+        ],
+        "add_collection": [
+          48.0,
+          48.0
+        ]
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "native_play_pause_seek_clock",
+      "result": "PASS",
+      "details": {
+        "pausedSeconds": [
+          12,
+          12
+        ],
+        "playingSeconds": [
+          12,
+          14
+        ]
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "native_overflow_skip_speed",
+      "result": "PASS",
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "native_queue_shuffle_repeat_collection",
+      "result": "PASS",
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "background_media_clock_continues",
+      "result": "PASS",
+      "details": {
+        "beforeSeconds": 5,
+        "afterSeconds": 31
+      },
+      "apkSha256": "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+    },
+    {
+      "name": "installed_release_identity",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "details": {
+        "sha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+      }
+    },
+    {
+      "name": "lyrics_adjacent_motion_observed",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "details": {
+        "samples": 129,
+        "distinctActiveLines": [
+          "Nossa história segue devagar",
+          "Este verso é um teste original",
+          "A cidade respira em silêncio",
+          "Voltamos ao início da canção"
+        ],
+        "maximumDistinctYPositionsPerLine": 6,
+        "maximumDistinctYPositionsPerActiveLine": 2,
+        "observedPartialWithinRowMovement": true,
+        "activeLinePositions": {
+          "Nossa história segue devagar": [
+            299
+          ],
+          "Este verso é um teste original": [
+            287
+          ],
+          "A cidade respira em silêncio": [
+            287,
+            292
+          ],
+          "Voltamos ao início da canção": [
+            287,
+            292
+          ]
+        },
+        "activeLineHeights": {
+          "Nossa história segue devagar": 81,
+          "Este verso é um teste original": 81,
+          "A cidade respira em silêncio": 81,
+          "Voltamos ao início da canção": 81
+        }
+      }
+    },
+    {
+      "name": "lyrics_drag_interrupts_follow",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+    },
+    {
+      "name": "lyrics_explicit_follow_resumes",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+    },
+    {
+      "name": "lyrics_backward_seek",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+    },
+    {
+      "name": "lyrics_animators_disabled_still_follow",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "details": {
+        "samples": 70,
+        "distinctActiveLines": [
+          "O vento desenha outro caminho",
+          "A luz atravessa esta janela"
+        ],
+        "maximumDistinctYPositionsPerLine": 2,
+        "maximumDistinctYPositionsPerActiveLine": 1,
+        "observedPartialWithinRowMovement": false,
+        "activeLinePositions": {
+          "O vento desenha outro caminho": [
+            244
+          ],
+          "A luz atravessa esta janela": [
+            299
+          ]
+        },
+        "activeLineHeights": {
+          "O vento desenha outro caminho": 81,
+          "A luz atravessa esta janela": 81
+        }
+      }
+    },
+    {
+      "name": "rotation_during_lyrics_no_crash",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+    },
+    {
+      "name": "media_hash_after",
+      "result": "PASS",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "details": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      }
+    },
+    {
+      "name": "group_light",
+      "result": "FAIL",
+      "error": "{'error': 'java.lang.IllegalStateException: No active accessibility root'}",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 232, in main\n    elif group=='light':light_theme()\n                        ^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 139, in light_theme\n    launch();q.set_playing(False);capture('light-theme');assert req('player_artwork').get('content-desc')=='Capa do álbum';passed('light_theme_artwork_player')\n    ^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 86, in launch\n    q.until(lambda:node('player_play_pause') is not None and q.seconds('duration')>=50,'Native MediaPlayer prepared',60)\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 52, in until\n    value = check()\n            ^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 86, in <lambda>\n    q.until(lambda:node('player_play_pause') is not None and q.seconds('duration')>=50,'Native MediaPlayer prepared',60)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 64, in node\n    return next((n for n in (root if root is not None else hierarchy()).iter('node') if n.get('resource-id')==PACKAGE+':id/'+name),None)\n                                                           ^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 50, in hierarchy\n    root=ET.fromstring(request('snapshot')['xml'])\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 45, in request\n    if not result.get('ok'):raise RuntimeError(str(result))\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: {'error': 'java.lang.IllegalStateException: No active accessibility root'}\n"
+    }
+  ],
+  "evidence": {
+    "fixtureSource": "Original synthesized 60-second MP3s, 320 kbps, embedded artwork; original 3-second LRC intervals; no provider response.",
+    "mediaSha256_before": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    },
+    "lyrics-adjacent-motion": {
+      "samples": 129,
+      "distinctActiveLines": [
+        "Nossa história segue devagar",
+        "Este verso é um teste original",
+        "A cidade respira em silêncio",
+        "Voltamos ao início da canção"
+      ],
+      "maximumDistinctYPositionsPerLine": 6,
+      "maximumDistinctYPositionsPerActiveLine": 2,
+      "observedPartialWithinRowMovement": true,
+      "activeLinePositions": {
+        "Nossa história segue devagar": [
+          299
+        ],
+        "Este verso é um teste original": [
+          287
+        ],
+        "A cidade respira em silêncio": [
+          287,
+          292
+        ],
+        "Voltamos ao início da canção": [
+          287,
+          292
+        ]
+      },
+      "activeLineHeights": {
+        "Nossa história segue devagar": 81,
+        "Este verso é um teste original": 81,
+        "A cidade respira em silêncio": 81,
+        "Voltamos ao início da canção": 81
+      }
+    },
+    "lyrics-reduced-motion": {
+      "samples": 70,
+      "distinctActiveLines": [
+        "O vento desenha outro caminho",
+        "A luz atravessa esta janela"
+      ],
+      "maximumDistinctYPositionsPerLine": 2,
+      "maximumDistinctYPositionsPerActiveLine": 1,
+      "observedPartialWithinRowMovement": false,
+      "activeLinePositions": {
+        "O vento desenha outro caminho": [
+          244
+        ],
+        "A luz atravessa esta janela": [
+          299
+        ]
+      },
+      "activeLineHeights": {
+        "O vento desenha outro caminho": 81,
+        "A luz atravessa esta janela": 81
+      }
+    },
+    "mediaSha256_after": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    }
+  },
+  "limitations": [
+    "Software API26 emulator, no physical-device listening or hardware frame-rate claim.",
+    "Direct native launch; old bundled main WebView and public lyric-provider network lookup are outside this run."
+  ],
+  "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+  "serial": "emulator-5558",
+  "androidApi": "26",
+  "harnessRecoveries": [
+    {
+      "name": "group_layout",
+      "result": "FAIL",
+      "error": "{'error': 'java.lang.IllegalStateException: No active accessibility root'}"
+    },
+    {
+      "name": "group_controls",
+      "result": "FAIL",
+      "error": "Timed out: Native menu option Fechar",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 204, in main\n    elif group=='controls':controls()\n                           ^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 164, in controls\n    click('player_queue');assert 'Fila de reprodução · 2' in labels();q.tap_label('Fechar')\n                                                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 131, in tap_label\n    tap_node(until(find, 'Native menu option ' + label))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-player-smoke.py\", line 56, in until\n    raise AssertionError('Timed out: ' + label)\nAssertionError: Timed out: Native menu option Fechar\n"
+    }
+  ],
+  "result": "REVIEW",
+  "apkHistory": [
+    "98dea59d730d3d6384443f52e731fafd0010a218bbc6c8d3a19c2f03e65f99f9"
+  ],
+  "resolvedAppDefects": [
+    {
+      "name": "group_lyrics",
+      "result": "FAIL",
+      "error": "Observed intermediate native row positions within one active line",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 225, in main\n    elif group=='lyrics':lyrics()\n                         ^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-redesign-smoke.py\", line 193, in lyrics\n    assert sample['maximumDistinctYPositionsPerActiveLine']>=3,'Observed intermediate native row positions within one active line'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Observed intermediate native row positions within one active line\n",
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+    }
+  ]
+}

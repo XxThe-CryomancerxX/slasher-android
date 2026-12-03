@@ -1,0 +1,18 @@
+{
+  "testedAt": "2026-10-29T16:39:03.256Z",
+  "source": "http://127.0.0.1:8766/sample.wav",
+  "checks": [
+    "MP3 option identifies source separately from genuine output MIME",
+    "Queue finishes only after conversion; library exposes final MP3",
+    "Output is a new encoded file, not renamed RIFF/MP4 input"
+  ],
+  "states": [
+    "queued",
+    "completed"
+  ],
+  "outputBytes": 81502,
+  "outputFile": "qa/mp3-0.4.0/wave/queue-conversion.mp3",
+  "buildVariant": "release",
+  "apkSha256": "9f77a5d0d2bfe1696fbd64eec3f35d955cb4863d54823a31f9307c5244ccee9e",
+  "appVersion": "0.4.0"
+}

@@ -1,0 +1,29 @@
+{
+  "version": "0.5.0",
+  "versionCode": 5,
+  "buildVariant": "release",
+  "apkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "reports": {
+    "android-search-0.5.0.json": {
+      "checks": 8,
+      "passed": true
+    },
+    "android-speed-0.5.0.json": {
+      "checks": 5,
+      "passed": true
+    },
+    "android-speed-restart-0.5.0.json": {
+      "checks": 1,
+      "passed": true
+    },
+    "android-quality-0.5.0.json": {
+      "checks": 9,
+      "passed": true
+    },
+    "android-smoke-0.5.0.json": {
+      "checks": 8,
+      "passed": true
+    }
+  },
+  "runtimeChecks": 31
+}

@@ -1,0 +1,71 @@
+{
+  "appVersion": "0.6.0",
+  "downloads": [
+    {
+      "id": "0f594df3-fa75-49f1-907a-80857b444126",
+      "attempt": "d84056c0-9eea-4aa2-acb1-b601316abfc3",
+      "url": "http://127.0.0.1:8766/sample.wav",
+      "title": "Upgrade0.7.wav",
+      "mime": "audio/wav",
+      "formatMime": "",
+      "status": "completed",
+      "downloaded": 64044,
+      "total": 64044,
+      "createdAt": 1793705781271,
+      "reason": "",
+      "fileName": "0f594df3_Upgrade0.7.wav",
+      "downloadId": 1,
+      "uri": "content://com.slasher.app.files/0f594df3_Upgrade0.7.wav",
+      "downloadEngine": "android",
+      "fallbackReason": "range-not-supported",
+      "outputSize": 64044
+    }
+  ],
+  "library": [
+    {
+      "id": "0f594df3-fa75-49f1-907a-80857b444126",
+      "title": "Upgrade0.7.wav",
+      "uri": "content://com.slasher.app.files/0f594df3_Upgrade0.7.wav",
+      "mime": "audio/wav",
+      "size": 64044,
+      "addedAt": 1793705781271
+    },
+    {
+      "id": "file:player-audio-01.mp3",
+      "title": "player-audio-01.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793705575000
+    },
+    {
+      "id": "file:player-audio-02.mp3",
+      "title": "player-audio-02.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793705575000
+    },
+    {
+      "id": "file:player-video.mp4",
+      "title": "player-video.mp4",
+      "uri": "content://com.slasher.app.files/player-video.mp4",
+      "mime": "video/mp4",
+      "size": 1394234,
+      "addedAt": 1793705585000
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "pendingUrl": null,
+  "storage": {
+    "available": 5823942656,
+    "total": 6228115456
+  },
+  "mediaAccess": false,
+  "videoAccess": "none"
+}

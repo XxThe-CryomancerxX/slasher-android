@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "groups": {
+    "canonical_source_and_metadata": 23,
+    "protected_catalog_and_monthly_detail_bounds": 7,
+    "catalog_playlist_scope_and_persistence": 19,
+    "monthly_actual_time_scope_and_persistence": 13,
+    "month_boundaries_leap_dst_and_journal_recovery": 14,
+    "production_stream_selection": 7
+  },
+  "assertions": 83,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "app/src/main/java/com/slasher/app/OnlineAudioResolver.java": "9d159b70a1095c02a6b33ba99d22b6c4dfa8df91dcc1478a319556abf7ca9123",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "207231ec0d36d1998f4c17d83ed3be237ed34b3e9752626c7fab35a71c3ef5ce",
+    "app/src/main/java/com/slasher/app/ListeningHistory.java": "cbae3116a54ad9b227ff9f9e62faf1c48cbfcbb36a585dfd0f26167c3b0b7bee",
+    "app/src/main/java/com/slasher/app/MediaResolver.java": "824cd1c676795d11fc47d71ac0530d8d6697b38ccdb1651fe8a67868ebfd334e"
+  },
+  "scope": "Actual production sources against Android preferences/library stubs; NewPipe pinned production classes. No Android UI or full public media payload is downloaded."
+}

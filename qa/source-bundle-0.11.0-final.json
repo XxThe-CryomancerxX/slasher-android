@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "productionInputsMatched": 72,
+  "stagedSourceSha256": "434b29132453441446a1adbd94a82faeb980e37fb5c6cc0fac5164841dcf4259",
+  "stagingIsNotFinalDistribution": true,
+  "releaseApkSha256": "c4e037014bd0a196916025844e58499a3466183b8f5314337742754d82cd9659",
+  "rebuiltApkSha256": "70ceb81a3ba01a1382664f0337f9226616acbd74d977699f15b2577f3e522734",
+  "uncompressedEntriesMatched": 145,
+  "entryDifferences": [],
+  "wholeApkByteIdentical": false,
+  "cleanOfflineBuild": "PASS",
+  "scope": "Fresh extraction without project caches, build outputs, local properties or signing keys; shared Gradle dependency cache and external SDK/JDK used."
+}

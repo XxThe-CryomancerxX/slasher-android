@@ -1,0 +1,37 @@
+{
+  "testedAt": "2026-10-29T12:05:26.232Z",
+  "version": "0.2.0",
+  "buildVariant": "release",
+  "settings": {
+    "theme": "light",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "download": {
+    "id": "35cb2087-f6a7-4c74-aedb-d2e62d578129",
+    "attempt": "40cb6c5d-7048-4c36-8c89-39a4826c1c76",
+    "url": "http://127.0.0.1:8766/sample.wav",
+    "title": "Migra\u00e7\u00e3o Slasher 0.2.0.wav",
+    "mime": "audio/wav",
+    "formatMime": "",
+    "status": "completed",
+    "downloaded": 64044,
+    "total": 64044,
+    "createdAt": 1793275525815,
+    "reason": "",
+    "fileName": "35cb2087_Migra\u00e7\u00e3o Slasher 0.2.0.wav",
+    "downloadId": 9,
+    "uri": "content://com.slasher.app.files/35cb2087_Migra%C3%A7%C3%A3o%20Slasher%200.2.0.wav"
+  },
+  "libraryEntry": {
+    "id": "35cb2087-f6a7-4c74-aedb-d2e62d578129",
+    "title": "Migra\u00e7\u00e3o Slasher 0.2.0.wav",
+    "uri": "content://com.slasher.app.files/35cb2087_Migra%C3%A7%C3%A3o%20Slasher%200.2.0.wav",
+    "mime": "audio/wav",
+    "size": 64044,
+    "addedAt": 1793275525815
+  },
+  "apkSha256": "cfbcd189dc23f7a65452f6027e50410779b9a36108ecd9608b931857d2afc0e5",
+  "device": "isolated Android34 emulator5556"
+}

@@ -1,0 +1,80 @@
+{
+  "testedAt": "2026-10-30T11:27:53.026Z",
+  "device": "isolated Android34 emulator5556",
+  "buildVariant": "release",
+  "apkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "version": "0.5.0",
+  "fromVersion": "0.4.0",
+  "mainActivitySourceSha256": "0f20462d7ca5e11608898a7ae785cb59751d1472761c0843f94ede4c43fef268",
+  "checks": [
+    {
+      "name": "In-place release upgrade preserves saved settings, completed records, files and library URIs",
+      "result": "PASS"
+    },
+    {
+      "name": "Actual search form renders up to20 canonical YouTube videos without resolving streams, enqueuing or opening a remote page",
+      "result": "PASS"
+    },
+    {
+      "name": "Real Android WebView renders native-proxied thumbnails with general network loads disabled in the source",
+      "result": "PASS"
+    },
+    {
+      "name": "Copiar link writes the canonical clipboard URL without navigation, stream resolution or a new task",
+      "result": "PASS"
+    },
+    {
+      "name": "Baixar opens only the MP3/MP4 picker for the selected result, without a video page/player or premature task",
+      "result": "PASS"
+    },
+    {
+      "name": "Closing the picker retains search results and does not start a download",
+      "result": "PASS"
+    },
+    {
+      "name": "Selecting MP3 runs the real native transfer/conversion queue and publishes its completed file in the library",
+      "result": "PASS"
+    },
+    {
+      "name": "Independent libmpg123 decoder verifies audible19-second MPEG LayerIII output at320kbps",
+      "result": "PASS"
+    }
+  ],
+  "query": "jNQXAC9IVRw",
+  "resultCount": 20,
+  "thumbnail": {
+    "src": "https://slasher.local/thumbnail/jNQXAC9IVRw",
+    "width": 480,
+    "height": 270
+  },
+  "states": [
+    "queued",
+    "running",
+    "converting",
+    "completed"
+  ],
+  "clipboardUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "selectedFormat": {
+    "mime": "audio/mpeg",
+    "bitrate": 320,
+    "conversion": "mp3"
+  },
+  "completed": {
+    "id": "723c8085-bf22-401f-a0b0-95125cadbb4e",
+    "status": "completed",
+    "mime": "audio/mpeg",
+    "outputSize": 762240,
+    "conversionProgress": 100
+  },
+  "outputSha256": "a894dd305832ea699c8fc1f96fc7267958117126bdc3247724ae3409a431923a",
+  "independentDecode": {
+    "file": "search-result.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 19.056,
+    "rmsAmplitude": 1657.39,
+    "result": "PASS"
+  }
+}

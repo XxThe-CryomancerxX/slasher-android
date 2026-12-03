@@ -1,0 +1,15 @@
+{
+  "version": "0.8.0",
+  "apkSha256": "e8d9c76dcded2e2f986dd55b7be87bc25ef7019438aad92af553e1f67333e1e3",
+  "result": "VALIDATED_WITH_INFRASTRUCTURE_LIMITATION",
+  "nativeFeatureChecksPassed": 14,
+  "nativeFeatureChecksPlanned": 15,
+  "nativeFeatureReport": "qa/android-lyrics-0.8.0.json",
+  "nativeQueueRegression": "Not repeated for0.8.0 after emulator failure; previous0.7.0 evidence preserved",
+  "hostLyricsAssertions": 164,
+  "browserRegressionChecks": 183,
+  "browserResponsiveCases": 8,
+  "tasteInspectorFindings": 0,
+  "sourceRebuildReport": "qa/source-bundle-0.8.0-final.json",
+  "validation": "qa/VALIDATION-0.8.0.md"
+}

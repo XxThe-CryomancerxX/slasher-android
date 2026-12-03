@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="com.slasher.app" /></queries>
+    <application>
+        <provider android:name="com.slasher.app.fixtures.StorageFixtureControl" android:authorities="com.slasher.app.test.storage.control" android:exported="true" />
+        <provider android:name="com.slasher.app.fixtures.StorageDocumentsFixture"
+            android:authorities="com.slasher.app.test.storage"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+    </application>
+</manifest>

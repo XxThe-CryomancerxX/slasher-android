@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map>
+    <string name="history">[{"uri":"content:\/\/com.slasher.app.files\/player-audio-01.mp3","playCount":13,"lastPlayedAt":1793915946624},{"uri":"content:\/\/com.slasher.app.files\/player-audio-02.mp3","playCount":8,"lastPlayedAt":1793915859556}]</string>
+<string name="onlineTracks">[{"uri": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "title": "Me at the zoo", "artist": "jawed", "mime": "audio/*", "durationMs": 19000, "remote": true, "source": "youtube", "requiresNetwork": true, "artworkUrl": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg"}]</string><string name="collections">[{"id": "playlist-qa-online-010", "type": "playlist", "name": "Escuta online QA", "trackUris": ["https://www.youtube.com/watch?v=jNQXAC9IVRw", "content://com.slasher.app.files/player-audio-01.mp3"]}]</string></map>

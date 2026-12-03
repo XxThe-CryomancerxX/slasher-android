@@ -1,0 +1,92 @@
+{
+  "result": "PARTIAL",
+  "deterministic": "PASS",
+  "testedAt": "2026-10-29T12:00:14.756557011Z",
+  "assertions": 89,
+  "live": [
+    {
+      "result": "PASS",
+      "input": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+      "formats": 7,
+      "canonicalUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "httpStatus": 206,
+      "mime": "audio/mp4",
+      "title": "Me at the zoo",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/mp4"
+    },
+    {
+      "result": "PASS",
+      "input": "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+      "formats": 7,
+      "canonicalUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "httpStatus": 206,
+      "mime": "audio/mp4",
+      "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/mp4"
+    },
+    {
+      "result": "PASS",
+      "input": "https://teaganbear.bandcamp.com/track/just-for-the-halibut",
+      "formats": 1,
+      "canonicalUrl": "https://teaganbear.bandcamp.com/track/just-for-the-halibut",
+      "httpStatus": 206,
+      "mime": "audio/mpeg",
+      "title": "Just for the Halibut",
+      "extraction": "service",
+      "serviceName": "Bandcamp",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/mpeg"
+    },
+    {
+      "result": "PASS",
+      "input": "https://framatube.org/videos/watch/9c9de5e8-0a1e-484a-b099-e80766180a6d",
+      "formats": 6,
+      "canonicalUrl": "https://framatube.org/videos/watch/9c9de5e8-0a1e-484a-b099-e80766180a6d",
+      "httpStatus": 206,
+      "mime": "video/mp4",
+      "title": "What is PeerTube?",
+      "extraction": "service",
+      "serviceName": "PeerTube",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "video/mp4"
+    },
+    {
+      "result": "PASS",
+      "input": "https://media.ccc.de/v/36c3-10565-what_s_left_for_private_messaging",
+      "formats": 10,
+      "canonicalUrl": "https://media.ccc.de/v/36c3-10565-what_s_left_for_private_messaging",
+      "httpStatus": 206,
+      "mime": "audio/mpeg",
+      "title": "What's left for private messaging?",
+      "extraction": "service",
+      "serviceName": "media.ccc.de",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/mpeg"
+    },
+    {
+      "result": "PASS",
+      "input": "https://www.w3schools.com/html/html5_video.asp",
+      "formats": 3,
+      "canonicalUrl": "https://www.w3schools.com/html/html5_video.asp",
+      "httpStatus": 206,
+      "mime": "video/mp4",
+      "title": "HTML Video",
+      "extraction": "page",
+      "serviceName": "",
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "video/mp4"
+    },
+    {
+      "result": "unavailable",
+      "input": "https://soundcloud.com/wearecc/open-minds-ep-21-dr-beth-harris-and-dr-steven-zucker-of-smarthistory",
+      "code": "SOURCE_FAILURE",
+      "message": "A consulta à origem falhou. Confira a conexão e tente novamente; se persistir, informe o link e o erro ao suporte."
+    }
+  ]
+}

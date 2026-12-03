@@ -1,0 +1,155 @@
+{
+  "appVersion": "0.5.0",
+  "downloads": [
+    {
+      "id": "404bea73-e974-467c-881c-d8a870d8a90b",
+      "attempt": "ad682693-0f81-4a5e-b123-29f02467a610",
+      "url": "http://127.0.0.1:8766/sample.wav",
+      "title": "Upgrade0.5Fixture.wav",
+      "mime": "audio/wav",
+      "formatMime": "",
+      "status": "completed",
+      "downloaded": 64044,
+      "total": 64044,
+      "createdAt": 1793359232206,
+      "reason": "",
+      "fileName": "404bea73_Upgrade0.5Fixture.wav",
+      "downloadId": 1,
+      "uri": "content://com.slasher.app.files/404bea73_Upgrade0.5Fixture.wav",
+      "outputSize": 64044
+    },
+    {
+      "id": "723c8085-bf22-401f-a0b0-95125cadbb4e",
+      "attempt": "64d93890-b457-4276-b22f-21cbd0e2ce1f",
+      "url": "https://rr2---sn-mu0gcvcg-8j2l.googlevideo.com/videoplayback?expire=1793381257&ei=KX_kavjDEfuEobIPnIKSoAY&ip=177.52.105.183&id=o-ABkHWNrtaTUpVGXo_-VRlbRgqCvKLnbwLnmzFWlBMnkN&itag=251&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&cps=661&met=1793359657%2C&mh=VD&mm=18%2C29&mn=sn-mu0gcvcg-8j2l%2Csn-2obg05-co&ms=aub%2Crdu&mv=m&mvi=2&pcm2cms=yes&pl=24&rms=aub%2Caub&initcwndbps=2385500&bui=AZFAFb8HGN0uXZWDAkfbwc6WZ5DFMbadlzdDcG7SEF5g96UchkaSqHxMVQX7kxDEWlKvTD6O7P9w1HGA&spc=mpRQ_-mvFK8sz9rMLSNGSlf8wJ8pnmZ8wZd86eGL4HN6GfIu6ElG4Vpnf7uG&vprv=1&svpuc=1&mime=audio%2Fwebm&rqh=1&gir=yes&clen=252182&dur=19.021&lmt=1680501254853292&mt=1793359022&fvip=2&epbp=1&keepalive=yes&fexp=51565116%2C52184237%2C52240175%2C52271470&c=VISIONOS&txp=4530434&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&sig=AE0s2JYwRQIhAKvZhLBYl380efOqQ-2RnWqmaDNCqhgS73qQZp7cyJxTAiA5cQfQI0utHOm_SHbnvPLxUxIGOOUq6qnAEF5yBVCzXg%3D%3D&lsparams=cps%2Cmet%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpcm2cms%2Cpl%2Crms%2Cinitcwndbps&lsig=APaTxxMwRAIgKW8W9qzFM6B78bUlughk2g9-ODS4pNq8GRs4tAquru8CIE-tYd6I4i9w6lfBQy7Ojc9Ic62GIWLu_WFrnsLm6JNf&cpn=YVok08Dt9A3GiNgy",
+      "title": "Me at the zoo.mp3",
+      "mime": "audio/mpeg",
+      "formatMime": "audio/webm",
+      "status": "completed",
+      "downloaded": 252182,
+      "total": 252182,
+      "createdAt": 1793359658922,
+      "reason": "",
+      "fileName": "723c8085_Me at the zoo.mp3",
+      "downloadId": 0,
+      "uri": "content://com.slasher.app.files/723c8085_Me%20at%20the%20zoo.mp3",
+      "conversion": "mp3",
+      "sourceMime": "audio/webm",
+      "sourceFileName": ".723c8085-bf22-401f-a0b0-95125cadbb4e.source.webm",
+      "conversionProgress": 100,
+      "bitrate": 320,
+      "downloadEngine": "android",
+      "fallbackReason": "range-not-supported",
+      "sourceReady": true,
+      "outputSize": 762240,
+      "audioDownloadId": 0
+    },
+    {
+      "id": "3fc96521-a34c-4c60-b783-156a3d4d5c77",
+      "attempt": "70a6e5c8-4524-422b-983c-8f726dc9244e",
+      "url": "https://rr2---sn-mu0gcvcg-8j2l.googlevideo.com/videoplayback?expire=1793381368&ei=mH_kapPxGdL51sQPhM3a-Ag&ip=177.52.105.183&id=o-AF3niP6n3VfhLUPC-D1jNEGxguwp8DOL3IENvgAeAPgg&itag=160&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&cps=701&met=1793359768%2C&mh=VD&mm=18%2C29&mn=sn-mu0gcvcg-8j2l%2Csn-2obg05-co&ms=aub%2Crdu&mv=m&mvi=2&pl=24&rms=aub%2Caub&initcwndbps=2385500&bui=AZFAFb8y7Y_QlLPhy7d09dcQs_jFcIkgj31WoeTrGSYZzjibpaRTpd_qHNW4m_0cCu0vEbtK6Izzq2ed&spc=mpRQ_2FjHGbEknV8RlqNAe408Z82hmdhwco1D_8mTzD9XCcM88nFkCN4RBWy&vprv=1&svpuc=1&mime=video%2Fmp4&rqh=1&gir=yes&clen=195278&dur=18.933&lmt=1767107062625137&mt=1793359022&fvip=2&epbp=1&keepalive=yes&fexp=51565116%2C52184237%2C52271469&c=VISIONOS&txp=4530534&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&sig=AE0s2JYwRAIgawDydphUYZ4cFp2tjCgx-8dlEXSGjiWu1ffV_CbXaC0CICqNPMgceVcvT9Fpp2v1uWucgZW1N3xVWGO7SZ7yN5PE&lsparams=cps%2Cmet%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpl%2Crms%2Cinitcwndbps&lsig=APaTxxMwRAIgUA8U5nzkkSH_AM_A2Xz4IFzLRjKwx035UdWby8Tu_00CIH9fbOYFLsDKxdwWs6rh-7vXUR77FgXSRv41HmOoN3HY&cpn=akdnxPzYZiH7HBxM",
+      "title": "SlasherLiveQuality.mp4",
+      "mime": "video/mp4",
+      "formatMime": "video/mp4",
+      "status": "completed",
+      "downloaded": 504566,
+      "total": 504566,
+      "createdAt": 1793359769769,
+      "reason": "",
+      "fileName": "3fc96521_SlasherLiveQuality.mp4",
+      "downloadId": 0,
+      "uri": "content://com.slasher.app.files/3fc96521_SlasherLiveQuality.mp4",
+      "conversion": "mp4",
+      "sourceMime": "video/mp4",
+      "sourceFileName": ".3fc96521-a34c-4c60-b783-156a3d4d5c77.source.mp4",
+      "conversionProgress": 100,
+      "audioUrl": "https://rr2---sn-mu0gcvcg-8j2l.googlevideo.com/videoplayback?expire=1793381368&ei=mH_kapPxGdL51sQPhM3a-Ag&ip=177.52.105.183&id=o-AF3niP6n3VfhLUPC-D1jNEGxguwp8DOL3IENvgAeAPgg&itag=140&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&cps=701&met=1793359768%2C&mh=VD&mm=18%2C29&mn=sn-mu0gcvcg-8j2l%2Csn-2obg05-co&ms=aub%2Crdu&mv=m&mvi=2&pl=24&rms=aub%2Caub&initcwndbps=2385500&bui=AZFAFb8y7Y_QlLPhy7d09dcQs_jFcIkgj31WoeTrGSYZzjibpaRTpd_qHNW4m_0cCu0vEbtK6Izzq2ed&spc=mpRQ_2FjHGbEknV8RlqNAe408Z82hmdhwco1D_8mTzD9XCcM88nFkCN4RBWy&vprv=1&svpuc=1&mime=audio%2Fmp4&rqh=1&gir=yes&clen=309288&dur=19.063&lmt=1767107011597808&mt=1793359022&fvip=2&epbp=1&keepalive=yes&fexp=51565116%2C52184237%2C52271469&c=VISIONOS&txp=4530534&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&sig=AE0s2JYwRgIhAPpUXyPP1TPV891PQrJpUT45aCg_gKzz7fjqL0Ibn1gkAiEA9JRx9nQ_CbnEWBWaiyR0Qy-SOd_WGbZ9HznjgP0sKhw%3D&lsparams=cps%2Cmet%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpl%2Crms%2Cinitcwndbps&lsig=APaTxxMwRAIgUA8U5nzkkSH_AM_A2Xz4IFzLRjKwx035UdWby8Tu_00CIH9fbOYFLsDKxdwWs6rh-7vXUR77FgXSRv41HmOoN3HY&cpn=akdnxPzYZiH7HBxM",
+      "audioMime": "audio/mp4",
+      "audioSourceFileName": ".3fc96521-a34c-4c60-b783-156a3d4d5c77.audio.m4a",
+      "audioDownloadId": 0,
+      "audioReady": true,
+      "mergeProgress": 100,
+      "height": 144,
+      "width": 192,
+      "qualityHeight": 144,
+      "fps": 15,
+      "videoBitrate": 83327,
+      "audioBitrate": 130171,
+      "downloadEngine": "android",
+      "fallbackReason": "range-not-supported",
+      "sourceReady": true,
+      "outputSize": 506151
+    }
+  ],
+  "library": [
+    {
+      "id": "3fc96521-a34c-4c60-b783-156a3d4d5c77",
+      "title": "SlasherLiveQuality.mp4",
+      "uri": "content://com.slasher.app.files/3fc96521_SlasherLiveQuality.mp4",
+      "mime": "video/mp4",
+      "size": 506151,
+      "addedAt": 1793359769769
+    },
+    {
+      "id": "723c8085-bf22-401f-a0b0-95125cadbb4e",
+      "title": "Me at the zoo.mp3",
+      "uri": "content://com.slasher.app.files/723c8085_Me%20at%20the%20zoo.mp3",
+      "mime": "audio/mpeg",
+      "size": 762240,
+      "addedAt": 1793359658922
+    },
+    {
+      "id": "404bea73-e974-467c-881c-d8a870d8a90b",
+      "title": "Upgrade0.5Fixture.wav",
+      "uri": "content://com.slasher.app.files/404bea73_Upgrade0.5Fixture.wav",
+      "mime": "audio/wav",
+      "size": 64044,
+      "addedAt": 1793359232206
+    },
+    {
+      "id": "file:player-audio-01.mp3",
+      "title": "player-audio-01.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793360908000
+    },
+    {
+      "id": "file:player-audio-02.mp3",
+      "title": "player-audio-02.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793360908000
+    },
+    {
+      "id": "file:player-video.mp4",
+      "title": "player-video.mp4",
+      "uri": "content://com.slasher.app.files/player-video.mp4",
+      "mime": "video/mp4",
+      "size": 1394234,
+      "addedAt": 1793361300000
+    },
+    {
+      "id": "file:6f5ceae3_Quality1080p60.mp4",
+      "title": "6f5ceae3_Quality1080p60.mp4",
+      "uri": "content://com.slasher.app.files/6f5ceae3_Quality1080p60.mp4",
+      "mime": "video/mp4",
+      "size": 135464,
+      "addedAt": 1793359764273
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "pendingUrl": null,
+  "storage": {
+    "available": 5816193024,
+    "total": 6228115456
+  },
+  "mediaAccess": false,
+  "videoAccess": "none"
+}

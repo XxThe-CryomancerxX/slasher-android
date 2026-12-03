@@ -1,0 +1,1 @@
+MP4: width=1920 height=1080 fps=60.00002033898995 videoSamples=60 audioSamples=43 bytes=135464

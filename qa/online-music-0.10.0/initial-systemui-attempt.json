@@ -1,0 +1,58 @@
+{
+  "version": "0.10.0",
+  "checks": [
+    {
+      "name": "preserved_09_upgrade_baseline",
+      "result": "PASS",
+      "apkSha256": null,
+      "details": {
+        "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7"
+      }
+    },
+    {
+      "name": "installed_final_release_identity",
+      "result": "PASS",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393"
+    },
+    {
+      "name": "group_local",
+      "result": "FAIL",
+      "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+      "error": "Native player visible: None",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 171, in main\n    for group in ARGS.groups.split(','):\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 122, in local\n    capture(name);passed('layout_'+name,bounds)\n    ^^^^^^^^^^^^^^^^^^^\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 107, in launch\n    until(lambda:m.node('player_play_pause') is not None,'Native player visible',90)\n  File \"/home/gabrielcamargo/Projetos/teste2/slasher/scripts/android-online-music-smoke.py\", line 45, in until\n    raise AssertionError(label+': '+str(last))\nAssertionError: Native player visible: None\n"
+    }
+  ],
+  "evidence": {
+    "mediaHashes_before": {
+      "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+      "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+    },
+    "baseline": {
+      "apkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+      "media": {
+        "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+        "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      },
+      "downloads": [
+        "player-audio-01.mp3",
+        "player-audio-02.mp3"
+      ],
+      "history": {
+        "listenedMs": 0,
+        "plays": 0,
+        "months": {}
+      }
+    }
+  },
+  "limitations": [
+    "Software API26 emulator; no physical-device listening/frame-rate claim.",
+    "Direct native Views; old main WebView is outside this run.",
+    "AOSP image has no GMS; interactive Google login is not tested or simulated.",
+    "Live streaming fixture is a public nineteen-second source; no audio recording is retained."
+  ],
+  "result": "REVIEW",
+  "stage": "Final APK installed; integration checks in progress",
+  "apkSha256": "4843449cee2d4334462bbde21bb982e7f5a4d42c66f372d180dd93eadebb1393",
+  "serial": "emulator-5558",
+  "androidApi": "26"
+}

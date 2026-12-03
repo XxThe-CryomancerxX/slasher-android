@@ -1,0 +1,202 @@
+{
+  "testedAt": "2026-10-30T11:28:36.954Z",
+  "buildVariant": "release",
+  "apkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "version": "0.5.0",
+  "checks": [
+    {
+      "name": "Four validated concurrent ranges publish a byte-identical 6 MiB MP4",
+      "result": "PASS"
+    },
+    {
+      "name": "A server ignoring Range falls back to Android and preserves all original bytes",
+      "result": "PASS"
+    },
+    {
+      "name": "Cancellation interrupts workers, removes private parts, and cannot publish a final file",
+      "result": "PASS"
+    },
+    {
+      "name": "Parallel transfer completes with activity paused and verification uses persisted state only",
+      "result": "PASS"
+    },
+    {
+      "name": "Both accelerated components merge to real 1080p60 with identical compressed video/audio samples and timestamps",
+      "result": "PASS"
+    }
+  ],
+  "fixtureBytes": 6291456,
+  "fixtureSha256": "8f39cb8efcbd258f4069809923b66457d0c388883e1e72c1702f04b3688a8e73",
+  "parallelMs": 2621,
+  "fallbackMs": 9837,
+  "note": "Per-connection local throttle; timings include OS scheduling and do not predict Internet speed.",
+  "stats": {
+    "active": 0,
+    "peak": 8,
+    "requests": [
+      {
+        "path": "/fast.mp4",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 206
+      },
+      {
+        "path": "/fast.mp4",
+        "range": "bytes=0-1572863",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/fast.mp4",
+        "range": "bytes=1572864-3145727",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/fast.mp4",
+        "range": "bytes=3145728-4718591",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/fast.mp4",
+        "range": "bytes=4718592-6291455",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/fallback.mp4",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 200
+      },
+      {
+        "path": "/fallback.mp4",
+        "range": "",
+        "ifRange": null,
+        "status": 200
+      },
+      {
+        "path": "/cancel.mp4",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 206
+      },
+      {
+        "path": "/cancel.mp4",
+        "range": "bytes=0-1572863",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/cancel.mp4",
+        "range": "bytes=3145728-4718591",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/cancel.mp4",
+        "range": "bytes=1572864-3145727",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/cancel.mp4",
+        "range": "bytes=4718592-6291455",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/background.mp4",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 206
+      },
+      {
+        "path": "/background.mp4",
+        "range": "bytes=0-1572863",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/background.mp4",
+        "range": "bytes=1572864-3145727",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/background.mp4",
+        "range": "bytes=4718592-6291455",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/background.mp4",
+        "range": "bytes=3145728-4718591",
+        "ifRange": "\"slasher-generated-merged.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/video.mp4",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 206
+      },
+      {
+        "path": "/audio.m4a",
+        "range": "bytes=0-0",
+        "ifRange": null,
+        "status": 206
+      },
+      {
+        "path": "/video.mp4",
+        "range": "bytes=4718592-6291455",
+        "ifRange": "\"slasher-generated-video.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/video.mp4",
+        "range": "bytes=0-1572863",
+        "ifRange": "\"slasher-generated-video.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/video.mp4",
+        "range": "bytes=3145728-4718591",
+        "ifRange": "\"slasher-generated-video.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/video.mp4",
+        "range": "bytes=1572864-3145727",
+        "ifRange": "\"slasher-generated-video.mp4-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/audio.m4a",
+        "range": "bytes=0-1572863",
+        "ifRange": "\"slasher-generated-audio.m4a-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/audio.m4a",
+        "range": "bytes=1572864-3145727",
+        "ifRange": "\"slasher-generated-audio.m4a-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/audio.m4a",
+        "range": "bytes=4718592-6291455",
+        "ifRange": "\"slasher-generated-audio.m4a-v1\"",
+        "status": 206
+      },
+      {
+        "path": "/audio.m4a",
+        "range": "bytes=3145728-4718591",
+        "ifRange": "\"slasher-generated-audio.m4a-v1\"",
+        "status": 206
+      }
+    ]
+  },
+  "counterNote": "The server peak counts handlers, including their final sleep after all bytes were sent and canceled peers awaiting a closed socket. It can exceed the four active client range workers at transfer boundaries."
+}

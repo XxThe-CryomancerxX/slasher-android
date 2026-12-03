@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "groups": {
+    "storage_failure_rollback_and_unconfigured_guest": 8,
+    "verified_profile_minimization": 6,
+    "signature_algorithm_key_and_token_integrity": 15,
+    "signed_claims_and_replay_binding": 23,
+    "actual_account_catalog_and_monthly_isolation": 20
+  },
+  "assertions": 72,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "app/src/main/java/com/slasher/app/GoogleTokenVerifier.java": "3aaca4ee53d41e331054b1699987ba55ee83d14797f49ea88c90042e4137075b",
+    "app/src/main/java/com/slasher/app/AccountStore.java": "6a5fef0ee53d1bd5bf7b2fd8ad737fedf508635322bfc64502ad99c67b3c3e27",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "6f44c6c0cecc1907e58ec6430f51e10dadf165d0cb23481a2f3a40a89663d7da",
+    "app/src/main/java/com/slasher/app/ListeningHistory.java": "cbae3116a54ad9b227ff9f9e62faf1c48cbfcbb36a585dfd0f26167c3b0b7bee"
+  },
+  "testedAtUtc": "2026-11-05T16:52:27.808921+00:00",
+  "scope": "Actual token verifier, account store, catalog and monthly aggregator with generated RSA/JWKS and Android preferences/library stubs. No Google account, Google network call, native picker or cloud-sync claim."
+}

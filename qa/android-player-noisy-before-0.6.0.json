@@ -1,0 +1,12 @@
+{
+  "testedAt": "2026-10-30T16:30:31Z",
+  "version": "0.6.0",
+  "apkSha256": "0af0c0ae1fe0aaeb39a68bf7eeab91e0c6d797017436031a8e2ba716b5a6800d",
+  "device": "isolated Android34 emulator5556",
+  "result": "BUG_REPRODUCED",
+  "beforeHomePlaying": true,
+  "broadcast": "Broadcasting: Intent { act=android.media.AUDIO_BECOMING_NOISY flg=0x400000 pkg=com.slasher.app }\nBroadcast completed: result=0",
+  "returnedAction": "Pausar",
+  "positionBeforeHome": 8,
+  "positionAfterReturn": 14
+}

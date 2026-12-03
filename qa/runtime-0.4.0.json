@@ -1,0 +1,62 @@
+{
+  "testedAt": "2026-10-29T16:41:04.477981+00:00",
+  "device": "isolated Android14/API34 emulator5556",
+  "buildVariant": "release",
+  "appVersion": "0.4.0",
+  "apkSha256": "9f77a5d0d2bfe1696fbd64eec3f35d955cb4863d54823a31f9307c5244ccee9e",
+  "result": "PASS",
+  "qualityIntegrationChecks": 9,
+  "coreIntegrationChecks": 8,
+  "mp3Cases": [
+    "wave",
+    "backgroundAAC",
+    "YouTubeOpus"
+  ],
+  "mp4Cases": [
+    "generated1080p60AVCplusAACQueueWithExactPacketAndTimestampComparison",
+    "publicYouTubeAdaptive144p15plusAAC"
+  ],
+  "mp4Failures": [
+    "audioHTTP404StopsVideoPeer",
+    "cancelStopsBothComponentsNoFinal",
+    "invalidAACRetainsSourcesAndRetryReusesDownloads"
+  ],
+  "qualityLimits": [
+    "No physical device used",
+    "1080p60 queue fixture uses generated original AVC/AAC media; public BBB1080p60 verified by metadata and bounded component bytes, not a full ten-minute download",
+    "MP3 output320kbps does not restore quality missing from original160kbpsOpus",
+    "Only standard320kbps MP3 encoding is claimed; original MP3 may be preserved without re-encoding"
+  ],
+  "mp3Independent": {
+    "wave": {
+      "bytes": 81502,
+      "sampleRate": 44100,
+      "channels": 1,
+      "bitrateKbps": 320,
+      "durationSeconds": 2.0376
+    },
+    "backgroundAAC": {
+      "bytes": 81502,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bitrateKbps": 320,
+      "durationSeconds": 2.0376
+    },
+    "YouTubeOpus": {
+      "bytes": 762240,
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitrateKbps": 320,
+      "durationSeconds": 19.056
+    }
+  },
+  "evidence": [
+    "android-quality-0.4.0.json",
+    "android-smoke-0.4.0.json",
+    "mp4-queue-independent-0.4.0.txt",
+    "android-mp3-wave-0.4.0.json",
+    "android-mp3-background-0.4.0.json",
+    "android-mp3-youtube-0.4.0.json",
+    "mp3-youtube-independent-0.4.0.txt"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "0.9.0",
+  "releaseApkSha256": "ce3d628c5794e0bacec8aec2a2562268343cc6e400858ee0c1c7e5cef0c527e7",
+  "sourceSha256": {
+    "app/build.gradle": "0b90b216af7a200416ae92e6a7bd0b837ab841156eb3ddd8f09bfc1996c857eb",
+    "app/src/main/java/com/slasher/app/RangeDownloader.java": "bbcd29634a28d47d7d87f470a9d025d47e457e4cdbce1e309514c6fedf6f976a",
+    "app/src/main/java/com/slasher/app/DownloadRepository.java": "9d5e7b794de770d74ca8182cb055b6c7476419b9195c0f8b297f06f4387c3136",
+    "app/src/main/java/com/slasher/app/LyricsPanel.java": "0a18a883ffa3e7e7f8486d21a0d36d3931387da0abbce7958ab8c1c2a37d331e",
+    "app/src/main/java/com/slasher/app/LyricsFollowMotion.java": "6911686f656c337a43ed9222d7c9f32bc85deee21790d66a286e84dea14c0777",
+    "app/src/main/java/com/slasher/app/LyricsDocument.java": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f",
+    "app/src/main/java/com/slasher/app/PlayerUi.java": "3d7b3272efa1b4b689e424632e2e148a85199b411f3562be7b00a8ae236b080e",
+    "app/src/main/java/com/slasher/app/PlayerActivity.java": "2c3ee4ee634e31788d6a734d3965a92639a688816ad9ec1e80738ff6a7d1297e",
+    "app/src/main/java/com/slasher/app/ArtworkBackdrop.java": "b07ac2183b4982ae95167cbaf5e7ca94919ac3ab87652204d3af8709aa2311da",
+    "app/src/main/java/com/slasher/app/PlaybackEngine.java": "9884fe56d790041206f39310cfbfcde8349c24f9b8352d334b93bac103326c57",
+    "app/src/main/res/values/player_ids.xml": "62761b54cc1c8548c2a3e56f6b74386b88bf1e6cc3d14da73993c93677077109",
+    "app/src/main/assets/app.js": "49c9e4e3d148ed6fb6f67a387e49e51a2bb14b2427e0f40424465c8ee37a10be",
+    "app/src/main/assets/index.html": "a358ec96519f5e046b9b0d13d56db247f7943c084c6778e79101f8eb72528222"
+  }
+}

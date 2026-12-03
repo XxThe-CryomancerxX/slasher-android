@@ -1,0 +1,125 @@
+{
+  "testedAt": "2026-10-30T16:33:57Z",
+  "device": "isolated Android34 emulator5556",
+  "version": "0.6.0",
+  "buildVariant": "release",
+  "apkSha256": "88a80c08ada40f05f0e2c75ab62f31b5f4de7db4f9e45bd4158bee3c172f3574",
+  "checks": [
+    {
+      "name": "In-place upgrade preserves saved settings, completed records/files and library entries",
+      "result": "PASS"
+    },
+    {
+      "name": "Exact nondebuggable release APK discovers genuine generated local MP3/MP4 fixtures in its authorized library",
+      "result": "PASS"
+    },
+    {
+      "name": "Native music screen reads embedded title/artist/album artwork and a real60-second MP3 duration",
+      "result": "PASS"
+    },
+    {
+      "name": "Play advances actual media time; Pause holds it stationary",
+      "result": "PASS"
+    },
+    {
+      "name": "Native seek bar and both10-second skip buttons change the real paused media position",
+      "result": "PASS"
+    },
+    {
+      "name": "Speed selection applies2x playback and observed time advances accordingly",
+      "result": "PASS"
+    },
+    {
+      "name": "Returning from Home preserves a manually paused track and position",
+      "result": "PASS"
+    },
+    {
+      "name": "Music landscape layout retains metadata, paused state and media position across rotation",
+      "result": "PASS"
+    },
+    {
+      "name": "Next and Previous navigate actual library queue entries",
+      "result": "PASS"
+    },
+    {
+      "name": "Repeat loops the selected real track at its end and can be disabled",
+      "result": "PASS"
+    },
+    {
+      "name": "Removed queued content shows a recoverable error; Retry plays the restored file without crashing",
+      "result": "PASS"
+    },
+    {
+      "name": "Real AVC/AAC video plays and seeks; fullscreen, fit and Back preserve native navigation",
+      "result": "PASS"
+    },
+    {
+      "name": "Closing both playback modes returns to MainActivity without a process restart or active player audio focus",
+      "result": "PASS"
+    }
+  ],
+  "evidence": {
+    "playPauseSeconds": {
+      "before": 4,
+      "playing": 8,
+      "paused": 11
+    },
+    "seekSeconds": {
+      "seek": 20,
+      "plus10": 30,
+      "minus10": 20
+    },
+    "doubleSpeedSeconds": {
+      "before": 5,
+      "after": 13
+    },
+    "queueNavigation": {
+      "from": "Maré de teste",
+      "direction": "next",
+      "neighbor": "Segunda faixa",
+      "returned": "Maré de teste"
+    },
+    "repeatPositionSeconds": 5,
+    "videoProgressSeconds": {
+      "before": 14,
+      "after": 20
+    },
+    "activeAudioFocusEntriesAfterClose": []
+  },
+  "fixtures": {
+    "generatedAt": "2026-10-30T11:48:30.781021+00:00",
+    "durationSeconds": 60,
+    "audioBitrateKbps": 320,
+    "titles": [
+      "Maré de teste",
+      "Segunda faixa"
+    ],
+    "artist": "Slasher QA",
+    "album": "Reprodução local",
+    "artwork": "400x400 original geometric PNG",
+    "video": "320x180 AVC24fps + stereoAAC128kbps",
+    "deviceGenerated": true,
+    "files": {
+      "AndroidPlayerFixtures.jar": {
+        "bytes": 7342,
+        "sha256": "037ba8e7111adea03ab0e5b1ee258481ed8c31f7d4107dab113ca916ee2ec760"
+      },
+      "album-cover.png": {
+        "bytes": 3263,
+        "sha256": "1809b52abe2881aa08d118920202b5a90f5092c695b2756ab712c297733dce4e"
+      },
+      "player-audio-01.mp3": {
+        "bytes": 2404588,
+        "sha256": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24"
+      },
+      "player-audio-02.mp3": {
+        "bytes": 2404588,
+        "sha256": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      },
+      "player-video.mp4": {
+        "bytes": 1394234,
+        "sha256": "a9922c600b340b57818da3a50deb682479195e97bf6b9fd1f87db24ef24ab6ca"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "fixtureLyrics": "Original text written for this regression; no public provider lyrics",
+  "groups": {
+    "deferred_queue_fairness": 4,
+    "durable_cache_and_edit_validation": 24,
+    "online_lyrics_without_download": 4,
+    "automatic_policy_and_stopped_jobs": 12,
+    "network_bounds_and_backoff": 12,
+    "manual_replacement_and_failure_preservation": 19,
+    "http_plain_instrumental_search_and_no_match": 18,
+    "lrc_parsing_and_actual_clock": 27,
+    "conservative_matching_and_provider_boundary": 19,
+    "download_metadata_recovery_and_write_failure": 10,
+    "metadata_cleanup_without_version_guessing": 9,
+    "pending_capacity_and_idempotence": 5,
+    "inflight_manual_race": 5
+  },
+  "testedAt": "2026-11-05T16:48:43.246884064Z",
+  "assertions": 168,
+  "networkRequests": 25,
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/LyricsDocument.java": "5a22dc702ab88937f8fc7012e7cca76abf27ba2ecc405f1f31885d14a720af7f",
+    "app/src/main/java/com/slasher/app/LyricsRepository.java": "a020a440a8662559d9bfa14ca2f4c295f82168ca72470bc657d8b773a9086610",
+    "app/src/main/java/com/slasher/app/OnlineTrack.java": "73d10475887f84c04cd602fd46bfab82d5c57740b8680495e6095dec1c4063d7",
+    "scripts/lyrics-regression.py": "794787feef31faaec121255228b250b94501c8eef3643cc01a8e0229e3870832"
+  }
+}

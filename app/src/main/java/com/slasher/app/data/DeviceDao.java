@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.slasher.app.data;
+import androidx.room.*;
+import java.util.List;
+@Dao
+public interface DeviceDao {
+    @Upsert void putMedia(MediaFileRow row);
+    @Query("SELECT * FROM media_files WHERE trackKey=:key ORDER BY verifiedAt DESC,id") List<MediaFileRow> variants(String key);
+    @Query("SELECT COUNT(*) FROM media_files WHERE trackKey=:key AND availableOffline=1") int localVariantCount(String key);
+    @Query("SELECT sha256 FROM media_files WHERE uri IN (:uris) AND sha256 != ''") List<String> hashesForUris(List<String> uris);
+    @Query("SELECT * FROM media_files WHERE uri=:uri LIMIT 1") MediaFileRow mediaByUri(String uri);
+    @Query("SELECT * FROM media_files ORDER BY verifiedAt DESC,id LIMIT :limit OFFSET :offset") List<MediaFileRow> mediaPage(int offset,int limit);
+    @Query("SELECT * FROM media_files WHERE sha256=:hash ORDER BY id") List<MediaFileRow> matchingHash(String hash);
+    @Query("DELETE FROM media_files WHERE uri=:uri") void removeMediaReference(String uri);
+    @Upsert void putJob(DownloadRow row);
+    @Query("SELECT * FROM download_jobs WHERE id=:id LIMIT 1") DownloadRow job(String id);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope=:scope ORDER BY createdAt,id LIMIT :limit OFFSET :offset") List<DownloadRow> jobs(String scope,int offset,int limit);
+    @Query("SELECT * FROM download_jobs WHERE state IN ('queued','running','paused','converting','exporting') ORDER BY createdAt,id") List<DownloadRow> recoverableJobs();
+    @Query("SELECT * FROM download_jobs ORDER BY createdAt,id") List<DownloadRow> allJobs();
+    @Query("SELECT * FROM download_jobs WHERE ownerScope=:scope OR ownerScope='device:legacy' ORDER BY createdAt DESC,id LIMIT :limit OFFSET :offset") List<DownloadRow> jobPage(String scope,int offset,int limit);
+    @Query("SELECT COUNT(*) FROM download_jobs WHERE ownerScope=:scope OR ownerScope='device:legacy'") int jobCount(String scope);
+    @Query("DELETE FROM download_jobs WHERE id=:id") void removeJob(String id);
+    @Query("DELETE FROM download_chunks WHERE id=:id") void removeChunk(String id);
+    @Upsert void putChunk(ChunkRow row);
+    @Query("SELECT * FROM download_chunks WHERE jobId=:jobId ORDER BY startByte") List<ChunkRow> chunks(String jobId);
+    @Query("DELETE FROM download_chunks WHERE jobId=:jobId") void clearChunks(String jobId);
+    @Upsert void putPin(OfflinePinRow row);
+    @Upsert void putPinMember(OfflineMemberRow row);
+    @Query("SELECT * FROM offline_pins WHERE id=:id") OfflinePinRow pin(String id);
+    @Query("SELECT * FROM offline_pins WHERE ownerScope=:scope AND pinned=1 ORDER BY id LIMIT :limit OFFSET :offset") List<OfflinePinRow> pinned(String scope,int offset,int limit);
+    @Query("SELECT * FROM offline_members WHERE pinId=:id ORDER BY rank,trackKey LIMIT :limit OFFSET :offset") List<OfflineMemberRow> pinMembers(String id,int offset,int limit);
+    @Query("SELECT * FROM offline_members WHERE pinId=:id AND trackKey=:key") OfflineMemberRow pinMember(String id,String key);
+    @Query("SELECT * FROM offline_members WHERE pinId=:id AND generation!=:generation ORDER BY trackKey LIMIT :limit") List<OfflineMemberRow> stalePinMembers(String id,long generation,int limit);
+    @Query("DELETE FROM offline_members WHERE pinId=:id AND trackKey=:key") void removePinMember(String id,String key);
+    @Query("DELETE FROM offline_members WHERE pinId=:id AND generation!=:generation") void clearStalePinMembers(String id,long generation);
+    @Query("SELECT COUNT(*) FROM offline_members m JOIN offline_pins p ON p.id=m.pinId WHERE m.jobId=:job AND p.pinned=1") int pinnedJobReferences(String job);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope=:scope AND trackKey=:key AND state IN ('queued','running','paused','converting','merging','exporting') ORDER BY createdAt DESC,id LIMIT 1") DownloadRow activeTrackJob(String scope,String key);
+    @Query("SELECT COUNT(*) AS totalCount, COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM media_files f WHERE f.trackKey=m.trackKey AND f.availableOffline=1) THEN 1 ELSE 0 END),0) AS savedCount, COALESCE(SUM(CASE WHEN NOT EXISTS(SELECT 1 FROM media_files f WHERE f.trackKey=m.trackKey AND f.availableOffline=1) AND (m.error!='' OR j.state IN ('failed','canceled')) THEN 1 ELSE 0 END),0) AS failedCount, COALESCE(SUM(CASE WHEN NOT EXISTS(SELECT 1 FROM media_files f WHERE f.trackKey=m.trackKey AND f.availableOffline=1) AND m.durationMs>0 THEN m.durationMs*40 ELSE 0 END),0) AS estimatedOutputBytes, COALESCE(SUM(CASE WHEN NOT EXISTS(SELECT 1 FROM media_files f WHERE f.trackKey=m.trackKey AND f.availableOffline=1) AND m.durationMs<=0 THEN 1 ELSE 0 END),0) AS unknownSizeCount FROM offline_members m LEFT JOIN download_jobs j ON j.id=m.jobId WHERE m.pinId=:id") OfflineTotals pinTotals(String id);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope!='device:exports' AND state IN ('queued','running','paused') AND instr(payload,'\"userPaused\":true')=0 AND (instr(payload,'\"downloadEngine\":\"probe\"')>0 OR instr(payload,'\"downloadEngine\":\"resume\"')>0 OR instr(payload,'\"downloadEngine\":\"parallel\"')>0) ORDER BY createdAt,COALESCE((SELECT MIN(m.rank) FROM offline_members m JOIN offline_pins p ON p.id=m.pinId WHERE m.jobId=download_jobs.id AND p.pinned=1),0),id LIMIT 1") DownloadRow nextNetworkJob();
+    @Query("SELECT * FROM download_jobs WHERE ownerScope!='device:exports' AND state IN ('converting','merging','exporting') AND instr(payload,'\"exportFailed\":true')=0 ORDER BY createdAt,id LIMIT 1") DownloadRow nextConversionJob();
+    @Query("SELECT * FROM download_jobs WHERE (ownerScope=:scope OR ownerScope='device:legacy') AND (:kind='all' OR (:kind='active' AND state IN ('queued','running','paused','converting','merging','exporting')) OR (:kind='completed' AND state='completed') OR (:kind='failed' AND state IN ('failed','canceled'))) ORDER BY createdAt DESC,id LIMIT :limit OFFSET :offset") List<DownloadRow> filteredJobs(String scope,String kind,int offset,int limit);
+    @Query("SELECT COUNT(*) FROM download_jobs WHERE (ownerScope=:scope OR ownerScope='device:legacy') AND (:kind='all' OR (:kind='active' AND state IN ('queued','running','paused','converting','merging','exporting')) OR (:kind='completed' AND state='completed') OR (:kind='failed' AND state IN ('failed','canceled')))") int filteredJobCount(String scope,String kind);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope!='device:exports' AND state NOT IN ('completed','failed','canceled','converting','merging','exporting') AND instr(payload,'\"downloadEngine\":\"probe\"')=0 AND instr(payload,'\"downloadEngine\":\"resume\"')=0 AND instr(payload,'\"downloadEngine\":\"parallel\"')=0 ORDER BY createdAt,id LIMIT :limit OFFSET :offset") List<DownloadRow> legacyActiveJobs(int offset,int limit);
+    @Query("SELECT COUNT(*) FROM download_jobs WHERE state IN ('running','paused') AND instr(payload,'\"userPaused\":true')=0 AND (instr(payload,'\"downloadEngine\":\"probe\"')>0 OR instr(payload,'\"downloadEngine\":\"resume\"')>0 OR instr(payload,'\"downloadEngine\":\"parallel\"')>0)") int activeNetworkCount();
+    @Query("SELECT * FROM download_jobs WHERE state='completed' AND ownerScope!='device:exports' ORDER BY createdAt DESC,id LIMIT :limit OFFSET :offset") List<DownloadRow> completedJobs(int offset,int limit);
+    @Query("SELECT COUNT(*) FROM download_jobs WHERE state!='completed' AND instr(payload,:marker)>0") int unfinishedFileMarker(String marker);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope=:scope AND state='exporting' ORDER BY createdAt,id LIMIT :limit OFFSET :offset") List<DownloadRow> pendingExports(String scope,int offset,int limit);
+    @Query("SELECT * FROM download_jobs WHERE state='completed' AND ownerScope!='device:exports' AND id>:after AND instr(payload,'\"lyricsPending\":true')>0 ORDER BY id LIMIT :limit") List<DownloadRow> pendingLyricsAfter(String after,int limit);
+    @Query("SELECT * FROM download_jobs WHERE (ownerScope=:scope OR ownerScope='device:legacy') AND state='exporting' AND id>:after AND instr(payload,'\"exportFailed\":true')>0 ORDER BY id LIMIT :limit") List<DownloadRow> failedExportsAfter(String scope,String after,int limit);
+    @Query("SELECT * FROM download_jobs WHERE state='completed' AND ownerScope!='device:exports' AND instr(payload,:videoId)>0 ORDER BY createdAt DESC,id LIMIT :limit OFFSET :offset") List<DownloadRow> legacyAudioCandidates(String videoId,int offset,int limit);
+    @Query("SELECT * FROM download_jobs WHERE state NOT IN ('completed','failed','canceled') AND instr(payload,:marker)>0 ORDER BY id LIMIT :limit OFFSET :offset") List<DownloadRow> activeMatchingMarker(String marker,int offset,int limit);
+    @Query("SELECT * FROM download_jobs WHERE ownerScope!='device:exports' AND instr(payload,:marker)>0 ORDER BY createdAt,id LIMIT 1") DownloadRow firstMatchingMarker(String marker);
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "file": "pcm-16000-1-0.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 44100,
+    "channels": 1,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.0376,
+    "rmsAmplitude": 9181.98,
+    "result": "PASS"
+  },
+  {
+    "file": "pcm-44100-2-0.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.0376,
+    "rmsAmplitude": 9181.78,
+    "result": "PASS"
+  },
+  {
+    "file": "pcm-44100-2-24.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 44100,
+    "channels": 2,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.0376,
+    "rmsAmplitude": 9182.56,
+    "result": "PASS"
+  },
+  {
+    "file": "pcm-48000-1-1.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 48000,
+    "channels": 1,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.04,
+    "rmsAmplitude": 9177.48,
+    "result": "PASS"
+  },
+  {
+    "file": "pcm-48000-1-32.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 48000,
+    "channels": 1,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.04,
+    "rmsAmplitude": 9177.48,
+    "result": "PASS"
+  },
+  {
+    "file": "pcm-48000-2-0.mp3",
+    "decoder": "libmpg123.so.0",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitrateKbps": 320,
+    "decodedDurationSeconds": 2.04,
+    "rmsAmplitude": 9176.18,
+    "result": "PASS"
+  }
+]

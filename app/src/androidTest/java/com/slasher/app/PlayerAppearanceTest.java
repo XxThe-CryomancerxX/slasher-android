@@ -1,0 +1,106 @@
+package com.slasher.app;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
+import android.view.View;
+import android.widget.SeekBar;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class PlayerAppearanceTest {
+    @Test public void musicUsesLightThemeAndKeepsTransportVisible() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig()) {
+            DownloadRepository settings = new DownloadRepository(rig.context);
+            JSONObject original = settings.settings();
+            String scope = rig.profile("appearance-audio");
+            JSONObject track = new MediaFileStore(rig.context).index(rig.uri(rig.fixture()));
+            QueueSnapshot queue = new QueueStore(rig.context, scope).replace(new JSONArray().put(track), track.getString("trackKey"));
+            Object client = PlaybackTestRig.client(rig.context, scope);
+            settings.saveSettings("{\"theme\":\"light\",\"accent\":\"#55a7ff\"}");
+            try {
+                PlaybackTestRig.connect(client);
+                PlaybackTestRig.command(client, "play", new JSONObject());
+                PlaybackTestRig.until(() -> PlaybackTestRig.snapshot(client).optBoolean("playing"), "music session playing");
+                Intent launch = new Intent(rig.context, PlayerActivity.class).setData(Uri.parse(track.getString("uri")))
+                        .putExtra("accountScope", scope).putExtra("mime", "audio/mpeg")
+                        .putExtra("queueId", queue.queueId).putExtra(PlaybackService.EXTRA_ATTACH, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try (ActivityScenario<PlayerActivity> player = ActivityScenario.launch(launch)) {
+                    AtomicBoolean ready = new AtomicBoolean();
+                    PlaybackTestRig.until(() -> {
+                        player.onActivity(activity -> ready.set(((SeekBar) activity.findViewById(R.id.player_seek)).getMax() > 1));
+                        return ready.get();
+                    }, "music metadata loaded");
+                    player.onActivity(activity -> {
+                        Appearance palette = Appearance.get(activity);
+                        View root = activity.findViewById(R.id.player_root);
+                        assertEquals(palette.background, ((ColorDrawable) root.getBackground()).getColor());
+                        SeekBar seek = activity.findViewById(R.id.player_seek);
+                        assertEquals(palette.accent, seek.getProgressTintList().getDefaultColor());
+                        assertVisible(activity.findViewById(R.id.player_play_pause));
+                        assertVisible(activity.findViewById(R.id.player_lyrics));
+                    });
+                    capture(rig, "slasher-31-music.png");
+                }
+            } finally {
+                settings.saveSettings(original.toString());
+                PlaybackTestRig.closeClient(client);
+            }
+        }
+    }
+
+    @Test public void videoToolsRemainReachableOnThePhone() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig(false);
+             ActivityScenario<PlayerActivity> player = openVideo(rig)) {
+            player.onActivity(activity -> {
+                View quality = activity.findViewById(R.id.player_quality);
+                View full = activity.findViewById(R.id.player_fullscreen);
+                assertVisible(quality);
+                assertVisible(full);
+                assertVisible(activity.findViewById(R.id.player_subtitle_settings));
+                assertVisible(activity.findViewById(R.id.player_pip));
+                float density = activity.getResources().getDisplayMetrics().density;
+                assertTrue(quality.getWidth() >= 44 * density - 1);
+                assertTrue(full.getWidth() >= 44 * density - 1);
+                assertEquals(Appearance.get(activity, true).accent,
+                        ((SeekBar) activity.findViewById(R.id.player_seek)).getProgressTintList().getDefaultColor());
+            });
+            capture(rig, "slasher-31-video.png");
+        }
+    }
+
+    private static ActivityScenario<PlayerActivity> openVideo(PlaybackTestRig rig) throws Exception {
+        String scope = rig.profile("appearance-video");
+        Intent launch = new Intent(rig.context, PlayerActivity.class).setData(rig.uri(rig.video()))
+                .putExtra("accountScope", scope)
+                .putExtra("title", "Ensaio em estúdio").putExtra("mime", "video/mp4")
+                .putExtra("autoplay", false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return ActivityScenario.launch(launch);
+    }
+
+    private static void assertVisible(View view) {
+        Rect bounds = new Rect();
+        assertTrue(view.getGlobalVisibleRect(bounds));
+        assertEquals(view.getHeight(), bounds.height());
+    }
+
+    private static void capture(PlaybackTestRig rig, String name) throws Exception {
+        Bitmap screen = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        assertNotNull(screen);
+        try (FileOutputStream out = new FileOutputStream(new File(rig.context.getExternalFilesDir(null), name))) {
+            assertTrue(screen.compress(Bitmap.CompressFormat.PNG, 100, out));
+        } finally {
+            screen.recycle();
+        }
+    }
+}

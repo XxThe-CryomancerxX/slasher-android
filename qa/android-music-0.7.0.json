@@ -1,0 +1,169 @@
+{
+  "testedAt": "2026-11-03T13:41:37.474Z",
+  "version": "0.7.0",
+  "buildVariant": "release",
+  "apkSha256": "2a88935270245053ad7bfe9f06a8a28991ed61545b89dfe90ac0bc4d753269f3",
+  "harnessSha256": "56dd37aed08ba5746a84b62870d8d8eb93959680f49b26afbecebd5447e990c7",
+  "device": "isolated Android34 emulator5556",
+  "checks": [
+    {
+      "name": "In-place upgrade retains prior settings, completed files and library URIs",
+      "result": "PASS"
+    },
+    {
+      "name": "Music state contains genuine local audio and bounded actual suggestions",
+      "result": "PASS"
+    },
+    {
+      "name": "Real album/playlist CRUD rejects invalid data, deduplicates membership and persists track ordering",
+      "result": "PASS"
+    },
+    {
+      "name": "A genuinely unavailable local file remains counted and removable; restoring it permits adding the same real file again",
+      "result": "PASS"
+    },
+    {
+      "name": "Existing MP3 artwork is indexed and served to the offline UI through the native artwork origin",
+      "result": "PASS"
+    },
+    {
+      "name": "The native player Add action creates a real playlist containing the currently playing file",
+      "result": "PASS"
+    },
+    {
+      "name": "Home leaves the real music service playing as an Android foreground media session",
+      "result": "PASS"
+    },
+    {
+      "name": "Screen-off playback advances real media; Android media controls pause, play and select the next playlist track",
+      "result": "PASS"
+    },
+    {
+      "name": "A noisy/headset event pauses background audio and reopening the existing player preserves that pause and position",
+      "result": "PASS"
+    },
+    {
+      "name": "Explicitly playing the same paused playlist selection resumes it while preserving its position",
+      "result": "PASS"
+    },
+    {
+      "name": "Natural completion while backgrounded advances the playlist through ENDED/LOADING and keeps an active progressing foreground service",
+      "result": "PASS"
+    },
+    {
+      "name": "Foreground video pauses retained music; actual Android media keys control video, and returning to music preserves its paused state",
+      "result": "PASS"
+    },
+    {
+      "name": "The actual Android media-session Stop action clears playback and releases active audio focus",
+      "result": "PASS"
+    },
+    {
+      "name": "A new converted MP3 embeds its real source cover; the cached player image matches its APIC bytes, the offline UI loads it, and independent decoding confirms320kbps audio",
+      "result": "PASS"
+    },
+    {
+      "name": "The downloaded music screen and now-playing strip display the same real cover as the enlarged native player",
+      "result": "PASS"
+    },
+    {
+      "name": "Albums and ordered playlists survive process restart; removing/deleting groups leaves original music files unchanged",
+      "result": "PASS"
+    }
+  ],
+  "evidence": {
+    "notificationPermissionBefore": "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "keyguardInitiallyDisabled": true,
+    "notificationPermission": "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "backgroundPositions": {
+      "started": 0,
+      "afterHome": 4696
+    },
+    "systemTransport": [
+      {
+        "text": "",
+        "content-desc": "Pause",
+        "resource-id": "com.android.systemui:id/actionPlayPause",
+        "class": "android.widget.ImageButton",
+        "enabled": "true",
+        "clickable": "true",
+        "scrollable": "false",
+        "bounds": "[860,704][992,836]"
+      },
+      {
+        "text": "",
+        "content-desc": "Repetir faixa",
+        "resource-id": "com.android.systemui:id/action0",
+        "class": "android.widget.ImageButton",
+        "enabled": "true",
+        "clickable": "true",
+        "scrollable": "false",
+        "bounds": "[904,880][1036,1012]"
+      }
+    ],
+    "screenOffPositions": {
+      "before": 11722,
+      "after": 14727
+    },
+    "keyguard": "WINDOW MANAGER POLICY STATE (dumpsys window policy)\n    mSafeMode=false mSystemReady=true mSystemBooted=true\n    mCameraLensCoverState=CAMERA_LENS_COVER_ABSENT\n    mWakeGestureEnabledSetting=true\n    mUiMode=UI_MODE_TYPE_NORMALmEnableCarDockHomeCapture=false\n    mLidKeyboardAccessibility=0 mLidNavigationAccessibility=0 getLidBehavior=LID_BEHAVIOR_NONE\n    mLongPressOnBackBehavior=LONG_PRESS_BACK_NOTHING\n    mLongPressOnHomeBehavior=LONG_PRESS_HOME_NOTHING\n    mDoubleTapOnHomeBehavior=DOUBLE_TAP_HOME_NOTHING\n    mShortPressOnPowerBehavior=SHORT_PRESS_POWER_GO_TO_SLEEP\n    mLongPressOnPowerBehavior=LONG_PRESS_POWER_ASSISTANT\n    mLongPressOnPowerAssistantTimeoutMs=500\n    mVeryLongPressOnPowerBehavior=VERY_LONG_PRESS_POWER_NOTHING\n    mDoublePressOnPowerBehavior=MULTI_PRESS_POWER_NOTHING\n    mTriplePressOnPowerBehavior=MULTI_PRESS_POWER_NOTHING\n    mPowerVolUpBehavior=POWER_VOLUME_UP_BEHAVIOR_GLOBAL_ACTIONS\n    mShortPressOnSleepBehavior=SHORT_PRESS_SLEEP_GO_TO_SLEEP\n    mShortPressOnWindowBehavior=SHORT_PRESS_WINDOW_PICTURE_IN_PICTURE\n    mShortPressOnStemPrimaryBehavior=SHORT_PRESS_PRIMARY_NOTHING\n    mDoublePressOnStemPrimaryBehavior=DOUBLE_PRESS_PRIMARY_NOTHING\n    mTriplePressOnStemPrimaryBehavior=TRIPLE_PRESS_PRIMARY_NOTHING\n    mLongPressOnStemPrimaryBehavior=LONG_PRESS_PRIMARY_NOTHING\n    mAllowStartActivityForLongPressOnPowerDuringSetup=false\n    mHasSoftInput=true mHapticTextHandleEnabled=false\n    mDismissImeOnBackKeyPressed=false mIncallPowerBehavior=sleep\n    mIncallBackBehavior=<nothing> mEndcallBehavior=sleep\n    mDisplayHomeButtonHandlers=mDisplayId = -1, mHomePressed = false\n    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false\n    mAllowLockscreenWhenOnDisplays=false mLockScreenTimeout=2147483647 mLockScreenTimerActive=false\n    mKeyMapping.size=0\n    KeyCombination rules:\n      KEYCODE_VOLUME_DOWN + KEYCODE_POWER\n      KEYCODE_VOLUME_DOWN + KEYCODE_VOLUME_UP\n      KEYCODE_VOLUME_UP + KEYCODE_POWER\n    SingleKey rules:\n      KeyCode=KEYCODE_POWER, LongPress=true, VeryLongPress=false, MaxMultiPressCount=1\n    WakeGestureListener\n      mTriggerRequested=false\n      mSensor=null\n    KeyguardServiceDelegate\n      showing=true\n      inputRestricted=false\n      occluded=false\n      secure=false\n      dreaming=false\n      systemIsReady=true\n      deviceHasKeyguard=true\n      enabled=true\n      offReason=OFF_BECAUSE_OF_USER\n      currentUser=-10000\n      bootCompleted=true\n      screenState=SCREEN_STATE_ON\n      interactiveState=INTERACTIVE_STATE_AWAKE\n      KeyguardStateMonitor\n        mIsShowing=true\n        mSimSecure=false\n        mInputRestricted=true\n        mTrusted=false\n        mCurrentUserId=0\n    Looper state:\n      Looper (android.ui, tid 22) {248ea2c}\n        (Total messages: 0, polling=true, quitting=false)\n",
+    "notificationPermissionDuringLockedPlayback": "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "naturalAutoNext": {
+      "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+      "initialPosition": 0,
+      "afterPosition": 2577
+    },
+    "videoMediaKeys": {
+      "pausedSeconds": 2,
+      "stillSeconds": 2,
+      "resumedSeconds": 5
+    },
+    "audioFocusAfterStop": [],
+    "cover": {
+      "fileBytes": 86768,
+      "jpegBytes": 5160,
+      "jpegSha256": "768c19b1982e55d13e6dd1454c694bf7fef1c23ca72e28a7546dbc018bbf8684",
+      "cachedJpegSha256": "768c19b1982e55d13e6dd1454c694bf7fef1c23ca72e28a7546dbc018bbf8684",
+      "artworkPath": "https://slasher.local/artwork/e0c27f8ed1d6ec9abf47e5e59e3f0b54b3605bbe9b970c03fdebb6d48e939460",
+      "dimensions": {
+        "width": 400,
+        "height": 400
+      }
+    }
+  },
+  "fixtureManifest": {
+    "generatedAt": "2026-11-03T11:32:58.767775+00:00",
+    "durationSeconds": 60,
+    "audioBitrateKbps": 320,
+    "titles": [
+      "Maré de teste",
+      "Segunda faixa"
+    ],
+    "artist": "Slasher QA",
+    "album": "Reprodução local",
+    "artwork": "400x400 original geometric PNG",
+    "video": "320x180 AVC24fps + stereoAAC128kbps",
+    "deviceGenerated": true,
+    "files": {
+      "AndroidPlayerFixtures.jar": {
+        "bytes": 7342,
+        "sha256": "037ba8e7111adea03ab0e5b1ee258481ed8c31f7d4107dab113ca916ee2ec760"
+      },
+      "album-cover.png": {
+        "bytes": 3263,
+        "sha256": "1809b52abe2881aa08d118920202b5a90f5092c695b2756ab712c297733dce4e"
+      },
+      "player-audio-01.mp3": {
+        "bytes": 2404588,
+        "sha256": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24"
+      },
+      "player-audio-02.mp3": {
+        "bytes": 2404588,
+        "sha256": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+      },
+      "player-video.mp4": {
+        "bytes": 1394234,
+        "sha256": "b1ba4cbddb66c69ef5e0cf8372ed7c263cb020aa5585aac7246e3402b627508d"
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "version": "0.11.1",
+  "verifiedAtUtc": "2026-11-10T14:40:50.737189+00:00",
+  "result": "PASS",
+  "apkSha256": "fd12a3757b12f422af87e94c683f50669b2fb582fd5867ec620be076a0756a87",
+  "native": {
+    "report": "qa/notification-next-0.11.1/report.json",
+    "checks": 10,
+    "api": 34,
+    "scope": "Real API34 bridge, service, MediaSession and MP3 decoder; original local fixtures with canonical online identities. No public-provider substitution or Samsung device claim.",
+    "deviceMediaHashesUnchanged": true
+  },
+  "browser": {
+    "checks": 124,
+    "scope": "Browser bridge simulation with original QA data/artwork. Does not prove native streaming, OAuth or account storage."
+  },
+  "hostChecks": {
+    "musicRepository": 492,
+    "onlineCatalogAndMonthlyHistory": 83
+  },
+  "build": {
+    "debug": "PASS",
+    "release": "PASS",
+    "gradleUnitTests": "NO-SOURCE",
+    "lintErrors": 0,
+    "lintWarnings": 10
+  },
+  "googleSignIn": {
+    "configurationPreserved": true,
+    "workingOnS26Ultra": "confirmed by user on2026-11-06"
+  },
+  "limitations": [
+    "System media card verified on AOSP API34; no physical Samsung/One UI rendering claim.",
+    "Next at queue end preserves the current song and playback position; no unrelated recommendation is invented."
+  ]
+}

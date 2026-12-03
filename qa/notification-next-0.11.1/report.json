@@ -1,0 +1,101 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "Disposable emulator only",
+      "result": "PASS"
+    },
+    {
+      "name": "Next remains advertised for a one-song session instead of disappearing",
+      "result": "PASS"
+    },
+    {
+      "name": "Legacy notification also has an actionable Next button",
+      "result": "PASS"
+    },
+    {
+      "name": "Playback bridge accepts a search-results queue",
+      "result": "PASS"
+    },
+    {
+      "name": "Search-result order survives the bridge and service",
+      "result": "PASS"
+    },
+    {
+      "name": "Next plays the matching downloaded file",
+      "result": "PASS"
+    },
+    {
+      "name": "Next remains visible at the end of a multi-song queue",
+      "result": "PASS"
+    },
+    {
+      "name": "Next at queue end neither restarts nor unexpectedly starts a song",
+      "result": "PASS"
+    },
+    {
+      "name": "Next is still available after returning to the first song",
+      "result": "PASS"
+    },
+    {
+      "name": "Captured real system notification with a next track available",
+      "result": "PASS"
+    }
+  ],
+  "nowPlaying": {
+    "uri": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    "title": "Maré de teste",
+    "mime": "audio/*",
+    "artist": "Slasher QA",
+    "album": "Reprodução local",
+    "durationMs": 60029,
+    "source": "youtube",
+    "remote": true,
+    "requiresNetwork": false,
+    "artworkUrl": "",
+    "thumbnailPath": "",
+    "scope": "guest",
+    "playbackUri": "content://com.slasher.app.files/player-audio-01.mp3",
+    "downloaded": true,
+    "active": true,
+    "playing": true,
+    "wantsPlayback": true,
+    "status": "playing",
+    "position": 580,
+    "duration": 60029,
+    "speed": 1,
+    "bufferedPercent": 100,
+    "error": "",
+    "artworkPath": "https://slasher.local/artwork/b9792aa44208bb098da0f9c93c18f21713183e1186a0cccadcb326f487fc13d8"
+  },
+  "androidApi": 34,
+  "scope": "Real API34 bridge, service, MediaSession and MP3 decoder; original local fixtures with canonical online identities. No public-provider substitution or Samsung device claim.",
+  "apkSha256": "fd12a3757b12f422af87e94c683f50669b2fb582fd5867ec620be076a0756a87",
+  "fixtures": {
+    "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+    "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+  },
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/DownloadedAudio.java": "7af344a904b6ae10967e9e78ba710d5f1997914980bd42c33a2482267facf1d9",
+    "app/src/main/java/com/slasher/app/DownloadRepository.java": "477192c9a4b920848747f802dd2cfaff09f2fc60f4498b5de8a490368df5684e",
+    "app/src/main/java/com/slasher/app/MusicRepository.java": "207231ec0d36d1998f4c17d83ed3be237ed34b3e9752626c7fab35a71c3ef5ce",
+    "app/src/main/java/com/slasher/app/MainActivity.java": "5cdace92fa448992e57d1b5f5c79f85efa1bbea61a014ea98cf1e5d9b282871a",
+    "app/src/main/java/com/slasher/app/PlaybackService.java": "96920dde73b7b27686aef861b83f3587760bb7bc3eb19c19271c0bb9f3ed0454",
+    "app/src/main/java/com/slasher/app/PlaybackEngine.java": "c5c72ec5f535acaea86cfc41895c433baa601a406241b311fa60d9ea0e78a774",
+    "app/src/main/java/com/slasher/app/ArtworkStore.java": "3b576ae932176713e9682add24b86ceb73509f6836a08b5851a476c90dbfd989",
+    "app/src/main/java/com/slasher/app/PlayerActivity.java": "6cf365e318b3634a3cc42e895e3142f00754d9e5d8b9c767f3223433878bac3e"
+  },
+  "harnessSha256": {
+    "scripts/android-notification-next.py": "92c93f144ed268ef64f57cf1724987a840d2b8324cd8b8f0256d5a17b37588ce",
+    "scripts/notification-next-smoke/NotificationNextInstrumentation.java": "0d1c4907a6151fbac2c0b65759627cecd58b9fe0747ec4dfb585e365a39aad91"
+  },
+  "deviceMediaHashesAfterPlayback": {
+    "player-audio-01.mp3": "bda7e9f6fe281d441890d24d88e12bbb52afd0cf3bcf00607c17f004da830c24",
+    "player-audio-02.mp3": "59cad2549afb0504305947e6e5db692053ac2eff388b0301892b1a5084b34d9c"
+  },
+  "evidence": {
+    "instrumentation.txt": "1a6dda4f8c3c42e4f53023e6aa4f530121cfe33567855db55c876e9d4698d45e",
+    "media-session.txt": "ba36d8d189ab473bb13da93cc963fbf030eb7f83799fc006de14ed2179a657fe",
+    "quick-settings.png": "372f1bb71140a57d8f2f60fcca5e92b9081ecaf44a7190bb664194d53aca96db"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "assertions": 52,
+  "parallelMs": 692,
+  "sequentialMs": 2179,
+  "speedup": 3.148843930635838,
+  "sha256": "040807646a24ba75f879535c44a2355459adaf1b5411e3b21ae614f9fe0e9720",
+  "status": "passed",
+  "engineSha256": "025a0ff7ab37f481013a225f2e3019bbaa9a50dbbc9699ab6ad9478f429e9131",
+  "fixtureBytes": 8388608,
+  "maxConnections": 4,
+  "rangeRequests": 51,
+  "ifRangeRequests": 36,
+  "scope": "Controlled per-connection throttled localhost fixture; not a promise for external servers."
+}

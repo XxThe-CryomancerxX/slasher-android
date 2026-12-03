@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "assertions": 37,
+  "scope": "Actual production engine/listening clock; Android API doubles simulate native callbacks. No decoder/network/device/frame-rate claim.",
+  "sourceSha256": {
+    "app/src/main/java/com/slasher/app/PlaybackEngine.java": "c5c72ec5f535acaea86cfc41895c433baa601a406241b311fa60d9ea0e78a774",
+    "app/src/main/java/com/slasher/app/AudibleListeningClock.java": "f6155de3e0da976d09bfb0b148e16a0ef080f7ad960b938ba03120a886d080aa"
+  }
+}

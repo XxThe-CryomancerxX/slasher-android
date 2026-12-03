@@ -1,0 +1,11 @@
+I/ActivityManager( 1479): Force stopping com.slasher.app appid=10065 user=-1: installPackageLI
+I/ActivityManager( 1479): Force stopping com.slasher.app appid=10065 user=0: pkg removed
+D/AndroidRuntime( 3480): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+D/AndroidRuntime( 3480): Calling main entry com.android.commands.pm.Pm
+I/AndroidRuntime( 3480): VM exiting with result code 0.
+D/AndroidRuntime( 3498): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+D/AndroidRuntime( 3498): Calling main entry RedesignSession
+I/ActivityManager( 1479): Start proc 3515:com.slasher.app/u0a65 for service com.slasher.app/.PlaybackService
+I/ActivityManager( 1479): START u0 {dat=content://com.slasher.app.files/player-audio-01.mp3 flg=0x10000000 cmp=com.slasher.app/.PlayerActivity (has extras)} from uid 0
+I/ActivityManager( 1479): Displayed com.slasher.app/.PlayerActivity: +7s983ms
+D/AndroidRuntime( 3498): Shutting down VM

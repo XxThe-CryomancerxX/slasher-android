@@ -1,0 +1,5 @@
+<resources>
+    <string name="browser_use_page">Usar link da página</string>
+    <string name="browser_save_detected">Salvar mídia encontrada</string>
+    <string name="browser_separate_notice">Páginas abrem separadas dos seus arquivos e downloads.</string>
+</resources>

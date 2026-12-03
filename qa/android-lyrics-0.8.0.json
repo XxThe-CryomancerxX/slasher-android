@@ -1,0 +1,96 @@
+{
+  "result": "PARTIAL",
+  "testedAt": "2026-11-04T11:49:09.869Z",
+  "finalizedAt": "2026-11-04T19:11:08.840546+00:00",
+  "version": "0.8.0",
+  "apkSha256": "e8d9c76dcded2e2f986dd55b7be87bc25ef7019438aad92af553e1f67333e1e3",
+  "device": "isolated Android14/API34 emulator-5556",
+  "checks": [
+    {
+      "name": "Upgrade retains settings, downloaded files, albums and ordered playlists while defaulting automatic lyrics on",
+      "result": "PASS"
+    },
+    {
+      "name": "Completed music download automatically retrieves timed lyrics through real LRCLIB before the player is opened",
+      "result": "PASS"
+    },
+    {
+      "name": "Disabling automatic lyrics prevents a newly completed audio file from entering the lookup queue",
+      "result": "PASS"
+    },
+    {
+      "name": "The native editor saves original timestamped LRC as a manual override with real synced status",
+      "result": "PASS"
+    },
+    {
+      "name": "Paused lyrics remain stable and native seeking selects the line matching actual media position",
+      "result": "PASS"
+    },
+    {
+      "name": "Half-second offset persists and tapping a timed line seeks to its adjusted media time; reset restores zero",
+      "result": "PASS"
+    },
+    {
+      "name": "Real playback advances the active lyric line and the reader play/pause controls operate the service",
+      "result": "PASS"
+    },
+    {
+      "name": "Manual scrolling suspends follow and the explicit follow action returns to the current line",
+      "result": "PASS"
+    },
+    {
+      "name": "Explicit lookup works with automatic search disabled, and plain manual text is clearly marked unsynchronized",
+      "result": "PASS"
+    },
+    {
+      "name": "Removing saved lyrics preserves the audio and permits a later explicit search",
+      "result": "PASS"
+    },
+    {
+      "name": "Reader next/previous actions use each song’s own lyrics rather than retaining the preceding text",
+      "result": "PASS"
+    },
+    {
+      "name": "Opening or leaving the lyrics screen preserves real background playback",
+      "result": "PASS"
+    },
+    {
+      "name": "Manual lyrics survive process restart and render from local cache with airplane mode enabled",
+      "result": "PASS"
+    },
+    {
+      "name": "The timed reader retains48dp controls within320dp portrait and landscape window bounds",
+      "result": "PASS"
+    }
+  ],
+  "passedChecks": 14,
+  "plannedFeatureChecks": 15,
+  "uncompletedCheck": "Final byte-for-byte MP3 integrity assertion",
+  "limitation": "The final assertion initially failed in the harness because adb shell split a filename containing spaces. The harness now uses adb pull and host hashing. Before its completion, the emulator suffered a host KVM hardware error; software fallback could not keep the Android activity service stable. No application source changed after the fourteen passing feature checks.",
+  "checkpoint": "qa/android-lyrics-0.8.0-checkpoint.json",
+  "reproductionHarnessSha256": "fb404d09028f46d5219f333f97bca96e795e8142bebc694358bf6e818d322488",
+  "screenshots": [
+    {
+      "path": "qa/release-0.8.0-lyrics-320-landscape.png",
+      "sha256": "22fef71823f8a8f509427e513e7c76b8e1ebed017a881bf72b688ea16edb5c77"
+    },
+    {
+      "path": "qa/release-0.8.0-lyrics-light-320-portrait.png",
+      "sha256": "0bab1244f0a6dfb53d80e23c15670392d05c4084a474e66d80c15681fc47d743"
+    },
+    {
+      "path": "qa/release-0.8.0-lyrics-offline-cached.png",
+      "sha256": "a7f5deee501321f0013003e69ebb9f65c7d1a5f42737199b9b42a09af81200d5"
+    },
+    {
+      "path": "qa/release-0.8.0-lyrics-plain.png",
+      "sha256": "1183c4259027413cb7991323d689abf85268a6e7b63f562082742c900f58cdf5"
+    },
+    {
+      "path": "qa/release-0.8.0-lyrics-synced-portrait.png",
+      "sha256": "c80d5cdcdd40ab8fc9ca0f7fc8bad8b24570f1fd3c9ce46d17cfd850bf513887"
+    }
+  ],
+  "providerAudioCaveat": "Original 233s synthetic tone tagged with the documented LRCLIB signature; tests metadata retrieval and player-clock behavior, not acoustic matching or the named performance. All captured lyrics were replaced with original manual text before screenshots.",
+  "providerLyricsContentStoredInArtifacts": false
+}

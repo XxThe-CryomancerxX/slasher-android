@@ -1,0 +1,157 @@
+{
+  "capturedAt": "2026-11-04T11:32:32.883Z",
+  "version": "0.7.0",
+  "settings": {
+    "theme": "dark",
+    "wifiOnly": false,
+    "notifications": false,
+    "maxDownloads": 2
+  },
+  "downloads": [
+    {
+      "id": "a889d251-ecc4-4a29-a8f1-5a64cce54999",
+      "attempt": "dc76fc1e-3b63-487d-b819-cca210cdafd6",
+      "url": "http://127.0.0.1:8766/sample.wav",
+      "title": "Upgrade0.8.wav",
+      "mime": "audio/wav",
+      "formatMime": "",
+      "status": "completed",
+      "downloaded": 64044,
+      "total": 64044,
+      "createdAt": 1793791952306,
+      "reason": "",
+      "fileName": "a889d251_Upgrade0.8.wav",
+      "downloadId": 1,
+      "uri": "content://com.slasher.app.files/a889d251_Upgrade0.8.wav",
+      "downloadEngine": "android",
+      "fallbackReason": "range-not-supported",
+      "outputSize": 64044
+    }
+  ],
+  "library": [
+    {
+      "id": "a889d251-ecc4-4a29-a8f1-5a64cce54999",
+      "title": "Upgrade0.8.wav",
+      "uri": "content://com.slasher.app.files/a889d251_Upgrade0.8.wav",
+      "mime": "audio/wav",
+      "size": 64044,
+      "addedAt": 1793791952306
+    },
+    {
+      "id": "file:player-audio-01.mp3",
+      "title": "player-audio-01.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793791635000
+    },
+    {
+      "id": "file:player-audio-02.mp3",
+      "title": "player-audio-02.mp3",
+      "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+      "mime": "audio/mpeg",
+      "size": 2404588,
+      "addedAt": 1793791635000
+    }
+  ],
+  "albumId": "album-0af27bd4-f44b-420c-94c6-29f2606a80b9",
+  "playlistId": "playlist-65262a75-611b-43df-9249-38d000ea1730",
+  "music": {
+    "tracks": [
+      {
+        "id": "a889d251-ecc4-4a29-a8f1-5a64cce54999",
+        "uri": "content://com.slasher.app.files/a889d251_Upgrade0.8.wav",
+        "title": "Upgrade0.8.wav",
+        "mime": "audio/wav",
+        "size": 64044,
+        "addedAt": 1793791952306,
+        "durationMs": 2000
+      },
+      {
+        "id": "file:player-audio-01.mp3",
+        "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+        "title": "Maré de teste",
+        "mime": "audio/mpeg",
+        "size": 2404588,
+        "addedAt": 1793791635000,
+        "artist": "Slasher QA",
+        "album": "Reprodução local",
+        "durationMs": 60029,
+        "artworkPath": "https://slasher.local/artwork/b9792aa44208bb098da0f9c93c18f21713183e1186a0cccadcb326f487fc13d8"
+      },
+      {
+        "id": "file:player-audio-02.mp3",
+        "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+        "title": "Segunda faixa",
+        "mime": "audio/mpeg",
+        "size": 2404588,
+        "addedAt": 1793791635000,
+        "artist": "Slasher QA",
+        "album": "Reprodução local",
+        "durationMs": 60029,
+        "artworkPath": "https://slasher.local/artwork/1b3e2a2af3a81ff53198c53f72d8309ca9da34fe87654096d0ac3ccbb14e3053"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": "a889d251-ecc4-4a29-a8f1-5a64cce54999",
+        "uri": "content://com.slasher.app.files/a889d251_Upgrade0.8.wav",
+        "title": "Upgrade0.8.wav",
+        "mime": "audio/wav",
+        "size": 64044,
+        "addedAt": 1793791952306,
+        "durationMs": 2000
+      },
+      {
+        "id": "file:player-audio-01.mp3",
+        "uri": "content://com.slasher.app.files/player-audio-01.mp3",
+        "title": "Maré de teste",
+        "mime": "audio/mpeg",
+        "size": 2404588,
+        "addedAt": 1793791635000,
+        "artist": "Slasher QA",
+        "album": "Reprodução local",
+        "durationMs": 60029,
+        "artworkPath": "https://slasher.local/artwork/b9792aa44208bb098da0f9c93c18f21713183e1186a0cccadcb326f487fc13d8"
+      },
+      {
+        "id": "file:player-audio-02.mp3",
+        "uri": "content://com.slasher.app.files/player-audio-02.mp3",
+        "title": "Segunda faixa",
+        "mime": "audio/mpeg",
+        "size": 2404588,
+        "addedAt": 1793791635000,
+        "artist": "Slasher QA",
+        "album": "Reprodução local",
+        "durationMs": 60029,
+        "artworkPath": "https://slasher.local/artwork/1b3e2a2af3a81ff53198c53f72d8309ca9da34fe87654096d0ac3ccbb14e3053"
+      }
+    ],
+    "albums": [
+      {
+        "id": "album-0af27bd4-f44b-420c-94c6-29f2606a80b9",
+        "type": "album",
+        "name": "Upgrade Lyrics Album 1793791952832",
+        "trackUris": [
+          "content://com.slasher.app.files/player-audio-01.mp3"
+        ],
+        "trackCount": 1,
+        "missingCount": 0
+      }
+    ],
+    "playlists": [
+      {
+        "id": "playlist-65262a75-611b-43df-9249-38d000ea1730",
+        "type": "playlist",
+        "name": "Upgrade Lyrics Playlist 1793791952838",
+        "trackUris": [
+          "content://com.slasher.app.files/player-audio-01.mp3",
+          "content://com.slasher.app.files/player-audio-02.mp3"
+        ],
+        "trackCount": 2,
+        "missingCount": 0
+      }
+    ],
+    "nowPlaying": {}
+  }
+}

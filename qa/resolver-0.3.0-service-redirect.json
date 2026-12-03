@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "deterministic": "PASS",
+  "testedAt": "2026-10-29T12:01:24.239608363Z",
+  "assertions": 79,
+  "live": [{
+    "result": "PASS",
+    "input": "http://127.0.0.1:41087/service-redirect",
+    "formats": 1,
+    "canonicalUrl": "https://teaganbear.bandcamp.com/track/just-for-the-halibut",
+    "httpStatus": 206,
+    "mime": "audio/mpeg",
+    "title": "Just for the Halibut",
+    "extraction": "service",
+    "serviceName": "Bandcamp",
+    "mediaBytesRead": 32,
+    "mp3SourceMime": "audio/mpeg"
+  }]
+}

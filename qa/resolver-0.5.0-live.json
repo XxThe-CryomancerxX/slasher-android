@@ -1,0 +1,120 @@
+{
+  "result": "PASS",
+  "deterministic": "PASS",
+  "testedAt": "2026-10-30T11:30:09.948921638Z",
+  "assertions": 117,
+  "live": [
+    {
+      "formats": 3,
+      "canonicalUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "mp3OutputBitrate": 320,
+      "mime": "audio/webm",
+      "title": "Me at the zoo",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "mp3SourceBitrate": 160000,
+      "result": "PASS",
+      "input": "https://m.youtube.com/watch?v=jNQXAC9IVRw",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/webm",
+      "mp4Qualities": [
+        {
+          "videoBitrate": 266531,
+          "requiresMerge": false,
+          "qualityHeight": 240,
+          "width": 320,
+          "fps": 15,
+          "height": 240
+        },
+        {
+          "videoBitrate": 83327,
+          "requiresMerge": true,
+          "qualityHeight": 144,
+          "width": 192,
+          "fps": 15,
+          "height": 144
+        }
+      ]
+    },
+    {
+      "formats": 7,
+      "canonicalUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "mp3OutputBitrate": 320,
+      "mime": "audio/webm",
+      "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+      "extraction": "service",
+      "serviceName": "YouTube",
+      "bestMp4Probes": [
+        {
+          "component": "video",
+          "httpStatus": 206,
+          "mime": "video/mp4",
+          "mediaBytesRead": 32
+        },
+        {
+          "component": "audio",
+          "httpStatus": 206,
+          "mime": "audio/mp4",
+          "mediaBytesRead": 32
+        }
+      ],
+      "mp3SourceBitrate": 160000,
+      "result": "PASS",
+      "input": "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+      "httpStatus": 206,
+      "mediaBytesRead": 32,
+      "mp3SourceMime": "audio/webm",
+      "mp4Qualities": [
+        {
+          "videoBitrate": 4334157,
+          "requiresMerge": true,
+          "qualityHeight": 1080,
+          "width": 1920,
+          "fps": 25,
+          "height": 1080
+        },
+        {
+          "videoBitrate": 1058310,
+          "requiresMerge": true,
+          "qualityHeight": 720,
+          "width": 1280,
+          "fps": 25,
+          "height": 720
+        },
+        {
+          "videoBitrate": 690764,
+          "requiresMerge": true,
+          "qualityHeight": 480,
+          "width": 854,
+          "fps": 25,
+          "height": 480
+        },
+        {
+          "videoBitrate": 450863,
+          "requiresMerge": true,
+          "qualityHeight": 360,
+          "width": 640,
+          "fps": 25,
+          "height": 360
+        },
+        {
+          "videoBitrate": 236224,
+          "requiresMerge": true,
+          "qualityHeight": 240,
+          "width": 426,
+          "fps": 25,
+          "height": 240
+        },
+        {
+          "videoBitrate": 109973,
+          "requiresMerge": true,
+          "qualityHeight": 144,
+          "width": 256,
+          "fps": 25,
+          "height": 144
+        }
+      ]
+    }
+  ]
+}

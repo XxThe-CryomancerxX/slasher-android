@@ -1,0 +1,57 @@
+{
+  "version": "0.11.0",
+  "verifiedAtUtc": "2026-11-10T14:08:38.278355+00:00",
+  "apkSha256": "c4e037014bd0a196916025844e58499a3466183b8f5314337742754d82cd9659",
+  "result": "PASS",
+  "nativeAndroid": {
+    "api": 34,
+    "checks": 21,
+    "report": "qa/android-download-preference-0.11.0.json",
+    "sourceBoundary": "QA instrumentation supplies an original loopback stream instead of public-provider resolution. Decoder/session/notification/download matching and handoff are production code.",
+    "pausedHandoffPositionMs": 12000,
+    "playingHandoffPositionMs": [
+      18164,
+      18639
+    ],
+    "capsuleAfterHandoff": {
+      "listenedMs": 7995,
+      "plays": 1
+    },
+    "mediaBytesUnchanged": true,
+    "concurrentProgressBurst": {
+      "durationMs": 4000,
+      "updateIntervalMs": 100,
+      "updatesAtHandoff": 3,
+      "handoffDelayMs": 300,
+      "handoffDuringBurst": true
+    },
+    "ownedEmulatorStopped": true
+  },
+  "hostChecks": {
+    "fileMatchingAndCatalog": 36,
+    "musicRepository": 492,
+    "onlineCatalogAndMonthlyStats": 83
+  },
+  "browserChecks": 122,
+  "build": {
+    "debug": "PASS",
+    "release": "PASS",
+    "lintErrors": 0,
+    "lintWarnings": 10,
+    "cleanSourceRebuild": "PASS",
+    "uncompressedApkEntriesMatched": 145
+  },
+  "googleSignIn": {
+    "status": "confirmed_working_by_user",
+    "reportedDate": "2026-11-06",
+    "device": "Samsung Galaxy S26 Ultra",
+    "provenance": "Direct user message; agent did not perform interactive sign-in on this phone.",
+    "clientIdUnchanged": true,
+    "signerUnchanged": true
+  },
+  "limitations": [
+    "System media panel verified on AOSP API34, not a physical Samsung/One UI device.",
+    "Decoder source replacement can cause a brief preparation/seek interruption; not gapless or crossfade.",
+    "Only downloaded audio with known canonical YouTube sourcePage is associated automatically."
+  ]
+}

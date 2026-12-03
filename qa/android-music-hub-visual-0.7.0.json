@@ -1,0 +1,64 @@
+{
+  "testedAt": "2026-11-03T13:45:57.518Z",
+  "apkSha256": "2a88935270245053ad7bfe9f06a8a28991ed61545b89dfe90ac0bc4d753269f3",
+  "screenshot": "qa/release-0.7.0-music-hub-downloaded-cover.png",
+  "inputMethod": "Real Android input tap/text/back after visible Main settled",
+  "target": {
+    "x": 477,
+    "y": 1082,
+    "dpr": 2.75,
+    "innerWidth": 393,
+    "visualWidth": 393.0909118652344,
+    "webviewBounds": [
+      0,
+      136,
+      1080,
+      2208
+    ]
+  },
+  "dom": {
+    "filter": "Cover Fixture",
+    "count": "1 música",
+    "nowHidden": false,
+    "images": [
+      {
+        "src": "https://slasher.local/artwork/d4ee2708aa908f7405c90dffcff35d7178de6a809162710733160308431402bd",
+        "complete": true,
+        "naturalWidth": 400,
+        "rect": {
+          "x": 32,
+          "y": 236.6761474609375,
+          "width": 48,
+          "height": 48,
+          "top": 236.6761474609375,
+          "right": 80,
+          "bottom": 284.6761474609375,
+          "left": 32
+        },
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      {
+        "src": "https://slasher.local/artwork/d4ee2708aa908f7405c90dffcff35d7178de6a809162710733160308431402bd",
+        "complete": true,
+        "naturalWidth": 400,
+        "rect": {
+          "x": 20,
+          "y": 393.5625,
+          "width": 48,
+          "height": 48,
+          "top": 393.5625,
+          "right": 68,
+          "bottom": 441.5625,
+          "left": 20
+        },
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      }
+    ]
+  },
+  "result": "PASS",
+  "screenshotSha256": "7bacb664433ede532a778a1a0cc143b21ef1a57f9fea56f9479b49db2e5ca954"
+}

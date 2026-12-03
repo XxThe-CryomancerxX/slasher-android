@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "releaseApkSha256": "88a80c08ada40f05f0e2c75ab62f31b5f4de7db4f9e45bd4158bee3c172f3574",
+  "stagedArchiveSha256": "6235d27713bfbb68e3a41c5b62ee087cf28e2bb9d4a6495582722b03c1968fe9",
+  "zipCrc": "passed",
+  "files": 352,
+  "applicationFilesMatched": 43,
+  "gradlewMode": "0o755",
+  "excludedBuildCacheLocalConfigApksAndSigningKeys": true,
+  "sourceRoot": "/tmp/slasher-0.6.0-source-check-final/Slasher-0.6.0-source",
+  "note": "Staging source archive predates final runtime reports. Final distribution packaging remains separate. This run supersedes the earlier pre-headset-fix source build.",
+  "cleanOfflineBuild": "passed",
+  "cleanOfflineBuildTasks": 46,
+  "cleanOfflineBuildLog": "qa/source-build-0.6.0-final.txt",
+  "rebuiltApkSha256": "8acce7400168f50a843c98ebbc1c45bd77f47d96a18210ddafced154cac04dd2",
+  "rebuiltApkBytes": 2179077,
+  "apkEntriesByteIdentical": 45,
+  "rebuiltSignatureVerified": true,
+  "rebuiltSignerCertificateSha256": "69c243c05db455a72b3b803833cc3109c1a5318efbb4861d8d5862fe5ea20c40",
+  "applicationSourcesMatchedAfterBuild": true
+}

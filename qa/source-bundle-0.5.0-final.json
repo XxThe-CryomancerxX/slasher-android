@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "releaseApkSha256": "9c92a720d26cd2fb3b8d174379d29c5614e9047cc0ba7705676ba3ca30e58052",
+  "stagedArchiveSha256": "56c47b89dbac9bb0663ed102eccc7cf63691ba2020eec69247ced67bdcf17e0c",
+  "zipCrc": "passed",
+  "files": 315,
+  "applicationFilesMatched": 39,
+  "gradlewMode": "0o755",
+  "excludedBuildCacheLocalConfigApksAndSigningKeys": true,
+  "sourceRoot": "/tmp/slasher-0.5.0-source-check/Slasher-0.5.0-source",
+  "cleanOfflineBuild": "passed",
+  "cleanOfflineBuildTasks": 46,
+  "cleanOfflineBuildLog": "qa/source-build-0.5.0-final.txt",
+  "rebuiltApkSha256": "11ce706ef57d1d1a3a631331e1c353ffead67add0f6ec7f2dbef2ffbc7f4b6ea",
+  "rebuiltApkBytes": 2145669,
+  "apkEntriesByteIdentical": 45,
+  "rebuiltSignatureVerified": true,
+  "note": "Staging archive built before final runtime reports. Root will create final distribution archive after remaining evidence is recorded."
+}
