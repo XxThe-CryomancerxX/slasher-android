@@ -9,8 +9,7 @@
   const positive = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
   const monthKey = value => typeof value === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value);
   const minuteText = ms => { const minutes = positive(ms) / 60000; return minutes > 0 && minutes < .1 ? '<0,1' : minutes.toLocaleString('pt-BR', { maximumFractionDigits: minutes < 10 ? 1 : 0 }); };
-  let account = { authenticated: false, configured: false, user: null }, accountBusy = false;
-  let drive = null;
+  let account = { authenticated: false, user: null, legacyLibrary: false };
   let capsule = null, selectedMonth = '', lastCapsuleRead = 0;
 
   function nativeJson(method) {
@@ -45,59 +44,27 @@
     if (signed) { const face = make('span', 'account-profile-face'); avatar(face, user); const body = make('div'); body.append(make('strong', '', clean(user.name || 'Sua conta')), make('span', '', clean(user.email))); identity.append(face, body); }
     identity.hidden = !signed;
     $('#account-title').textContent = signed ? 'Sua conta' : 'Seu espaço no Slasher';
-    $('#account-description').textContent = signed ? 'Recupere suas playlists, seu histórico e seus links salvos pelo Google Drive.' : 'Entre com Google para recuperar sua biblioteca e seu histórico neste aparelho.';
-    $('#account-sign-in').hidden = signed; $('#account-sign-out').hidden = !signed;
-    $('#account-sign-in').disabled = accountBusy || !account.configured;
-    $('#account-sign-out').disabled = accountBusy;
-    $('#account-sign-in').textContent = accountBusy ? 'Conectando ao Google…' : 'Entrar com Google';
-    $('#account-guest').textContent = signed ? 'Voltar à sua música' : 'Continuar como convidado';
-    const driveButton = $('#account-drive');
-    const canConnect = signed && typeof bridge?.connectDrive === 'function';
-    const syncing = drive?.phase === 'syncing' || drive?.message === 'Conectando ao Google Drive…';
-    driveButton.hidden = !canConnect;
-    driveButton.disabled = syncing;
-    driveButton.textContent = syncing ? 'Restaurando…' : drive?.driveConnected && drive?.phase !== 'auth_failed'
-      ? 'Sincronizar agora' : 'Autorizar Google Drive';
-    const progress = signed && (drive?.message || (syncing ? 'Recuperando sua biblioteca e seu histórico…'
-      : drive?.phase === 'ready' ? 'Biblioteca e histórico sincronizados.' : ''));
-    if (!accountBusy) showAccountStatus(account.error || progress || (!signed && !account.configured ? 'A entrada com Google ainda não está disponível nesta versão. Você pode continuar como convidado.' : ''));
+    $('#account-description').textContent = signed
+      ? 'Suas playlists e seu histórico ficam neste aparelho.'
+      : account.legacyLibrary
+        ? 'Sua biblioteca anterior está disponível neste aparelho. Exporte um backup em Ajustes antes de entrar na Conta Slasher para poder importá-lo no novo espaço.'
+        : 'Entre com e-mail, senha e código de verificação para usar sua Conta Slasher.';
+    $('#account-sign-in').textContent = signed ? 'Gerenciar Conta Slasher' : 'Entrar na Conta Slasher';
+    $('#account-guest').textContent = signed || account.legacyLibrary ? 'Voltar à biblioteca' : 'Continuar como convidado';
+    showAccountStatus(account.error || '');
   }
   function readAccount() {
     try { account = nativeJson('getAccountState'); }
-    catch (error) { account = { authenticated: false, configured: false, user: null, error: error.message }; }
-    readDrive();
-  }
-  function readDrive() {
-    drive = null;
-    if (account.authenticated) {
-      try {
-        const current = nativeJson('getDriveStatus');
-        if (current.scope === account.scope) drive = current;
-      } catch (_) { /* Google login is usable when Drive is unavailable. */ }
-    }
+    catch (error) { account = { authenticated: false, user: null, error: error.message }; }
     renderAccount();
   }
   function openAccount() { readAccount(); ui.openModal('#account-modal'); }
   $('#account-open').addEventListener('click', openAccount);
-  if (bridge?.hasStagingAccount?.()) {
-    const stagingAccount = $('#account-staging');
-    stagingAccount.hidden = false;
-    stagingAccount.addEventListener('click', () => {
-      ui.closeModal('#account-modal');
-      action('openStagingAccount');
-    });
-  }
-  $('#account-drive').addEventListener('click', () => {
-    const connected = drive?.driveConnected && drive.phase !== 'auth_failed';
-    if (action(connected ? 'syncNow' : 'connectDrive')) {
-      drive = { ...drive, phase: 'syncing', message: '' };
-      renderAccount();
-    }
-  });
   $('#account-close').addEventListener('click', () => ui.closeModal('#account-modal'));
   $('#account-guest').addEventListener('click', () => ui.closeModal('#account-modal'));
-  $('#account-sign-in').addEventListener('click', () => { if (!account.configured || accountBusy) return; accountBusy = true; renderAccount(); showAccountStatus('Escolha sua conta Google para continuar.'); if (!action('signInGoogle')) { accountBusy = false; renderAccount(); } });
-  $('#account-sign-out').addEventListener('click', () => { if (accountBusy) return; accountBusy = true; renderAccount(); showAccountStatus('Saindo desta conta…'); if (!action('signOutGoogle')) { accountBusy = false; renderAccount(); } });
+  $('#account-sign-in').addEventListener('click', () => {
+    if (action('openSlasherAccount')) ui.closeModal('#account-modal');
+  });
 
   function titleFor(month) {
     return clean(month.title, 100) || new Date(month.key + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -189,8 +156,7 @@
     previousEvent(event); let value = event;
     if (typeof value === 'string') try { value = JSON.parse(value); } catch (_) { return; }
     if (!value || typeof value !== 'object') return;
-    if (value.type === 'account') { accountBusy = false; if (value.scopeChanged !== false) { selectedMonth = ''; capsule = null; $('#capsule-content').hidden = true; $('#home-capsule-caption').textContent = 'Seu mês em músicas.'; } readAccount(); if (typeof value.error === 'string' && value.error.trim()) { account.error = clean(value.error, 500); renderAccount(); } readCapsule(true); }
-    else if (value.type === 'drive' && value.scope === account.scope) readDrive();
+    if (value.type === 'account') { if (value.scopeChanged !== false) { selectedMonth = ''; capsule = null; $('#capsule-content').hidden = true; $('#home-capsule-caption').textContent = 'Seu mês em músicas.'; } readAccount(); if (typeof value.error === 'string' && value.error.trim()) { account.error = clean(value.error, 500); renderAccount(); } readCapsule(true); }
     else if (value.type === 'capsule') readCapsule(true);
     else if (value.type === 'music' && (!$('#music-capsule').hidden || location.hash.split('?')[0] === '#inicio')) readCapsule();
   };

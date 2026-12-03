@@ -6,9 +6,9 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Installation and usage
 
-1. On Android 8.0 or later with an updated Android System WebView, download the APK from the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest). Open it and confirm installation in Android. If prompted, allow installation from the app that opened the APK.
-2. To keep your library, install the update over your existing Slasher installation. On versions with an updater, open **Ajustes → Atualizações → Verificar**. If Android reports a signing conflict, export a portable backup before changing installations.
-3. Open Slasher and tap the account icon to sign in with Google or continue as a guest. For cloud restore, use the same Google account and authorize Drive when prompted. The dedicated Slasher account service is in development. [Account migration and service requirements](docs/SLASHER-ACCOUNT-BACKEND.md)
+1. On Android 8.0 or later with an updated Android System WebView, obtain **Slasher-3.6.0-servidor.apk** from the server operator and confirm installation in Android. If prompted, allow installation from the app that opened the APK. The public downloads remain in the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest).
+2. **Slasher (servidor)** installs alongside the public app and uses its own app data. Keep the old app installed until you have exported and checked your portable backup. Only a build signed with the original public signing key can update the public installation in place.
+3. On the private Slasher 3.6.0 build, connect Android to the owner's Tailscale network and open **Entrar na Conta Slasher**. Create an account, confirm the registration code, then enter your password and the separate sign-in code. The public release channel may still offer an earlier version.
 4. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences.
 
 ### What’s new in 3.5.0
@@ -19,11 +19,15 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 If a track or recap soundtrack is unavailable offline, try again when connected or play a file in your library. Use **Ajustes → Backup portátil** before moving to another device. Report a reproducible issue with your Android and Slasher versions. [Slasher issues](https://github.com/XxThe-CryomancerxX/slasher-android/issues)
 
-### Private account preview
+### Moving an existing library to a Slasher account
 
-The separate **Slasher (teste)** app is for invited testers. Install the APK provided by the project owner alongside Slasher. Open the account icon, choose **Conta Slasher de teste**, and paste the connection file from the test server operator. Use your assigned test address to register, confirm the email code, and then sign in with a new code. Reopen the account menu after restarting the app to restore the session. Use **Sair** on a connected device to revoke the session.
+1. In the old installation, open **Ajustes → Backup portátil** and export while your old library is visible.
+2. Sign in with your Slasher email, password, and verification code.
+3. Open **Ajustes → Backup portátil** again. Import the saved ZIP, authorize import from the other space, and confirm the merge. Keep the ZIP until your playlists and history are visible.
 
-[Test setup, recovery, and known limitations](docs/SLASHER-ACCOUNT-BACKEND.md#private-android-preview)
+Use **Esqueci minha senha** in the Slasher account dialog for password recovery. If codes fail to arrive, check the address and spam folder before requesting another code after 60 seconds. If the account server is unavailable, confirm the Android device and Windows host are connected to Tailscale.
+
+[Account server setup and current limitations](docs/SLASHER-ACCOUNT-BACKEND.md)
 
 ## O que funciona
 

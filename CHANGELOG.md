@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 3.6.0
+
+- The private server build uses Slasher accounts for registration, sign-in, and password recovery. Sign-in requires an email verification code each time a new session is established.
+- The previous Android library remains available for portable backup. Import that backup into a verified Slasher account to move playlists and history on this device.
+- The Windows account server supports transactional email over SMTP and serves account requests over HTTPS on the private network.
+
 ## 3.5.0-account-preview.2
 
 - The separate Android test build brings the private account flow up to the 3.5.0 playback, playlist, and recap code.

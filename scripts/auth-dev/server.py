@@ -88,19 +88,47 @@ class LocalMail(MemoryMail):
             pending.unlink(missing_ok=True)
 
     def send_gmail(self, message):
-        mail = EmailMessage()
-        mail["From"] = f"Slasher <{self.sender}>"
-        mail["To"] = message.recipient
-        mail["Subject"] = message.subject
-        mail.set_content(message.text())
-        try:
-            password = read_smtp_password(self.credential_path)
-            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=4, context=ssl.create_default_context()) as connection:
-                connection.login(self.sender, password)
-                connection.send_message(mail)
-        except OSError:
-            print("Slasher staging SMTP delivery failed.", file=sys.stderr, flush=True)
-            raise
+        send_gmail(self.sender, self.credential_path, message)
+
+
+class SmtpMail:
+    """Transactional mail for private Slasher accounts."""
+
+    def __init__(self, sender, credential_path):
+        self.sender = sender
+        self.credential_path = credential_path
+        if not sender or not credential_path.is_file():
+            raise ValueError("Slasher mail requires a configured sender and credential")
+
+    def allows(self, recipient):
+        if len(recipient) > 254:
+            return False
+        local, separator, domain = recipient.rpartition("@")
+        return bool(separator and len(local) <= 64
+                    and re.fullmatch(r"[a-z0-9_+%-]+(?:\.[a-z0-9_+%-]+)*", local)
+                    and re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", domain)
+                    and domain.rsplit(".", 1)[-1] not in {"invalid", "test", "example", "localhost"})
+
+    def send(self, message):
+        if not self.allows(message.recipient):
+            raise OSError("Invalid Slasher mail recipient")
+        send_gmail(self.sender, self.credential_path, message)
+
+
+def send_gmail(sender, credential_path, message):
+    mail = EmailMessage()
+    mail["From"] = f"Slasher <{sender}>"
+    mail["To"] = message.recipient
+    mail["Subject"] = message.subject
+    mail.set_content(message.text())
+    try:
+        password = read_smtp_password(credential_path)
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=8, context=ssl.create_default_context()) as connection:
+            connection.login(sender, password)
+            connection.send_message(mail)
+    except OSError:
+        print("Slasher SMTP delivery failed.", file=sys.stderr, flush=True)
+        raise
 
 
 class RequestError(Exception):
@@ -166,7 +194,10 @@ class AccountHandler(BaseHTTPRequestHandler):
         accounts = self.server.accounts
         if self.command == "GET":
             if self.path == "/healthz":
-                return 200, {"status": "ok", "mode": "staging"}
+                return 200, {"status": "ok", "mode": self.server.mode}
+        if self.server.health_only:
+            raise RequestError(404, "not_found")
+        if self.command == "GET":
             if self.path == "/v1/me":
                 profile = accounts.profile(self.token())
                 if not profile:
@@ -244,11 +275,13 @@ class AccountHandler(BaseHTTPRequestHandler):
     do_POST = dispatch
 
 
-def make_server(accounts, port, tls_context=None):
+def make_server(accounts, port, tls_context=None, *, mode="staging", health_only=False):
     server = ThreadingHTTPServer(("127.0.0.1", port), AccountHandler)
     if tls_context is not None:
         server.socket = tls_context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
     server.accounts = accounts
+    server.mode = mode
+    server.health_only = health_only
     server.slots = BoundedSemaphore(MAX_CLIENTS)
     return server
 
@@ -259,9 +292,12 @@ def main():
     parser.add_argument("--port", type=int, default=8786)
     parser.add_argument("--gmail-sender", type=str.lower)
     parser.add_argument("--tls-port", type=int)
+    parser.add_argument("--live-mail", action="store_true")
     args = parser.parse_args()
     if args.gmail_sender and not re.fullmatch(r"[a-z0-9.]+@gmail\.com", args.gmail_sender):
         parser.error("--gmail-sender must be a Gmail address")
+    if args.live_mail and not (args.gmail_sender and args.tls_port):
+        parser.error("--live-mail requires --gmail-sender and --tls-port")
     args.data_dir.mkdir(parents=True, exist_ok=True)
     key_path = args.data_dir / "auth.key"
     try:
@@ -269,18 +305,22 @@ def main():
             key.write(secrets.token_bytes(32))
     except FileExistsError:
         pass
-    accounts = Accounts(args.data_dir / "accounts.sqlite3", key_path.read_bytes(),
-                        LocalMail(args.data_dir / "mail", args.gmail_sender, args.data_dir / "gmail-password.dpapi"))
+    credential_path = args.data_dir / "gmail-password.dpapi"
+    mail = (SmtpMail(args.gmail_sender, credential_path) if args.live_mail
+            else LocalMail(args.data_dir / "mail", args.gmail_sender, credential_path))
+    accounts = Accounts(args.data_dir / "accounts.sqlite3", key_path.read_bytes(), mail,
+                        delivery_limit=40 if args.live_mail else None)
+    mode = "slasher" if args.live_mail else "staging"
     with ExitStack() as servers:
-        server = servers.enter_context(make_server(accounts, args.port))
+        server = servers.enter_context(make_server(accounts, args.port, mode=mode, health_only=args.live_mail))
         if args.tls_port:
             tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             tls.minimum_version = ssl.TLSVersion.TLSv1_2
             tls_directory = args.data_dir / "tls"
             tls.load_cert_chain(tls_directory / "server.pem", tls_directory / "server-key.pem")
-            secure = servers.enter_context(make_server(accounts, args.tls_port, tls))
+            secure = servers.enter_context(make_server(accounts, args.tls_port, tls, mode=mode))
             Thread(target=secure.serve_forever, daemon=True).start()
-        print(f"Slasher staging API listening on 127.0.0.1:{server.server_port}", flush=True)
+        print(f"Slasher {mode} health endpoint listening on 127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
 
 

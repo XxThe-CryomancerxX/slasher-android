@@ -31,7 +31,7 @@ import javax.net.ssl.TrustManagerFactory;
 
 import org.json.JSONObject;
 
-final class StagingAccountDialog {
+final class SlasherAccountDialog {
     private enum Step { LOGIN, REGISTER, RECOVERY }
     private static final long RESEND_DELAY_MS = 60_000;
     private static final Executor REQUESTS = Executors.newSingleThreadExecutor();
@@ -43,15 +43,18 @@ final class StagingAccountDialog {
     private LinearLayout fields;
     private TextView status;
     private String email = "";
-    private String accessToken;
+    private volatile String accessToken;
     private StagingConnection config;
 
-    StagingAccountDialog(Activity activity) {
+    SlasherAccountDialog(Activity activity) {
         this.activity = activity;
         settings = activity.getSharedPreferences("slasher_staging_account", Activity.MODE_PRIVATE);
         sessions = new StagingSessionStore(settings);
         try {
-            String saved = settings.getString("connection", "");
+            String bundled = BuildConfig.SLASHER_ACCOUNT_CONNECTION;
+            String saved = !bundled.isEmpty()
+                    ? new String(Base64.decode(bundled, Base64.DEFAULT), StandardCharsets.UTF_8)
+                    : BuildConfig.DEBUG ? settings.getString("connection", "") : "";
             if (!saved.isEmpty()) config = parseConfiguration(saved);
         } catch (Exception invalidSavedConfiguration) {
             settings.edit().remove("connection").apply();
@@ -61,7 +64,13 @@ final class StagingAccountDialog {
     void show() {
         if (dialog != null && dialog.isShowing()) return;
         if (config == null) {
-            configureServer();
+            if (BuildConfig.DEBUG) {
+                configureServer();
+            } else {
+                new AlertDialog.Builder(activity).setTitle("Conta Slasher")
+                        .setMessage("Este APK ainda não tem a conexão do servidor Slasher.")
+                        .setPositiveButton("Fechar", null).show();
+            }
             return;
         }
         restoreSession();
@@ -69,31 +78,8 @@ final class StagingAccountDialog {
 
     private void restoreSession() {
         StagingConnection target = config;
-        String access = accessToken;
-        form("Conta Slasher de teste", "Restaurar sua sessão no servidor de teste.");
-        Runnable restore = () -> run(() -> {
-            if (access != null) {
-                try {
-                    JSONObject profile = request(target, "/v1/me", null, access);
-                    return Jsons.of("profile", profile, "accessToken", access);
-                } catch (ApiError denied) {
-                    if (denied.code != 401) {
-                        throw denied;
-                    }
-                }
-            }
-            String token = sessions.read(target.binding);
-            if (token == null) return Jsons.of();
-            try {
-                return saveSession(target, post(target, "/v1/auth/refresh", Jsons.of("refreshToken", token)));
-            } catch (ApiError denied) {
-                if (denied.code != 401) {
-                    throw denied;
-                }
-                sessions.clear();
-                return Jsons.of("expired", true);
-            }
-        }, reply -> {
+        form("Conta Slasher", "Restaurando sua sessão.");
+        Runnable restore = () -> run(() -> resumeSession(target, accessToken), reply -> {
             if (reply.has("profile")) {
                 signedIn(reply);
             } else {
@@ -101,16 +87,59 @@ final class StagingAccountDialog {
             }
         });
         link("Remover sessão deste aparelho", () -> run(() -> {
-            sessions.clear();
+            clearSession();
             return Jsons.of();
         }, reply -> login("Sessão removida deste aparelho.")));
         open("Tentar novamente", restore);
         restore.run();
     }
 
+    void restoreOnLaunch() {
+        StagingConnection target = config;
+        if (target == null || !AccountStore.state(activity).optBoolean("authenticated")) return;
+        REQUESTS.execute(() -> {
+            try {
+                JSONObject session = resumeSession(target, null);
+                accessToken = session.optString("accessToken", null);
+            } catch (IOException | GeneralSecurityException | org.json.JSONException offline) {
+                // Keep the selected device library available while the API is unreachable.
+            }
+        });
+    }
+
+    private JSONObject resumeSession(StagingConnection target, String access)
+            throws IOException, GeneralSecurityException, org.json.JSONException {
+        if (access != null) {
+            try {
+                JSONObject profile = request(target, "/v1/me", null, access);
+                return Jsons.of("profile", profile, "accessToken", access);
+            } catch (ApiError denied) {
+                if (denied.code != 401) throw denied;
+            }
+        }
+        String token = sessions.read(target.binding);
+        if (token == null) {
+            clearSession();
+            return Jsons.of();
+        }
+        try {
+            return saveSession(target, post(target, "/v1/auth/refresh", Jsons.of("refreshToken", token)));
+        } catch (ApiError denied) {
+            if (denied.code != 401) throw denied;
+            clearSession();
+            return Jsons.of("expired", true);
+        }
+    }
+
+    private void clearSession() throws IOException {
+        accessToken = null;
+        sessions.clear();
+        if (!AccountStore.signOutSlasher(activity)) throw new IOException("Could not clear local account");
+    }
+
     private void login(String message) {
         accessToken = null;
-        credentials(Step.LOGIN, message.isEmpty() ? "Servidor de teste: " + config.origin : message);
+        credentials(Step.LOGIN, message.isEmpty() ? "Entre com seu e-mail e sua senha." : message);
     }
 
     private void configureServer() {
@@ -130,7 +159,7 @@ final class StagingAccountDialog {
                 return;
             }
             run(() -> {
-                sessions.clear();
+                clearSession();
                 if (!settings.edit().putString("connection", value).commit()) {
                     throw new IOException("Could not save staging connection");
                 }
@@ -144,8 +173,8 @@ final class StagingAccountDialog {
     }
 
     private void credentials(Step step, String description) {
-        form(step == Step.REGISTER ? "Criar conta de teste"
-                : step == Step.RECOVERY ? "Recuperar conta de teste" : "Entrar na conta Slasher",
+        form(step == Step.REGISTER ? "Criar Conta Slasher"
+                : step == Step.RECOVERY ? "Recuperar Conta Slasher" : "Entrar na Conta Slasher",
                 description);
         EditText address = input("E-mail", InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 254);
@@ -156,7 +185,9 @@ final class StagingAccountDialog {
                     "Cadastre seu e-mail e confirme o código de seis dígitos."));
             link("Esqueci minha senha", () -> credentials(Step.RECOVERY,
                     "Solicite um código para redefinir sua senha."));
-            link("Configurar servidor", this::configureServer);
+            if (BuildConfig.DEBUG && BuildConfig.SLASHER_ACCOUNT_CONNECTION.isEmpty()) {
+                link("Configurar servidor", this::configureServer);
+            }
         } else {
             link("Voltar para entrar", () -> login(""));
         }
@@ -234,6 +265,10 @@ final class StagingAccountDialog {
         String access = reply.getString("accessToken");
         try {
             sessions.save(target.binding, token);
+            if (!AccountStore.acceptSlasher(activity, target.origin, profile)) {
+                sessions.clear();
+                throw new IOException("Could not save the Slasher profile");
+            }
         } catch (IOException | GeneralSecurityException failure) {
             try {
                 post(target, "/v1/auth/logout", Jsons.of("refreshToken", token));
@@ -248,14 +283,14 @@ final class StagingAccountDialog {
     private void signedIn(JSONObject session) throws org.json.JSONException {
         String sessionEmail = session.getJSONObject("profile").getString("email");
         accessToken = session.getString("accessToken");
-        form("Conta Slasher conectada", sessionEmail + "\nEste login usa o servidor de teste.");
+        form("Conta Slasher conectada", sessionEmail);
         StagingConnection target = config;
         open("Sair", () -> run(() -> {
             String token = sessions.read(target.binding);
             if (token != null) post(target, "/v1/auth/logout", Jsons.of("refreshToken", token));
-            sessions.clear();
+            clearSession();
             return Jsons.of();
-        }, reply -> login("Você saiu da conta de teste.")));
+        }, reply -> login("Você saiu da Conta Slasher.")));
     }
 
     private void form(String title, String description) {
@@ -337,11 +372,11 @@ final class StagingAccountDialog {
                 failure = "O Android não conseguiu proteger a sessão. Entre novamente.";
             } catch (org.json.JSONException invalidResponse) {
                 reply = null;
-                failure = "O servidor retornou uma resposta inválida. Confira a versão do servidor de teste.";
+                failure = "O servidor retornou uma resposta inválida.";
             } catch (IOException unavailable) {
                 reply = null;
                 failure = unavailable instanceof ApiError
-                        ? unavailable.getMessage() : "Confira a conexão com o servidor de teste e tente novamente.";
+                        ? unavailable.getMessage() : "Confira a conexão com o servidor Slasher e tente novamente.";
             }
             JSONObject response = reply;
             String error = failure;
@@ -387,8 +422,8 @@ final class StagingAccountDialog {
             }
             int statusCode = connection.getResponseCode();
             if (statusCode == 401) throw new ApiError(statusCode, "Código inválido ou expirado. Confira e tente novamente.");
-            if (statusCode == 400) throw new ApiError(statusCode, "Confira os dados e use um endereço de teste autorizado.");
-            if (statusCode == 404) throw new ApiError(statusCode, "Atualize o servidor de teste para usar a sessão persistente.");
+            if (statusCode == 400) throw new ApiError(statusCode, "Confira o endereço de e-mail e os dados informados.");
+            if (statusCode == 404) throw new ApiError(statusCode, "A rota de contas está indisponível no servidor.");
             if (statusCode < 200 || statusCode >= 300) throw new IOException("Slasher staging server error");
             try (InputStream input = connection.getInputStream()) {
                 byte[] bytes = new byte[4096];

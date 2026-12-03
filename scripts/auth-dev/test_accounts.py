@@ -125,6 +125,17 @@ class AccountTests(unittest.TestCase):
         self.assertIsNone(self.accounts.refresh(renewed["refreshToken"]))
         self.assertIsNone(self.accounts.profile(renewed["accessToken"]))
 
+    def test_previous_test_addresses_cannot_use_codes_or_sessions_after_live_cutover(self):
+        self.register()
+        challenge = self.accounts.login(self.email, self.password)
+        session = self.accounts.verify_login(challenge, self.mail.messages[-1].code)
+        pending = self.accounts.login(self.email, self.password)
+        code = self.mail.messages[-1].code
+        self.mail.allows = lambda recipient: not recipient.endswith(".invalid")
+        self.assertIsNone(self.accounts.profile(session["accessToken"]))
+        self.assertIsNone(self.accounts.refresh(session["refreshToken"]))
+        self.assertIsNone(self.accounts.verify_login(pending, code))
+
     def test_failed_delivery_still_uses_rate_limit(self):
         self.mail.fail = True
         for _ in range(6):

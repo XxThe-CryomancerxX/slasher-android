@@ -54,10 +54,11 @@ class Accounts:
     ACCESS_TTL = 900
     SESSION_TTL = 30 * 24 * 60 * 60
 
-    def __init__(self, database, secret, mail, clock=time.time):
-        if len(secret) < 32 or not isinstance(mail, MemoryMail):
-            raise ValueError("Supply a test outbox and at least 32 bytes of key material")
+    def __init__(self, database, secret, mail, clock=time.time, *, delivery_limit=None):
+        if len(secret) < 32:
+            raise ValueError("Supply at least 32 bytes of key material")
         self.database, self.secret, self.mail, self.clock = database, secret, mail, clock
+        self.delivery_limit = delivery_limit
         self.dummy_password = self._password("placeholder password", secrets.token_bytes(16))
         with self._transaction() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS accounts (
@@ -96,7 +97,7 @@ class Accounts:
     def _email(self, email):
         value = email.strip().lower()
         if len(value) > 254 or not self.mail.allows(value):
-            raise ValueError("Use an authorized staging email address")
+            raise ValueError("Use an email address accepted by the Slasher server")
         return value
 
     @staticmethod
@@ -106,14 +107,14 @@ class Accounts:
         return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=3,
                               maxmem=64 * 1024 * 1024, dklen=32)
 
-    def _permit(self, db, email, action):
+    def _permit(self, db, email, action, limit=6):
         slot = int(self.clock()) // 900
         identity = self._digest(email).hex()
         db.execute("DELETE FROM throttles WHERE slot<?", (slot - 1,))
         db.execute("""INSERT INTO throttles VALUES (?,?,?,1)
                       ON CONFLICT(identity,action,slot) DO UPDATE SET used=used+1""", (identity, action, slot))
         return db.execute("SELECT used FROM throttles WHERE identity=? AND action=? AND slot=?",
-                          (identity, action, slot)).fetchone()["used"] <= 6
+                          (identity, action, slot)).fetchone()["used"] <= limit
 
     def _digest(self, value):
         return hmac.digest(self.secret, value.encode(), "sha256")
@@ -130,6 +131,10 @@ class Accounts:
         return Message(account["email"], purpose, code, self.CODE_TTL)
 
     def _deliver(self, message):
+        if self.delivery_limit is not None:
+            with self._transaction() as db:
+                if not self._permit(db, "", "mail", self.delivery_limit):
+                    return
         try:
             self.mail.send(message)
         except OSError:
@@ -186,6 +191,7 @@ class Accounts:
             now = int(self.clock())
             if (not row or row["sent"] + self.RESEND_AFTER > now or row["expires"] <= now
                     or row["attempted"] >= self.MAX_ATTEMPTS or row["resends"] >= 3
+                    or not self.mail.allows(row["email"])
                     or not self._permit(db, row["email"], "resend")):
                 return
             code = f"{secrets.randbelow(1_000_000):06d}"
@@ -199,8 +205,10 @@ class Accounts:
         self._deliver(message)
 
     def _consume(self, db, challenge, purpose, code):
-        row = db.execute("SELECT * FROM challenges WHERE id=? AND purpose=?", (challenge, purpose)).fetchone()
-        if not row or row["expires"] <= self.clock() or row["attempted"] >= self.MAX_ATTEMPTS:
+        row = db.execute("""SELECT c.*,a.email FROM challenges c JOIN accounts a ON a.id=c.account
+                            WHERE c.id=? AND c.purpose=?""", (challenge, purpose)).fetchone()
+        if (not row or not self.mail.allows(row["email"]) or row["expires"] <= self.clock()
+                or row["attempted"] >= self.MAX_ATTEMPTS):
             return None
         matches = re.fullmatch(r"\d{6}", code) and hmac.compare_digest(
             self._code_hash(challenge, purpose, code), row["digest"])
@@ -252,11 +260,12 @@ class Accounts:
         digest = self._digest(token).hex()
         with self._transaction() as db:
             now = int(self.clock())
-            row = db.execute("SELECT * FROM refresh_tokens WHERE digest=?", (digest,)).fetchone()
+            row = db.execute("""SELECT r.*,a.email FROM refresh_tokens r JOIN accounts a ON a.id=r.account
+                                WHERE r.digest=?""", (digest,)).fetchone()
             if not row or row["expires"] <= now:
                 return None
             family = row["family"]
-            if row["used"]:
+            if row["used"] or not self.mail.allows(row["email"]):
                 self._revoke_family(db, family)
                 return None
             db.execute("UPDATE refresh_tokens SET used=1 WHERE digest=?", (digest,))
@@ -289,7 +298,7 @@ class Accounts:
             row = db.execute("""SELECT a.id,a.email FROM sessions s JOIN accounts a ON a.id=s.account
                                 WHERE s.digest=? AND s.expires>?""",
                              (self._digest(token).hex(), self.clock())).fetchone()
-            return dict(row) if row else None
+            return dict(row) if row and self.mail.allows(row["email"]) else None
 
     def logout(self, token, *, refresh=False):
         digest = self._digest(token).hex()

@@ -1,10 +1,10 @@
 # Slasher accounts and migration
 
-Slasher accounts will use a private API configured for each build environment. The production API origin, server, database, sender domain, and mail provider are owner decisions. Google sign-in and Drive restore remain available during development and migration.
+Slasher 3.6 uses the owner's Windows machine as its private account server. Android uses an HTTPS Tailscale origin configured at build time. The account provider is Slasher, with a separate registration code and mandatory email verification whenever a new sign-in session is created.
 
 ## API contract
 
-Use HTTPS and JSON. Production builds must disable registration and sign-in until the configured server passes the release checks below. The Android client will store only a refresh credential protected with an Android Keystore key. Keep access tokens in memory and avoid logging request bodies, credentials, or responses.
+Use HTTPS and JSON. Release builds require a provisioned connection. The Android client stores the refresh credential encrypted with an Android Keystore key. Keep access tokens in memory and avoid logging request bodies, credentials, or responses.
 
 | Method and path | Behavior |
 | --- | --- |
@@ -16,17 +16,14 @@ Use HTTPS and JSON. Production builds must disable registration and sign-in unti
 | POST /v1/auth/refresh | Accept a JSON `refreshToken`. Return a new refresh token, access token, access lifetime and profile. Reuse of a rotated token revokes its session family. |
 | POST /v1/auth/logout | Revoke the session family using the JSON `refreshToken` or a bearer access token. |
 | GET /v1/me | Return the authenticated profile and security settings. |
-| PATCH /v1/me/security | Require fresh authentication. Changing email requires verifying the new address before activation. |
-| DELETE /v1/me | Require fresh authentication and explicit confirmation. Remove server account data and revoke sessions. |
-| POST /v1/library/sync | Accept bounded batches of operations and a cursor. Derive the owner from the session and reject cross-account identifiers. |
 
-Use a generated, immutable account ID. Store credential hashes, verified email, profile and verification preferences separately from sessions. Store verification challenges with purpose, owner, attempt count, expiration and consumed state. Hash the password with Argon2id. Store only a keyed digest of each random OTP, bound to its challenge ID and purpose. Apply attempt limits per challenge and throttles per account, IP, and destination. Apply the same public response format to requests for missing and registered accounts.
+The server generates immutable account IDs and stores account data separately from sessions. Passwords use scrypt with a unique random salt. The server stores a keyed digest of each random code, bound to its challenge ID and purpose. Codes are single-use and have an attempt limit. The private deployment limits requests by address and action and caps the total number of outgoing messages. Anonymous authentication routes return the same response format for missing and registered accounts.
 
 ## Preserving existing libraries
 
-Audit the Google identity, Drive restore, backup import, and account-scoped database paths together. Keep each current scope readable. Prove control of the source account with a recently verified Google identity token tied to its immutable subject. Require a valid Slasher session and recent verification of the destination account. Never link based on the displayed email.
+The previous device library retains its original identifier. Open **Ajustes → Backup portátil** before signing in to export it. Import that ZIP within the verified Slasher account and explicitly approve a merge from a different space. The app keeps the previous database intact and uses a verified Slasher account ID for the new space. Sign out of Slasher to return to the previous local library when one exists.
 
-Preview the merge before writing and keep a portable backup until migration is confirmed. Reuse logical track IDs and operation IDs for retries and duplicate handling. Merge playlist membership by stable member IDs and retain deletions. Preserve signed-in listening history without counting the same event twice. Keep device URIs and media files local. Defer cross-device synchronization until the backend can enforce ownership and replay-safe cursors on every request.
+Library data remains local. For data stored only in an older Google Drive backup, restore and export it using a compatible earlier Slasher build before moving to 3.6. Cross-device synchronization, self-service deletion, email changes and public hosting are separate work.
 
 ## Local development checks
 
@@ -34,33 +31,20 @@ Run `python -m unittest discover -s scripts/auth-dev -v`. Tests use temporary SQ
 
 The Python reference uses salted scrypt and binds to loopback. The staging adapter writes mail for synthetic `.invalid` recipients to its protected test outbox. An optional SMTP adapter can send only to a single configured Gmail mailbox. Mail credentials stay in the server operator's Windows DPAPI store. Supply a protected data directory to the adapter. It keeps its SQLite database, OTP signing key and outbox there. Use a disposable directory for tests and keep those files outside source control.
 
-## Private Android preview
+## Windows service and Android build
 
-Build with JDK 17 and Android SDK 36.
+The existing SlasherServer scheduled task runs under the Windows account that owns the SMTP credential. It starts when that account signs in. It keeps the account database, TLS private key and the SMTP credential under the ACL-protected data directory outside Git. With `--live-mail` the server accepts ordinary email addresses, disables the synthetic outbox and exposes authentication only over its TLS listener. The local HTTP listener is for health checks. Transactional mail uses the configured Gmail SMTP mailbox and Windows DPAPI credential. The mailbox serves as the sender only. Android neither asks for a Google account nor uses Google authentication.
+
+To validate a deployment, check `/healthz` over the existing HTTPS Tailscale route and confirm it returns `mode: slasher`. Verify registration, login and recovery against a controlled address using the configured SMTP service. For isolated development, run the staging adapter with a separate data directory. Synthetic `.invalid` addresses are available only there.
+
+Use JDK 17 and Android SDK 36. Run this from the checkout on the Windows host to build the Android release APK for the private network.
 
 ```powershell
-.\gradlew.bat :app:assembleDebug -PslasherStagingBuild=true
+$config = (Get-Content -Raw -LiteralPath 'C:/SlasherServer/Conexao-Slasher.json').Trim()
+$env:SLASHER_ACCOUNT_CONNECTION = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($config))
+.\gradlew.bat :app:assembleRelease -PslasherServerInstall=true
 ```
 
-Install the debug APK with application ID `com.slasher.app.staging`. This build requires the corresponding staging backend. The stable build uses the public release feed and the existing Google sign-in. Staging builds leave public update checks disabled.
+The connection file contains the private network address and the public CA. Keep it outside Git. Release builds take the configured origin and trust root from the build. The server install uses `com.slasher.app.server` and can be installed alongside the public app. It does not query the public APK updater. An in-place update of the public installation requires a build signed with the original public signing key.
 
-The connection file is JSON with `version` set to `1`, the staging HTTPS `origin`, and a `ca` containing the base64 DER encoding of the test CA when using port 8443. Keep the CA private key on the server. Use an HTTPS Tailscale hostname for private device testing. For emulator testing use `https://localhost:8443`, a test TLS certificate for `localhost`, and `adb reverse tcp:8443 tcp:<server-tls-port>`. The app verifies both the certificate and hostname.
-
-1. Open the account menu, tap **Conta Slasher de teste**, and save the connection the operator provided.
-2. Register with an assigned test address and a disposable password. Use the registration code to confirm the address, then sign in with the separate sign-in code. Each code is valid for five minutes and resend is available after 60 seconds.
-3. Reopen the account menu after restarting Slasher to restore the session. The test backend uses 15-minute access tokens and a 30-day maximum session lifetime. If the connection is unavailable, use **Tentar novamente**.
-4. Use **Sair** while connected to revoke the session on the server. **Remover sessão deste aparelho** deletes the local credential when the server is unavailable. Use **Esqueci minha senha** to reset the password and revoke existing sessions for the account.
-
-If the server rotates a credential but the app closes or loses the connection before saving the reply, the next restore can require signing in again with a fresh code.
-
-For existing staging installations, back up the SQLite database before updating the server. The adapter adds tables for session families and refresh credentials while preserving the existing accounts and access sessions. If you roll back to the previous staging server, revoke the preview sessions by removing their rows from `sessions` using the digests in `session_access`, then clearing `refresh_tokens` while the server is stopped. The preview dialog verifies account sessions independently of the app's Google library scope. Use the stable app for Google library access and avoid real passwords and private listening data in staging.
-
-## Owner inputs and release gates
-
-1. Provide the production HTTPS API hostname, hosting and database access, and a deployment method.
-2. Select an owned sender domain and transactional mail service. Verify the domain with the provider and publish its SPF, DKIM and DMARC records. Store credentials in the deployment secret store.
-3. Test registration, login verification and recovery with the branded sender. Check delivery, expired and replayed codes, superseded codes, rate limits, and failed delivery. Keep development mail delivery isolated.
-4. Test account authorization and Google migration on a backend staging environment. Confirm that local playlists, history and preferences are preserved on success and rollback.
-5. Agree on enrollment. The proposed default is email verification for new registrations and optional two-step login after verification. Keep Google available until migration and recovery pass end-to-end checks.
-
-Production account provisioning, an official sender, account deletion, security settings, Google account migration and cross-device library synchronization still require the production configuration and validation above.
+Connect the Android device to the same Tailscale network. A password reset revokes all of that account's active sessions. Signing out while connected revokes the current session. A lost refresh response may require entering the password and a new code again.

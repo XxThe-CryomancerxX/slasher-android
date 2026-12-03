@@ -18,7 +18,7 @@ public final class OperationStore {
    SyncOperation op=new SyncOperation(setting("epoch","initial"),writer,sequence,counter,type,id,kind,payload);
    validate(op);dao.insertOperation(op.row("pending"));materialize(op);setSetting("sequence",Long.toString(sequence));setSetting("logicalCounter",Long.toString(counter));return op;
   });
-  if(!"guest".equals(scope)&&"true".equals(setting("driveConnected","false")))SyncCoordinator.scheduleAfterEdit(context,scope,committed.epoch);
+  if(AccountStore.configured()&&!"guest".equals(scope)&&"true".equals(setting("driveConnected","false")))SyncCoordinator.scheduleAfterEdit(context,scope,committed.epoch);
   return committed;
  }
  public List<SyncOperation> pending(int limit){ArrayList<SyncOperation> out=new ArrayList<>();for(SyncOpRow r:dao.pending(Math.max(1,Math.min(1000,limit))))out.add(SyncOperation.from(r));return out;}

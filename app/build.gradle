@@ -48,15 +48,21 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         javaCompileOptions { annotationProcessorOptions { arguments += ["room.schemaLocation": "$projectDir/schemas".toString(), "room.generateKotlin": "false"] } }
         targetSdk 36
-        versionCode 350
-        versionName '3.5.0'
+        versionCode 360
+        versionName '3.6.0'
         buildConfigField 'boolean', 'STAGING_ACCOUNT_ENABLED', 'false'
+        def accountConnection = providers.gradleProperty('slasherAccountConnection')
+                .orElse(providers.environmentVariable('SLASHER_ACCOUNT_CONNECTION')).getOrElse('')
+        if (accountConnection && !(accountConnection ==~ /[A-Za-z0-9+\/=]{1,8192}/)) {
+            throw new GradleException('slasherAccountConnection must be base64 connection JSON')
+        }
+        buildConfigField 'String', 'SLASHER_ACCOUNT_CONNECTION', '"' + accountConnection + '"'
         resValue 'string', 'slasher_application_label', 'Slasher'
         def updateFeed = providers.gradleProperty('slasherUpdateFeed').getOrElse('https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest/download/slasher-update.json')
         if (updateFeed && !(updateFeed ==~ /https:\/\/[A-Za-z0-9.\-]+(?::[0-9]+)?\/[A-Za-z0-9_.\/-]+/)) throw new GradleException('slasherUpdateFeed must be a public HTTPS URL')
         buildConfigField 'String', 'UPDATE_FEED', '"' + updateFeed + '"'
         // Public OAuth audience supplied by the app owner; no client secret is embedded.
-        def googleClient = providers.gradleProperty('slasherGoogleWebClientId').orElse(providers.environmentVariable('SLASHER_GOOGLE_WEB_CLIENT_ID')).getOrElse('973275259517-m1tgjoveb44ab9huhsvi1ju3u3vcb5k1.apps.googleusercontent.com')
+        def googleClient = providers.gradleProperty('slasherGoogleWebClientId').orElse(providers.environmentVariable('SLASHER_GOOGLE_WEB_CLIENT_ID')).getOrElse('')
         if (googleClient && !(googleClient ==~ /[A-Za-z0-9_-]+\.apps\.googleusercontent\.com/)) throw new GradleException('slasherGoogleWebClientId must be a Google Web OAuth client ID')
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"' + googleClient + '"'
     }
@@ -92,6 +98,12 @@ android {
         release {
             minifyEnabled false
             signingConfig signingConfigs.debug
+            if (providers.gradleProperty('slasherServerInstall').getOrElse('false') == 'true') {
+                applicationIdSuffix '.server'
+                versionNameSuffix '-servidor'
+                buildConfigField 'String', 'UPDATE_FEED', '""'
+                resValue 'string', 'slasher_application_label', 'Slasher (servidor)'
+            }
             // Rename APK to include version name
             applicationVariants.all { variant ->
                 def output = variant.outputs[0]
