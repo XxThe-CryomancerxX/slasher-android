@@ -77,7 +77,7 @@ public final class MainActivity extends ComponentActivity {
         super.onCreate(state);
         repo=new DownloadRepository(this);
         worker.execute(()->repo.recoverLyricsDownloads());
-        LyricsRepository.reschedule(this);
+        LyricsRepository.schedule(this);
         CapsuleJobService.schedule(this);
         AppUpdateWorker.schedule(this);
         recapAudio=new RecapAudio(this,handler,worker,status->event("recapAudio",Jsons.of("status",status)));
@@ -603,6 +603,21 @@ public final class MainActivity extends ComponentActivity {
             catch(Exception failure){result=Jsons.of("ok",false,"error","Não foi possível atualizar a biblioteca.");}return musicMutation(result);
         }
         @JavascriptInterface public String getAccountState(){return AccountStore.state(MainActivity.this).toString();}
+        private StagingAccountDialog stagingAccount;
+
+        @JavascriptInterface public boolean hasStagingAccount() {
+            return BuildConfig.DEBUG && BuildConfig.STAGING_ACCOUNT_ENABLED;
+        }
+        @JavascriptInterface public void openStagingAccount() {
+            if (hasStagingAccount()) {
+                handler.post(() -> {
+                    if (stagingAccount == null) {
+                        stagingAccount = new StagingAccountDialog(MainActivity.this);
+                    }
+                    stagingAccount.show();
+                });
+            }
+        }
         @JavascriptInterface public void signInGoogle(){handler.post(()->googleSignIn.signIn());}
         @JavascriptInterface public void signOutGoogle(){handler.post(()->googleSignIn.signOut());}
         @JavascriptInterface public void connectDrive(){

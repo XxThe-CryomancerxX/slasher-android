@@ -1,5 +1,12 @@
 # Slasher changelog
 
+## 3.5.0-account-preview.2
+
+- The separate Android test build brings the private account flow up to the 3.5.0 playback, playlist, and recap code.
+- Verified test accounts can restore a session after restarting the app. Refresh credentials rotate and are stored using an Android Keystore key. Reusing an old refresh credential, signing out, or resetting the password revokes the affected sessions.
+- The verification dialog shows the resend cooldown. The standard Google account and Drive features are available in the public app.
+- Background lyrics requests retain Android's retry delay. If the scheduler reaches its quota, queued requests stay available for a later retry instead of crashing the app.
+
 ## 3.5.0
 
 - Playlist covers follow the saved first track. Slasher loads previously unseen embedded artwork when needed and keeps a custom cover until the owner removes it.

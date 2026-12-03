@@ -13,8 +13,8 @@ Use HTTPS and JSON. Production builds must disable registration and sign-in unti
 | POST /v1/auth/challenges/{id}/verify | Verify a code for its original purpose and atomically consume the challenge. A login challenge issues a session. Registration verifies the email. Recovery permits a single password reset. |
 | POST /v1/auth/challenges/{id}/resend | Rate-limit retries and replace the previous code atomically. |
 | POST /v1/auth/recovery | Respond generically and issue a challenge for eligible accounts. Recovery revokes active sessions after a reset and preserves any required login verification. |
-| POST /v1/auth/refresh | Rotate the refresh credential. Reuse of a rotated token revokes its session family. |
-| POST /v1/auth/logout | Revoke the authenticated session. |
+| POST /v1/auth/refresh | Accept a JSON `refreshToken`. Return a new refresh token, access token, access lifetime and profile. Reuse of a rotated token revokes its session family. |
+| POST /v1/auth/logout | Revoke the session family using the JSON `refreshToken` or a bearer access token. |
 | GET /v1/me | Return the authenticated profile and security settings. |
 | PATCH /v1/me/security | Require fresh authentication. Changing email requires verifying the new address before activation. |
 | DELETE /v1/me | Require fresh authentication and explicit confirmation. Remove server account data and revoke sessions. |
@@ -30,7 +30,30 @@ Preview the merge before writing and keep a portable backup until migration is c
 
 ## Local development checks
 
-Run `python3 -m unittest discover -s scripts/auth-dev -v`. This starts no web server. The tests use a temporary SQLite database and an in-memory email outbox that accepts only `.invalid` recipients. They exercise the core registration, password, one-time challenge, recovery and session rules. The reference hashes passwords with scrypt using a random salt. It does not provide a production HTTP adapter, refresh-token rotation, account deletion, an Android sign-in or code screen, outbound SMTP, or Google account migration.
+Run `python -m unittest discover -s scripts/auth-dev -v`. Tests use temporary SQLite databases, a loopback HTTP server, and an in-memory or temporary-file mail adapter. They cover registration, verification, sign-in, resend, recovery, refresh replay, session revocation, and upgrade of the existing session table.
+
+The Python reference uses salted scrypt and binds to loopback. The staging adapter writes mail for synthetic `.invalid` recipients to its protected test outbox. An optional SMTP adapter can send only to a single configured Gmail mailbox. Mail credentials stay in the server operator's Windows DPAPI store. Supply a protected data directory to the adapter. It keeps its SQLite database, OTP signing key and outbox there. Use a disposable directory for tests and keep those files outside source control.
+
+## Private Android preview
+
+Build with JDK 17 and Android SDK 36.
+
+```powershell
+.\gradlew.bat :app:assembleDebug -PslasherStagingBuild=true
+```
+
+Install the debug APK with application ID `com.slasher.app.staging`. This build requires the corresponding staging backend. The stable build uses the public release feed and the existing Google sign-in. Staging builds leave public update checks disabled.
+
+The connection file is JSON with `version` set to `1`, the staging HTTPS `origin`, and a `ca` containing the base64 DER encoding of the test CA when using port 8443. Keep the CA private key on the server. Use an HTTPS Tailscale hostname for private device testing. For emulator testing use `https://localhost:8443`, a test TLS certificate for `localhost`, and `adb reverse tcp:8443 tcp:<server-tls-port>`. The app verifies both the certificate and hostname.
+
+1. Open the account menu, tap **Conta Slasher de teste**, and save the connection the operator provided.
+2. Register with an assigned test address and a disposable password. Use the registration code to confirm the address, then sign in with the separate sign-in code. Each code is valid for five minutes and resend is available after 60 seconds.
+3. Reopen the account menu after restarting Slasher to restore the session. The test backend uses 15-minute access tokens and a 30-day maximum session lifetime. If the connection is unavailable, use **Tentar novamente**.
+4. Use **Sair** while connected to revoke the session on the server. **Remover sessão deste aparelho** deletes the local credential when the server is unavailable. Use **Esqueci minha senha** to reset the password and revoke existing sessions for the account.
+
+If the server rotates a credential but the app closes or loses the connection before saving the reply, the next restore can require signing in again with a fresh code.
+
+For existing staging installations, back up the SQLite database before updating the server. The adapter adds tables for session families and refresh credentials while preserving the existing accounts and access sessions. If you roll back to the previous staging server, revoke the preview sessions by removing their rows from `sessions` using the digests in `session_access`, then clearing `refresh_tokens` while the server is stopped. The preview dialog verifies account sessions independently of the app's Google library scope. Use the stable app for Google library access and avoid real passwords and private listening data in staging.
 
 ## Owner inputs and release gates
 
@@ -40,4 +63,4 @@ Run `python3 -m unittest discover -s scripts/auth-dev -v`. This starts no web se
 4. Test account authorization and Google migration on a backend staging environment. Confirm that local playlists, history and preferences are preserved on success and rollback.
 5. Agree on enrollment. The proposed default is email verification for new registrations and optional two-step login after verification. Keep Google available until migration and recovery pass end-to-end checks.
 
-This contract describes a future integration. Production account provisioning, sender verification, and live email verification require the owner inputs above.
+Production account provisioning, an official sender, account deletion, security settings, Google account migration and cross-device library synchronization still require the production configuration and validation above.

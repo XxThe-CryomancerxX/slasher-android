@@ -193,6 +193,7 @@ public final class LyricsRepository {
         if(task==null||!task.optString("mime").startsWith("audio/")||!"completed".equals(task.optString("status"))||!automatic(c))return result(true,null);
         Uri uri=Uri.parse(task.optString("uri"));return enqueue(c,uri,task.optString("mediaTitle",task.optString("title")),task.optString("artist"),"",0,false,true);
     }
+    static void schedule(Context c){Context app=c.getApplicationContext();MAINTENANCE.execute(()->LyricsJobService.schedule(app));}
     public static void reschedule(Context c){Context app=c.getApplicationContext();MAINTENANCE.execute(()->LyricsJobService.reschedule(app));}
     private static File[] files(Context c){File[] files=folder(c).listFiles((dir,name)->name.matches("[a-f0-9]{64}\\.json"));return files==null?new File[0]:files;}
     private static int countUserRecords(Context c){int count=0;for(File f:files(c))try{if(read(f).optBoolean("userEdited"))count++;}catch(IOException ignored){}return count;}

@@ -1,0 +1,291 @@
+"""Loopback HTTP adapter for the Slasher account verification environment."""
+
+import argparse
+from contextlib import ExitStack
+from email.message import EmailMessage
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import smtplib
+import ssl
+import sqlite3
+import subprocess
+import sys
+from threading import BoundedSemaphore, Thread
+import time
+
+from accounts import Accounts, MemoryMail
+
+TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+MAX_BODY = 4096
+MAX_CLIENTS = 8
+
+
+def read_smtp_password(path):
+    environment = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+    environment["SLASHER_MAIL_CREDENTIAL_PATH"] = str(path)
+    script = (
+        "$ErrorActionPreference='Stop'; "
+        "$protected=Get-Content -Raw -LiteralPath $env:SLASHER_MAIL_CREDENTIAL_PATH; "
+        "$secret=ConvertTo-SecureString ($protected.Trim()); "
+        "[System.Net.NetworkCredential]::new('', $secret).Password"
+    )
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+            env=environment, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="ascii", timeout=5, check=True, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    except (subprocess.SubprocessError, ValueError) as failure:
+        raise OSError("Windows could not read the SMTP credential") from failure
+    password = "".join(result.stdout.split())
+    if not re.fullmatch(r"[a-z]{16}", password):
+        raise OSError("Invalid Gmail app password format")
+    return password
+
+
+class LocalMail(MemoryMail):
+    """Write synthetic messages locally and deliver solely to the configured Gmail mailbox."""
+
+    def __init__(self, directory, sender=None, credential_path=None):
+        self.directory = directory
+        self.directory.mkdir(exist_ok=True)
+        self.sender = sender
+        self.credential_path = credential_path
+
+    def allows(self, recipient):
+        return super().allows(recipient) or (
+            recipient == self.sender and self.credential_path is not None and self.credential_path.is_file()
+        )
+
+    def send(self, message):
+        if super().allows(message.recipient):
+            self.write_local(message)
+        elif self.allows(message.recipient):
+            self.send_gmail(message)
+        else:
+            raise OSError("Recipient is outside the staging allowlist")
+
+    def write_local(self, message):
+        stamp = time.time()
+        for old in self.directory.glob("*.txt"):
+            try:
+                if old.stat().st_mtime + 600 < stamp:
+                    old.unlink(missing_ok=True)
+            except FileNotFoundError:
+                continue
+        path = self.directory / f"{secrets.token_hex(16)}.txt"
+        pending = path.with_suffix(".pending")
+        try:
+            with pending.open("x", encoding="utf-8") as mail:
+                mail.write(f"To: {message.recipient}\nSubject: {message.subject}\n\n{message.text()}")
+            pending.replace(path)
+        finally:
+            pending.unlink(missing_ok=True)
+
+    def send_gmail(self, message):
+        mail = EmailMessage()
+        mail["From"] = f"Slasher <{self.sender}>"
+        mail["To"] = message.recipient
+        mail["Subject"] = message.subject
+        mail.set_content(message.text())
+        try:
+            password = read_smtp_password(self.credential_path)
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=4, context=ssl.create_default_context()) as connection:
+                connection.login(self.sender, password)
+                connection.send_message(mail)
+        except OSError:
+            print("Slasher staging SMTP delivery failed.", file=sys.stderr, flush=True)
+            raise
+
+
+class RequestError(Exception):
+    def __init__(self, status, error):
+        self.status, self.error = status, error
+
+
+class AccountHandler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(10)
+        super().setup()
+
+    def log_message(self, format, *args):
+        # Default HTTP logging includes opaque challenge IDs.
+        pass
+
+    def respond(self, status, body):
+        binary = json.dumps(body, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(binary)))
+        self.end_headers()
+        self.wfile.write(binary)
+
+    def body(self):
+        if (self.headers.get("Transfer-Encoding") is not None
+                or len(self.headers.get_all("Content-Length", [])) != 1
+                or self.headers.get_content_type() != "application/json"):
+            raise RequestError(400, "invalid_request")
+        length = int(self.headers["Content-Length"])
+        if length > MAX_BODY:
+            raise RequestError(413, "body_too_large")
+        if length <= 0:
+            raise RequestError(400, "invalid_request")
+        value = json.loads(self.rfile.read(length).decode("utf-8"))
+        if not isinstance(value, dict):
+            raise RequestError(400, "invalid_request")
+        return value
+
+    def token(self):
+        match = re.fullmatch(r"Bearer (" + TOKEN.pattern + r")",
+                             self.headers.get("Authorization", ""), flags=re.IGNORECASE)
+        if not match:
+            raise RequestError(401, "unauthorized")
+        return match[1]
+
+    def refresh_token(self, payload):
+        token = self.field(payload, "refreshToken", 43)
+        if not TOKEN.fullmatch(token):
+            raise RequestError(400, "invalid_request")
+        return token
+
+    @staticmethod
+    def field(body, name, max_length):
+        value = body.get(name)
+        if not isinstance(value, str) or not 0 < len(value) <= max_length:
+            raise RequestError(400, "invalid_request")
+        return value
+
+    def route(self):
+        accounts = self.server.accounts
+        if self.command == "GET":
+            if self.path == "/healthz":
+                return 200, {"status": "ok", "mode": "staging"}
+            if self.path == "/v1/me":
+                profile = accounts.profile(self.token())
+                if not profile:
+                    raise RequestError(401, "unauthorized")
+                return 200, profile
+        if self.command != "POST":
+            raise RequestError(404, "not_found")
+
+        starts = {
+            "/v1/auth/register": accounts.register,
+            "/v1/auth/login": accounts.login,
+            "/v1/auth/recovery": accounts.recover,
+        }
+        if self.path in starts:
+            payload = self.body()
+            email = self.field(payload, "email", 254)
+            operation = starts[self.path]
+            if self.path == "/v1/auth/recovery":
+                challenge = operation(email)
+            else:
+                challenge = operation(email, self.field(payload, "password", 256))
+            return 202, {"challengeId": challenge}
+        if self.path == "/v1/auth/refresh":
+            session = accounts.refresh(self.refresh_token(self.body()))
+            if not session:
+                raise RequestError(401, "unauthorized")
+            return 200, session
+        if self.path == "/v1/auth/logout":
+            if self.headers.get("Authorization") is not None:
+                accounts.logout(self.token())
+            else:
+                accounts.logout(self.refresh_token(self.body()), refresh=True)
+            return 200, {"signedOut": True}
+
+        match = re.fullmatch(r"/v1/auth/challenges/(" + TOKEN.pattern + r")/(resend|verify)", self.path)
+        if not match:
+            raise RequestError(404, "not_found")
+        challenge, action = match.groups()
+        if action == "resend":
+            accounts.resend(challenge)
+            return 202, {"accepted": True}
+        payload = self.body()
+        code = self.field(payload, "code", 32)
+        purpose = accounts.challenge_purpose(challenge)
+        if purpose == "register" and accounts.verify_registration(challenge, code):
+            return 200, {"verified": True}
+        if purpose == "login":
+            session = accounts.verify_login(challenge, code)
+            if session:
+                return 200, session
+        if purpose == "recover":
+            password = self.field(payload, "newPassword", 256)
+            if accounts.reset_password(challenge, code, password):
+                return 200, {"passwordReset": True}
+        raise RequestError(401, "invalid_challenge")
+
+    def dispatch(self):
+        if not self.server.slots.acquire(blocking=False):
+            self.respond(503, {"error": "busy"})
+            return
+        try:
+            try:
+                status, body = self.route()
+            except RequestError as exc:
+                status, body = exc.status, {"error": exc.error}
+            except ValueError:
+                status, body = HTTPStatus.BAD_REQUEST, {"error": "invalid_request"}
+            except sqlite3.OperationalError:
+                status, body = HTTPStatus.SERVICE_UNAVAILABLE, {"error": "busy"}
+            self.respond(status, body)
+        finally:
+            self.server.slots.release()
+
+    do_GET = dispatch
+    do_POST = dispatch
+
+
+def make_server(accounts, port, tls_context=None):
+    server = ThreadingHTTPServer(("127.0.0.1", port), AccountHandler)
+    if tls_context is not None:
+        server.socket = tls_context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
+    server.accounts = accounts
+    server.slots = BoundedSemaphore(MAX_CLIENTS)
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=8786)
+    parser.add_argument("--gmail-sender", type=str.lower)
+    parser.add_argument("--tls-port", type=int)
+    args = parser.parse_args()
+    if args.gmail_sender and not re.fullmatch(r"[a-z0-9.]+@gmail\.com", args.gmail_sender):
+        parser.error("--gmail-sender must be a Gmail address")
+    args.data_dir.mkdir(parents=True, exist_ok=True)
+    key_path = args.data_dir / "auth.key"
+    try:
+        with key_path.open("xb") as key:
+            key.write(secrets.token_bytes(32))
+    except FileExistsError:
+        pass
+    accounts = Accounts(args.data_dir / "accounts.sqlite3", key_path.read_bytes(),
+                        LocalMail(args.data_dir / "mail", args.gmail_sender, args.data_dir / "gmail-password.dpapi"))
+    with ExitStack() as servers:
+        server = servers.enter_context(make_server(accounts, args.port))
+        if args.tls_port:
+            tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls.minimum_version = ssl.TLSVersion.TLSv1_2
+            tls_directory = args.data_dir / "tls"
+            tls.load_cert_chain(tls_directory / "server.pem", tls_directory / "server-key.pem")
+            secure = servers.enter_context(make_server(accounts, args.tls_port, tls))
+            Thread(target=secure.serve_forever, daemon=True).start()
+        print(f"Slasher staging API listening on 127.0.0.1:{server.server_port}", flush=True)
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

@@ -1,4 +1,4 @@
-"""Local account contract reference. Uses test recipients and an in-memory outbox."""
+"""Account contract reference for controlled staging tests."""
 
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -38,6 +38,9 @@ class MemoryMail:
         self.messages = []
         self.fail = False
 
+    def allows(self, recipient):
+        return bool(re.fullmatch(r"[a-z0-9._+\-]+@[a-z0-9.-]+\.invalid", recipient))
+
     def send(self, message):
         if self.fail:
             raise OSError("Test delivery unavailable")
@@ -48,6 +51,8 @@ class Accounts:
     CODE_TTL = 300
     RESEND_AFTER = 60
     MAX_ATTEMPTS = 5
+    ACCESS_TTL = 900
+    SESSION_TTL = 30 * 24 * 60 * 60
 
     def __init__(self, database, secret, mail, clock=time.time):
         if len(secret) < 32 or not isinstance(mail, MemoryMail):
@@ -65,6 +70,13 @@ class Accounts:
             db.execute("""CREATE TABLE IF NOT EXISTS sessions (
                 digest TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
                 expires INTEGER NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS session_access (
+                family TEXT PRIMARY KEY,
+                digest TEXT NOT NULL UNIQUE REFERENCES sessions(digest) ON DELETE CASCADE)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS refresh_tokens (
+                digest TEXT PRIMARY KEY, family TEXT NOT NULL,
+                account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)""")
             db.execute("""CREATE TABLE IF NOT EXISTS throttles (
                 identity TEXT NOT NULL, action TEXT NOT NULL, slot INTEGER NOT NULL, used INTEGER NOT NULL,
                 PRIMARY KEY(identity, action, slot))""")
@@ -81,11 +93,10 @@ class Accounts:
         finally:
             db.close()
 
-    @staticmethod
-    def _email(email):
+    def _email(self, email):
         value = email.strip().lower()
-        if len(value) > 254 or not re.fullmatch(r"[a-z0-9._+\-]+@[a-z0-9.-]+\.invalid", value):
-            raise ValueError("The local harness accepts .invalid email addresses only")
+        if len(value) > 254 or not self.mail.allows(value):
+            raise ValueError("Use an authorized staging email address")
         return value
 
     @staticmethod
@@ -116,23 +127,32 @@ class Accounts:
         db.execute("DELETE FROM challenges WHERE expires<=?", (now,))
         db.execute("INSERT INTO challenges(id,account,purpose,digest,expires,sent) VALUES(?,?,?,?,?,?)",
                    (challenge, account["id"], purpose, self._code_hash(challenge, purpose, code), now + self.CODE_TTL, now))
-        self.mail.send(Message(account["email"], purpose, code, self.CODE_TTL))
+        return Message(account["email"], purpose, code, self.CODE_TTL)
+
+    def _deliver(self, message):
+        try:
+            self.mail.send(message)
+        except OSError:
+            # Keep the challenge and its limits. A mailbox can retry if delivery failed.
+            pass
 
     def register(self, email, password):
         email = self._email(email)
         challenge = secrets.token_urlsafe(32)
         salt = secrets.token_bytes(16)
         digest = self._password(password, salt)
-        try:
-            with self._transaction() as db:
-                if self._permit(db, email, "register"):
-                    account = {"id": secrets.token_urlsafe(24), "email": email}
-                    result = db.execute("INSERT OR IGNORE INTO accounts(id,email,password,salt) VALUES(?,?,?,?)",
-                                        (account["id"], email, digest, salt))
-                    if result.rowcount:
-                        self._issue(db, challenge, account, "register")
-        except OSError:
-            pass
+        with self._transaction() as db:
+            if not self._permit(db, email, "register"):
+                return challenge
+            db.execute("""INSERT OR IGNORE INTO accounts(id,email,password,salt) VALUES(?,?,?,?)""",
+                       (secrets.token_urlsafe(24), email, digest, salt))
+            account = db.execute("SELECT id,email,verified FROM accounts WHERE email=?", (email,)).fetchone()
+            if account["verified"]:
+                return challenge
+            db.execute("UPDATE accounts SET password=?,salt=? WHERE id=?", (digest, salt, account["id"]))
+            db.execute("DELETE FROM challenges WHERE account=? AND purpose='register'", (account["id"],))
+            message = self._issue(db, challenge, account, "register")
+        self._deliver(message)
         return challenge
 
     def login(self, email, password):
@@ -144,42 +164,39 @@ class Accounts:
     def _start(self, email, purpose, password=None):
         email = self._email(email)
         challenge = secrets.token_urlsafe(32)
-        try:
-            with self._transaction() as db:
-                if not self._permit(db, email, purpose):
-                    return challenge
-                account = db.execute("SELECT * FROM accounts WHERE email=?", (email,)).fetchone()
-                authenticated = True
-                if purpose == "login":
-                    salt = account["salt"] if account else b"local-test-dummy"
-                    expected = account["password"] if account else self.dummy_password
-                    authenticated = hmac.compare_digest(self._password(password, salt), expected)
-                if account and account["verified"] and authenticated:
-                    self._issue(db, challenge, account, purpose)
-        except OSError:
-            pass
+        with self._transaction() as db:
+            if not self._permit(db, email, purpose):
+                return challenge
+            account = db.execute("SELECT * FROM accounts WHERE email=?", (email,)).fetchone()
+            authenticated = True
+            if purpose == "login":
+                salt = account["salt"] if account else b"local-test-dummy"
+                expected = account["password"] if account else self.dummy_password
+                authenticated = hmac.compare_digest(self._password(password, salt), expected)
+            if not account or not account["verified"] or not authenticated:
+                return challenge
+            message = self._issue(db, challenge, account, purpose)
+        self._deliver(message)
         return challenge
 
     def resend(self, challenge):
-        try:
-            with self._transaction() as db:
-                row = db.execute("""SELECT c.*, a.email FROM challenges c
-                                    JOIN accounts a ON a.id=c.account WHERE c.id=?""", (challenge,)).fetchone()
-                now = int(self.clock())
-                if (not row or row["sent"] + self.RESEND_AFTER > now or row["expires"] <= now
-                        or row["attempted"] >= self.MAX_ATTEMPTS or row["resends"] >= 3
-                        or not self._permit(db, row["email"], "resend")):
-                    return
+        with self._transaction() as db:
+            row = db.execute("""SELECT c.*, a.email FROM challenges c
+                                JOIN accounts a ON a.id=c.account WHERE c.id=?""", (challenge,)).fetchone()
+            now = int(self.clock())
+            if (not row or row["sent"] + self.RESEND_AFTER > now or row["expires"] <= now
+                    or row["attempted"] >= self.MAX_ATTEMPTS or row["resends"] >= 3
+                    or not self._permit(db, row["email"], "resend")):
+                return
+            code = f"{secrets.randbelow(1_000_000):06d}"
+            digest = self._code_hash(challenge, row["purpose"], code)
+            while hmac.compare_digest(digest, row["digest"]):
                 code = f"{secrets.randbelow(1_000_000):06d}"
                 digest = self._code_hash(challenge, row["purpose"], code)
-                while hmac.compare_digest(digest, row["digest"]):
-                    code = f"{secrets.randbelow(1_000_000):06d}"
-                    digest = self._code_hash(challenge, row["purpose"], code)
-                db.execute("UPDATE challenges SET digest=?,expires=?,sent=?,resends=resends+1 WHERE id=?",
-                           (digest, now + self.CODE_TTL, now, challenge))
-                self.mail.send(Message(row["email"], row["purpose"], code, self.CODE_TTL))
-        except OSError:
-            pass
+            db.execute("UPDATE challenges SET digest=?,expires=?,sent=?,resends=resends+1 WHERE id=?",
+                       (digest, now + self.CODE_TTL, now, challenge))
+            message = Message(row["email"], row["purpose"], code, self.CODE_TTL)
+        self._deliver(message)
 
     def _consume(self, db, challenge, purpose, code):
         row = db.execute("SELECT * FROM challenges WHERE id=? AND purpose=?", (challenge, purpose)).fetchone()
@@ -192,6 +209,12 @@ class Accounts:
             return None
         db.execute("DELETE FROM challenges WHERE id=?", (challenge,))
         return row["account"]
+
+    def challenge_purpose(self, challenge):
+        with self._transaction() as db:
+            row = db.execute("SELECT purpose FROM challenges WHERE id=? AND expires>?",
+                             (challenge, self.clock())).fetchone()
+            return row["purpose"] if row else None
 
     def verify_registration(self, challenge, code):
         with self._transaction() as db:
@@ -206,11 +229,47 @@ class Accounts:
             account = self._consume(db, challenge, "login", code)
             if not account:
                 return None
-            token = secrets.token_urlsafe(32)
-            db.execute("DELETE FROM sessions WHERE expires<=?", (self.clock(),))
-            db.execute("INSERT INTO sessions VALUES (?,?,?)",
-                       (self._digest(token).hex(), account, int(self.clock()) + 900))
-            return token
+            now = int(self.clock())
+            db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
+            db.execute("DELETE FROM refresh_tokens WHERE expires<=?", (now,))
+            return self._issue_session(db, account, secrets.token_urlsafe(24),
+                                       now, now + self.SESSION_TTL)
+
+    def _issue_session(self, db, account, family, now, expires):
+        access, refresh = (secrets.token_urlsafe(32) for _ in range(2))
+        access_expires = min(now + self.ACCESS_TTL, expires)
+        access_digest = self._digest(access).hex()
+        db.execute("INSERT INTO sessions(digest,account,expires) VALUES(?,?,?)",
+                   (access_digest, account, access_expires))
+        db.execute("INSERT INTO session_access(family,digest) VALUES(?,?)", (family, access_digest))
+        db.execute("INSERT INTO refresh_tokens(digest,family,account,expires) VALUES(?,?,?,?)",
+                   (self._digest(refresh).hex(), family, account, expires))
+        profile = db.execute("SELECT id,email FROM accounts WHERE id=?", (account,)).fetchone()
+        return {"accessToken": access, "refreshToken": refresh,
+                "expiresIn": access_expires - now, "profile": dict(profile)}
+
+    def refresh(self, token):
+        digest = self._digest(token).hex()
+        with self._transaction() as db:
+            now = int(self.clock())
+            row = db.execute("SELECT * FROM refresh_tokens WHERE digest=?", (digest,)).fetchone()
+            if not row or row["expires"] <= now:
+                return None
+            family = row["family"]
+            if row["used"]:
+                self._revoke_family(db, family)
+                return None
+            db.execute("UPDATE refresh_tokens SET used=1 WHERE digest=?", (digest,))
+            self._revoke_access(db, family)
+            return self._issue_session(db, row["account"], family, now, row["expires"])
+
+    @staticmethod
+    def _revoke_access(db, family):
+        db.execute("DELETE FROM sessions WHERE digest=(SELECT digest FROM session_access WHERE family=?)", (family,))
+
+    def _revoke_family(self, db, family):
+        self._revoke_access(db, family)
+        db.execute("DELETE FROM refresh_tokens WHERE family=?", (family,))
 
     def reset_password(self, challenge, code, password):
         salt = secrets.token_bytes(16)
@@ -221,6 +280,7 @@ class Accounts:
                 return False
             db.execute("UPDATE accounts SET password=?,salt=? WHERE id=?", (digest, salt, account))
             db.execute("DELETE FROM sessions WHERE account=?", (account,))
+            db.execute("DELETE FROM refresh_tokens WHERE account=?", (account,))
             db.execute("DELETE FROM challenges WHERE account=?", (account,))
             return True
 
@@ -231,6 +291,14 @@ class Accounts:
                              (self._digest(token).hex(), self.clock())).fetchone()
             return dict(row) if row else None
 
-    def logout(self, token):
+    def logout(self, token, *, refresh=False):
+        digest = self._digest(token).hex()
         with self._transaction() as db:
-            db.execute("DELETE FROM sessions WHERE digest=?", (self._digest(token).hex(),))
+            query = ("SELECT family FROM refresh_tokens WHERE digest=? AND expires>?" if refresh else
+                     """SELECT a.family FROM sessions s LEFT JOIN session_access a ON a.digest=s.digest
+                        WHERE s.digest=? AND s.expires>?""")
+            row = db.execute(query, (digest, self.clock())).fetchone()
+            if row and row["family"]:
+                self._revoke_family(db, row["family"])
+            elif row:
+                db.execute("DELETE FROM sessions WHERE digest=?", (digest,))

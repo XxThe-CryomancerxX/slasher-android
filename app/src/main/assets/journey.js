@@ -79,6 +79,14 @@
   }
   function openAccount() { readAccount(); ui.openModal('#account-modal'); }
   $('#account-open').addEventListener('click', openAccount);
+  if (bridge?.hasStagingAccount?.()) {
+    const stagingAccount = $('#account-staging');
+    stagingAccount.hidden = false;
+    stagingAccount.addEventListener('click', () => {
+      ui.closeModal('#account-modal');
+      action('openStagingAccount');
+    });
+  }
   $('#account-drive').addEventListener('click', () => {
     const connected = drive?.driveConnected && drive.phase !== 'auth_failed';
     if (action(connected ? 'syncNow' : 'connectDrive')) {

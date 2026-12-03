@@ -19,6 +19,12 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 If a track or recap soundtrack is unavailable offline, try again when connected or play a file in your library. Use **Ajustes → Backup portátil** before moving to another device. Report a reproducible issue with your Android and Slasher versions. [Slasher issues](https://github.com/XxThe-CryomancerxX/slasher-android/issues)
 
+### Private account preview
+
+The separate **Slasher (teste)** app is for invited testers. Install the APK provided by the project owner alongside Slasher. Open the account icon, choose **Conta Slasher de teste**, and paste the connection file from the test server operator. Use your assigned test address to register, confirm the email code, and then sign in with a new code. Reopen the account menu after restarting the app to restore the session. Use **Sair** on a connected device to revoke the session.
+
+[Test setup, recovery, and known limitations](docs/SLASHER-ACCOUNT-BACKEND.md#private-android-preview)
+
 ## O que funciona
 
 - Ao concluir um MP3 do mesmo link do YouTube, a reprodução troca para o arquivo
