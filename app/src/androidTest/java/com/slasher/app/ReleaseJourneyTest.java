@@ -2,8 +2,8 @@
 package com.slasher.app;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -28,9 +28,16 @@ public class ReleaseJourneyTest {
     private ActivityScenario<MainActivity> scenario;
     private Context context;
     private String scope;
+    private SharedPreferences account;
+    private String previousGoogleProfile;
+    private String previousSlasherProfile;
 
     @Before
     public void setup() throws Exception {
+        account = AccountStore.prefs(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        previousGoogleProfile = account.getString("profile", null);
+        previousSlasherProfile = account.getString("slasherProfile", null);
+        assertTrue(account.edit().remove("profile").remove("slasherProfile").commit());
         scenario = ActivityScenario.launch(MainActivity.class);
         scenario.onActivity(activity -> {
             context = activity;
@@ -41,8 +48,13 @@ public class ReleaseJourneyTest {
 
     @After
     public void teardown() {
-        if (scenario != null) {
-            scenario.close();
+        try {
+            if (scenario != null) scenario.close();
+        } finally {
+            if (account != null) {
+                assertTrue(account.edit().putString("profile", previousGoogleProfile)
+                        .putString("slasherProfile", previousSlasherProfile).commit());
+            }
         }
     }
 
@@ -58,9 +70,7 @@ public class ReleaseJourneyTest {
         assumeTrue(Build.VERSION.SDK_INT >= 35);
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         scenario.onActivity(activity -> {
-            ViewGroup content = activity.findViewById(android.R.id.content);
-            WebView web = content.getChildAt(0) instanceof WebView direct
-                    ? direct : (WebView) ((ViewGroup) content.getChildAt(0)).getChildAt(0);
+            WebView web = activity.findViewById(R.id.slasher_web_view);
             WindowInsetsCompat windowInsets = ViewCompat.getRootWindowInsets(web);
             assertNotNull(windowInsets);
             Insets system = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()

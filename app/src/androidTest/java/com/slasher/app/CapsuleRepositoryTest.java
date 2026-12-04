@@ -90,6 +90,23 @@ public class CapsuleRepositoryTest {
     }
 
     @Test
+    public void capsuleReadsRecordedListeningBucketsAndAvailableMonths() throws Exception {
+        String fixtureScope = AccountStore.scopeForSubject(java.util.UUID.randomUUID().toString());
+        String track = "youtube:abcdefghijk";
+        long when = java.time.Instant.parse("2026-11-15T12:00:00Z").toEpochMilli();
+        new ListeningStore(context, fixtureScope).append("capsule-recording", track, when, 31_000, true);
+        CapsuleRepository repo = new CapsuleRepository(context, fixtureScope);
+        JSONObject month = repo.getCapsule("2026-11");
+        assertTrue(month.getBoolean("exists"));
+        assertEquals(31_000, month.getLong("totalMs"));
+        assertEquals(1, month.getLong("totalPlays"));
+        JSONObject topTrack = month.getJSONArray("topTracks").getJSONObject(0);
+        assertEquals(track, topTrack.getString("trackKey"));
+        assertEquals(31_000, topTrack.getLong("ms"));
+        assertEquals("2026-11", repo.getAvailableMonths().getJSONArray("months").getString(0));
+    }
+
+    @Test
     public void generateMonthlyPlaylistReturnsValidStructure() throws Exception {
         CapsuleRepository repo = new CapsuleRepository(context, scope);
 

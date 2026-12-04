@@ -1,6 +1,5 @@
 package com.slasher.app;
 
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import java.time.Instant;
@@ -72,8 +71,7 @@ public class ListeningRecapIntegrationTest {
         AtomicReference<String> result = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         activity.onActivity(owner -> {
-            ViewGroup root = owner.findViewById(android.R.id.content);
-            WebView web = (WebView) root.getChildAt(0);
+            WebView web = owner.findViewById(R.id.slasher_web_view);
             web.evaluateJavascript(expression, value -> { result.set(value); done.countDown(); });
         });
         assertTrue("WebView evaluation completed", done.await(4, TimeUnit.SECONDS));

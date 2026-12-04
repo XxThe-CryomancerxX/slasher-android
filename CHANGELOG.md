@@ -1,5 +1,13 @@
 # Slasher changelog
 
+## 4.0.0 (private server preview)
+
+- Slasher opens on a full-screen native login when no Slasher account is saved. Registration, email verification, and password recovery are accessible from that screen.
+- New accounts can choose an email code for future logins. Email ownership is always verified at signup. Existing accounts keep two-step verification enabled until they change it with their password and an emailed code.
+- The private APK can connect using the Windows server's connection file and installs separately from the stable app.
+- The server's account database migration preserves existing logins and account IDs.
+- Fixed older monthly capsule views that treated recorded months as empty and returned incomplete fields for months with no listening.
+
 ## 3.6.0
 
 - The private server build uses Slasher accounts for registration, sign-in, and password recovery. Sign-in requires an email verification code each time a new session is established.

@@ -55,11 +55,16 @@ public final class MainActivity extends ComponentActivity {
     private WebView web;
     private FrameLayout webContainer;
     private DownloadRepository repo;
-    private SlasherAccountDialog accountDialog;
+    private SlasherAccountScreen accountScreen;
+    private View accountView;
     private String accountScope;
     private final SharedPreferences.OnSharedPreferenceChangeListener accountObserver = (preferences, key) -> {
         if ("slasherProfile".equals(key)) handler.post(() -> {
-            if (!isDestroyed() && !AccountStore.scope(this).equals(accountScope)) accountChanged("");
+            if (!isDestroyed() && !AccountStore.scope(this).equals(accountScope)) {
+                accountChanged("");
+                if (BuildConfig.REQUIRE_SLASHER_ACCOUNT && !AccountStore.state(this).optBoolean("authenticated")
+                        && accountView == null) accountScreen.requireSignIn();
+            }
         });
     };
     private PlaybackClient hubPlayback;
@@ -89,10 +94,11 @@ public final class MainActivity extends ComponentActivity {
         recapAudio=new RecapAudio(this,handler,worker,status->event("recapAudio",Jsons.of("status",status)));
         accountScope=AccountStore.scope(this);
         AccountStore.prefs(this).registerOnSharedPreferenceChangeListener(accountObserver);
-        accountDialog = new SlasherAccountDialog(this);
+        accountScreen = new SlasherAccountScreen(this, this::displayAccount);
         String previousLibrary = AccountStore.legacyScope(this);
         if (!"guest".equals(previousLibrary)) DriveSyncWorker.cancelAll(this, previousLibrary);
         web=new WebView(this);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        web.setId(R.id.slasher_web_view);
         if(state!=null){
             archivePickerScope=state.getString("archivePickerScope");
             archiveIncludeMedia=state.getBoolean("archiveIncludeMedia");
@@ -103,6 +109,7 @@ public final class MainActivity extends ComponentActivity {
             private boolean checkingPage;
 
             @Override public void handleOnBackPressed(){
+                if(accountScreen.handleBack())return;
                 if(checkingPage)return;
                 checkingPage=true;
                 web.evaluateJavascript("Boolean(window.onSlasherBack ? window.onSlasherBack() : (window.slasherBack && window.slasherBack()))",result->{
@@ -128,7 +135,12 @@ public final class MainActivity extends ComponentActivity {
         });
         attachWebView();
         final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
-        accountDialog.restoreOnLaunch();
+        if (BuildConfig.REQUIRE_SLASHER_ACCOUNT && (!accountScreen.hasConnection()
+                || !AccountStore.state(this).optBoolean("authenticated"))) {
+            accountScreen.requireSignIn();
+        } else {
+            accountScreen.restoreOnLaunch();
+        }
     }
     private void attachWebView() {
         webContainer = new FrameLayout(this);
@@ -138,11 +150,27 @@ public final class MainActivity extends ComponentActivity {
             int systemArea = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
             ViewCompat.setOnApplyWindowInsetsListener(webContainer, (view, insets) -> {
                 Insets area = insets.getInsets(systemArea);
+                if (accountView != null) {
+                    view.setPadding(area.left, area.top, area.right,
+                            Math.max(area.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom));
+                    return WindowInsetsCompat.CONSUMED;
+                }
                 view.setPadding(area.left, area.top, area.right, area.bottom);
                 return new WindowInsetsCompat.Builder(insets).setInsets(systemArea, Insets.NONE).build();
             });
         }
         setContentView(webContainer);
+    }
+    private void displayAccount(View view) {
+        if (accountView != null) webContainer.removeView(accountView);
+        accountView = view;
+        web.setVisibility(view == null ? View.VISIBLE : View.GONE);
+        if (view != null) {
+            webContainer.addView(view, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+        applySystemTheme();
+        ViewCompat.requestApplyInsets(webContainer);
     }
     private void accountChanged(String message){
         stopRecapAudio();
@@ -186,12 +214,12 @@ public final class MainActivity extends ComponentActivity {
 
     private void applySystemTheme(){
         Appearance palette=Appearance.get(this);
-        int color=palette.background;
+        int color=accountView == null ? palette.background : 0xff080808;
         getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
         androidx.core.view.WindowInsetsControllerCompat bars=
                 androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
-        bars.setAppearanceLightStatusBars(!palette.dark);
-        bars.setAppearanceLightNavigationBars(!palette.dark);
+        bars.setAppearanceLightStatusBars(accountView == null && !palette.dark);
+        bars.setAppearanceLightNavigationBars(accountView == null && !palette.dark);
         webContainer.setBackgroundColor(color);
         web.setBackgroundColor(color);
     }
@@ -569,7 +597,7 @@ public final class MainActivity extends ComponentActivity {
             catch(Exception failure){result=Jsons.of("ok",false,"error","Não foi possível atualizar a biblioteca.");}return musicMutation(result);
         }
         @JavascriptInterface public String getAccountState(){return AccountStore.state(MainActivity.this).toString();}
-        @JavascriptInterface public void openSlasherAccount(){handler.post(accountDialog::show);}
+        @JavascriptInterface public void openSlasherAccount(){handler.post(accountScreen::show);}
         @JavascriptInterface public void requestListeningRecap(String scope,String requestId,String period){
             if(!AccountStore.scope(MainActivity.this).equals(scope)||requestId==null
                     ||!requestId.matches("[A-Za-z0-9_-]{1,100}")||period==null||period.length()>7)return;
