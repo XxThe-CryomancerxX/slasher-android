@@ -227,9 +227,12 @@ python3 scripts/package-release.py \
   --update-apk-url "https://github.com/${REPO}/releases/download/v${VERSION}/Slasher-${VERSION}.apk"
 ```
 
-Envie o APK, o ZIP de código-fonte e `slasher-update.json` como arquivos da
-mesma release e marque-a como a mais recente. Para exibir notas dentro do app,
-adicione `--update-notes-file` com um arquivo de texto UTF-8 ao empacotamento.
+Siga o [fluxo de publicação nos dois repositórios](AGENTS.md). Após o commit
+das mudanças, anexe o mesmo APK, ZIP de fontes, hashes e notas da versão às
+releases dos dois repositórios. Na versão estável do Slasher Updates, inclua
+`slasher-update.json` e marque a release como a mais recente, mantendo as
+anteriores disponíveis. Para exibir notas dentro do app, use
+`--update-notes-file` com um arquivo de texto UTF-8 no empacotamento.
 
 ## Validação
 
