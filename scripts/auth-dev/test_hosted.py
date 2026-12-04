@@ -5,6 +5,7 @@ import secrets
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from accounts import Accounts, Message
 from slasher_hosted import ResendMail, create_application, make_application
@@ -92,3 +93,18 @@ class HostedTests(unittest.TestCase):
             self.assertEqual(32, len(original))
             self.assertEqual(original, key.read_bytes())
             self.assertEqual(0o600, key.stat().st_mode & 0o777)
+
+    def test_mail_failure_log_omits_request_and_provider_response_details(self):
+        message = Message("tester@example.org", "login", "123456", 300)
+        mail = ResendMail("re_test_key", "onboarding@resend.dev", [message.recipient])
+        cases = (
+            (HTTPError("https://api.resend.com/emails", 403, "private provider details",
+                       None, io.BytesIO(b"private provider body")), "Resend HTTP 403"),
+            (URLError(TimeoutError("private timeout")), "connection timed out"),
+            (URLError("private connection details"), "connection failed"),
+        )
+        for error, detail in cases:
+            with self.subTest(detail=detail), patch("sys.stderr", new_callable=io.StringIO) as log:
+                with patch("slasher_hosted.RESEND.open", side_effect=error), self.assertRaises(OSError):
+                    mail.send(message)
+                self.assertEqual(f"Slasher account email failed: {detail}.\n", log.getvalue())

@@ -9,6 +9,7 @@ import re
 import secrets
 import stat
 import sys
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from accounts import Accounts
@@ -56,9 +57,21 @@ class ResendMail:
         try:
             with RESEND.open(request, timeout=8) as reply:
                 if not 200 <= reply.status < 300:
-                    raise OSError("Mail service rejected the request")
+                    raise HTTPError(request.full_url, reply.status, "", None, None)
+        except HTTPError as failure:
+            print(f"Slasher account email failed: Resend HTTP {failure.code}.",
+                  file=sys.stderr, flush=True)
+            failure.close()
+            raise
+        except TimeoutError:
+            print("Slasher account email failed: connection timed out.", file=sys.stderr, flush=True)
+            raise
+        except URLError as failure:
+            reason = "connection timed out" if isinstance(failure.reason, TimeoutError) else "connection failed"
+            print(f"Slasher account email failed: {reason}.", file=sys.stderr, flush=True)
+            raise
         except OSError:
-            print("Slasher could not deliver an account email.", file=sys.stderr, flush=True)
+            print("Slasher account email failed: network error.", file=sys.stderr, flush=True)
             raise
 
 
