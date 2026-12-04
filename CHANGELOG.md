@@ -1,5 +1,12 @@
 # Slasher changelog
 
+## 4.0.2 (username and library sync preview)
+
+- Create an account and sign in with a username and password. Save a one-time recovery code to reset a forgotten password. A new code replaces the previous one after each reset.
+- Migrate an existing verified Slasher email account to a username while keeping its original profile ID and local library.
+- Restore playlists, favorites, listening summaries, saved media links and audio or video references when signing in to the same profile and server. Relink accessible device files or use the saved link to download them again.
+- Sync in the foreground and from **Conta Slasher → Sincronizar biblioteca**. The PythonAnywhere backend can run without an email provider after existing email accounts migrate.
+
 ## 4.0.1 (hosted account preview)
 
 - Connect Android to a PythonAnywhere HTTPS address without Tailscale or a custom certificate.

@@ -40,6 +40,12 @@ public interface AccountDao {
     @Query("SELECT * FROM sync_ops WHERE id=:id LIMIT 1") SyncOpRow operation(String id);
     @Query("SELECT * FROM sync_ops WHERE status='pending' ORDER BY logicalCounter,writerId,sequence LIMIT :limit") List<SyncOpRow> pending(int limit);
     @Query("SELECT * FROM sync_ops ORDER BY logicalCounter,writerId,sequence") List<SyncOpRow> operations();
+    class TransferRow {
+        public long localRowId;
+        @androidx.room.Embedded public SyncOpRow operation;
+    }
+    @Query("SELECT rowid AS localRowId, * FROM sync_ops WHERE rowid>:after AND status!='hosted' ORDER BY rowid LIMIT :limit")
+    List<TransferRow> transferPage(long after, int limit);
     @Query("UPDATE sync_ops SET status='sent' WHERE id IN (:ids)") void acknowledge(List<String> ids);
     @Query("UPDATE sync_ops SET status='quarantined' WHERE id IN (:ids)") void quarantine(List<String> ids);
     @Query("UPDATE sync_ops SET epoch=:epoch WHERE epoch='initial' AND status='pending'")

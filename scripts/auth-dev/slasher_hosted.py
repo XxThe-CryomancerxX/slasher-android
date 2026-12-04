@@ -26,6 +26,14 @@ class NoRedirect(HTTPRedirectHandler):
 RESEND = build_opener(NoRedirect())
 
 
+class DisabledMail:
+    def allows(self, recipient):
+        return False
+
+    def send(self, message):
+        raise OSError("Email login is disabled")
+
+
 class ResendMail:
     def __init__(self, api_key, from_email, recipients):
         if not isinstance(api_key, str) or not re.fullmatch(r"re_[A-Za-z0-9_\-]{1,256}", api_key):
@@ -108,7 +116,8 @@ def make_application(config_file):
         raise ValueError("Hosted config is not valid JSON") from None
     if not isinstance(config, dict):
         raise ValueError("Hosted config must be a JSON object")
-    mail = ResendMail(config.get("api_key"), config.get("from_email"), config.get("recipients"))
+    mail = (DisabledMail() if config.get("email_enabled") is False else
+            ResendMail(config.get("api_key"), config.get("from_email"), config.get("recipients")))
     key_file = data / "auth.key"
     try:
         with os.fdopen(os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as writer:

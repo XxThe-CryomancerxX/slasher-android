@@ -29,9 +29,12 @@ public final class AccountStore {
     static boolean acceptSlasher(Context context, String origin, JSONObject serverProfile) {
         String id = serverProfile.optString("id");
         String email = serverProfile.optString("email");
-        if (!id.matches("[A-Za-z0-9_-]{32}") || email.isEmpty() || email.length() > 254) return false;
+        String username = serverProfile.optString("username");
+        if (!id.matches("[A-Za-z0-9_-]{32}")
+                || (username.isEmpty() ? email.isEmpty() || email.length() > 254
+                : !username.matches("[a-z0-9][a-z0-9_.-]{2,31}"))) return false;
         JSONObject row = Jsons.of("scope", "slasher_" + digest(origin + "\n" + id),
-                "email", email, "name", "Conta Slasher");
+                "email", email, "username", username, "name", username.isEmpty() ? "Conta Slasher" : username);
         synchronized (LOCK) {
             return saveProfile(context, "slasherProfile", row.toString());
         }
@@ -59,11 +62,16 @@ public final class AccountStore {
         synchronized (LOCK) {
             JSONObject current = slasher(context);
             boolean signed = current.has("scope");
-            return Jsons.of("authenticated", signed, "scope", scope(context), "storage", "device",
+            return Jsons.of("authenticated", signed, "scope", scope(context),
+                    "storage", current.optString("username").isEmpty() ? "device" : "hosted",
                     "legacyLibrary", !legacyScope(context).equals("guest"),
-                    "user", signed ? Jsons.of("name", current.optString("name"), "email", current.optString("email"))
+                    "user", signed ? Jsons.of("name", current.optString("name"), "email", current.optString("email"),
+                            "username", current.optString("username"))
                             : JSONObject.NULL);
         }
+    }
+    static boolean hasUsername(Context context) {
+        synchronized (LOCK) { return !slasher(context).optString("username").isEmpty(); }
     }
     static boolean acceptVerified(Context context,GoogleTokenVerifier.Identity identity){synchronized(LOCK){JSONObject row=new JSONObject();put(row,"subject",identity.subject);put(row,"name",identity.name);put(row,"email",identity.email);put(row,"picture",identity.picture);put(row,"verifiedAt",System.currentTimeMillis());return saveProfile(context,"profile",row.toString());}}
     static boolean signOut(Context context){synchronized(LOCK){return saveProfile(context,"profile",null);}}

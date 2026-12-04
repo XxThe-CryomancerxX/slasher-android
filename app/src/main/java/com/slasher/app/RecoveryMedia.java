@@ -3,6 +3,7 @@ package com.slasher.app;
 
 import android.content.Context;
 import android.net.Uri;
+import android.provider.OpenableColumns;
 import com.slasher.app.data.DeviceDatabase;
 import com.slasher.app.data.MediaFileRow;
 import com.slasher.app.data.SettingRow;
@@ -79,6 +80,32 @@ final class RecoveryMedia {
                 && previous.optLong("positionMs") / 15000 == position / 15000) return;
         store.commit("setting",AUDIO_POSITION,"upsert",Jsons.of("trackKey",
                 TrackKeys.canonical(Jsons.of("trackKey",key)),"positionMs",position));
+    }
+
+    void rememberImport(Uri uri) {
+        if (!scope.startsWith("slasher_")) return;
+        String title = uri.getLastPathSegment();
+        try (android.database.Cursor row = context.getContentResolver().query(
+                uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (row != null && row.moveToFirst() && !row.isNull(0)) title = row.getString(0);
+        } catch (RuntimeException unavailable) {
+            // A readable provider stream can still be indexed without a display name.
+        }
+        String mime = context.getContentResolver().getType(uri);
+        if (mime == null || "application/octet-stream".equals(mime)) {
+            if (title == null || title.lastIndexOf('.') < 0) return;
+            mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                    title.substring(title.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT));
+        }
+        if (mime == null || !(mime.startsWith("audio/") || mime.startsWith("video/"))) return;
+        JSONObject metadata = new MediaFileStore(context).index(uri);
+        if (title != null && metadata.optString("title").equals(uri.getLastPathSegment())) Jsons.put(metadata, "title", title);
+        Jsons.put(metadata, "mime", mime);
+        remember(metadata, null);
+        if (mime.startsWith("audio/")) {
+            JSONObject track = TrackKeys.portable(metadata);
+            store.commit("track", track.optString("trackKey"), "upsert", Jsons.put(track, "profileSaved", true));
+        }
     }
 
     JSONObject audio() { return Jsons.object(store.setting("setting:"+AUDIO_POSITION,"")); }

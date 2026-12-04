@@ -69,6 +69,10 @@ class Accounts:
                 verified INTEGER NOT NULL DEFAULT 0)""")
             if not any(row["name"] == "two_factor" for row in db.execute("PRAGMA table_info(accounts)")):
                 db.execute("ALTER TABLE accounts ADD COLUMN two_factor INTEGER NOT NULL DEFAULT 1")
+            if not any(row["name"] == "username" for row in db.execute("PRAGMA table_info(accounts)")):
+                db.execute("ALTER TABLE accounts ADD COLUMN username TEXT")
+                db.execute("ALTER TABLE accounts ADD COLUMN recovery_digest BLOB")
+            db.execute("CREATE UNIQUE INDEX IF NOT EXISTS accounts_username ON accounts(username)")
             db.execute("""CREATE TABLE IF NOT EXISTS challenges (
                 id TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
                 purpose TEXT NOT NULL, digest BLOB NOT NULL, expires INTEGER NOT NULL,
@@ -101,7 +105,7 @@ class Accounts:
 
     def _email(self, email):
         value = email.strip().lower()
-        if len(value) > 254 or not self.mail.allows(value):
+        if len(value) > 254 or value.endswith("@username.slasher.invalid") or not self.mail.allows(value):
             raise ValueError("Use an email address accepted by the Slasher server")
         return value
 
@@ -166,6 +170,90 @@ class Accounts:
         self._deliver(message)
         return challenge
 
+    @staticmethod
+    def _username(value):
+        value = value.strip().lower()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{2,31}", value):
+            raise ValueError("Invalid username")
+        return value
+
+    def _recovery(self):
+        code = secrets.token_urlsafe(32)
+        return code, self._digest("recovery:" + code)
+
+    def register_username(self, username, password):
+        username = self._username(username)
+        with self._transaction() as db:
+            if not self._permit(db, "", "username-register", 24):
+                raise RegistrationLimit()
+            if db.execute("SELECT 1 FROM accounts WHERE username=?", (username,)).fetchone():
+                return None
+            if db.execute("SELECT count(*) FROM accounts WHERE username IS NOT NULL").fetchone()[0] >= 1000:
+                raise RegistrationLimit()
+            account = secrets.token_urlsafe(24)
+            salt = secrets.token_bytes(16)
+            code, digest = self._recovery()
+            db.execute("""INSERT INTO accounts(id,email,password,salt,verified,two_factor,username,recovery_digest)
+                          VALUES(?,?,?,?,1,0,?,?)""",
+                       (account, account + "@username.slasher.invalid", self._password(password, salt),
+                        salt, username, digest))
+            return {**self._new_session(db, account), "recoveryCode": code}
+
+    def login_username(self, username, password):
+        username = self._username(username)
+        with self._transaction() as db:
+            if not self._permit(db, username, "username-login"):
+                return None
+            row = db.execute("SELECT * FROM accounts WHERE username=?", (username,)).fetchone()
+            salt = row["salt"] if row else b"local-test-dummy"
+            expected = row["password"] if row else self.dummy_password
+            if not hmac.compare_digest(self._password(password, salt), expected) or not row:
+                return None
+            return self._new_session(db, row["id"])
+
+    def link_username(self, token, username, password):
+        username = self._username(username)
+        with self._transaction() as db:
+            row = self._authenticated_account(db, token)
+            if (not row or row["username"] or not row["verified"]
+                    or not self._permit(db, row["id"], "username-link")
+                    or not hmac.compare_digest(self._password(password, row["salt"]), row["password"])):
+                return None
+            if db.execute("SELECT 1 FROM accounts WHERE username=?", (username,)).fetchone():
+                raise UsernameTaken()
+            code, digest = self._recovery()
+            db.execute("UPDATE accounts SET username=?, recovery_digest=?, two_factor=0 WHERE id=?",
+                       (username, digest, row["id"]))
+            self._revoke_account(db, row["id"])
+            return {**self._new_session(db, row["id"]), "recoveryCode": code}
+
+    def reset_username(self, username, code, password):
+        username = self._username(username)
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", code):
+            return None
+        with self._transaction() as db:
+            if not self._permit(db, username, "username-recover"):
+                return None
+            row = db.execute("SELECT id,recovery_digest FROM accounts WHERE username=?", (username,)).fetchone()
+            if not row or not hmac.compare_digest(self._digest("recovery:" + code), row["recovery_digest"]):
+                return None
+            salt = secrets.token_bytes(16)
+            replacement, digest = self._recovery()
+            db.execute("UPDATE accounts SET password=?,salt=?,recovery_digest=? WHERE id=?",
+                       (self._password(password, salt), salt, digest, row["id"]))
+            self._revoke_account(db, row["id"])
+            return {**self._new_session(db, row["id"]), "recoveryCode": replacement}
+
+    def replace_recovery_code(self, token, password):
+        with self._transaction() as db:
+            row = self._authenticated_account(db, token)
+            if (not row or not row["username"] or not self._permit(db, row["id"], "recovery-replace")
+                    or not hmac.compare_digest(self._password(password, row["salt"]), row["password"])):
+                return None
+            code, digest = self._recovery()
+            db.execute("UPDATE accounts SET recovery_digest=? WHERE id=?", (digest, row["id"]))
+            return code
+
     def login(self, email, password, *, session_response=False):
         return self._start(email, "login", password, session_response=session_response)
 
@@ -184,7 +272,7 @@ class Accounts:
                 salt = account["salt"] if account else b"local-test-dummy"
                 expected = account["password"] if account else self.dummy_password
                 authenticated = hmac.compare_digest(self._password(password, salt), expected)
-            if not account or not account["verified"] or not authenticated:
+            if not account or account["username"] or not account["verified"] or not authenticated:
                 return None if session_response else challenge
             if purpose == "login" and session_response and not account["two_factor"]:
                 return self._new_session(db, account["id"])
@@ -264,7 +352,7 @@ class Accounts:
         db.execute("INSERT INTO session_access(family,digest) VALUES(?,?)", (family, access_digest))
         db.execute("INSERT INTO refresh_tokens(digest,family,account,expires) VALUES(?,?,?,?)",
                    (self._digest(refresh).hex(), family, account, expires))
-        profile = db.execute("SELECT id,email,two_factor FROM accounts WHERE id=?", (account,)).fetchone()
+        profile = db.execute("SELECT id,email,two_factor,username FROM accounts WHERE id=?", (account,)).fetchone()
         return {"accessToken": access, "refreshToken": refresh,
                 "expiresIn": access_expires - now, "profile": self._public_profile(profile)}
 
@@ -272,12 +360,12 @@ class Accounts:
         digest = self._digest(token).hex()
         with self._transaction() as db:
             now = int(self.clock())
-            row = db.execute("""SELECT r.*,a.email FROM refresh_tokens r JOIN accounts a ON a.id=r.account
+            row = db.execute("""SELECT r.*,a.email,a.username FROM refresh_tokens r JOIN accounts a ON a.id=r.account
                                 WHERE r.digest=?""", (digest,)).fetchone()
             if not row or row["expires"] <= now:
                 return None
             family = row["family"]
-            if row["used"] or not self.mail.allows(row["email"]):
+            if row["used"] or not (row["username"] or self.mail.allows(row["email"])):
                 self._revoke_family(db, family)
                 return None
             db.execute("UPDATE refresh_tokens SET used=1 WHERE digest=?", (digest,))
@@ -313,10 +401,12 @@ class Accounts:
         row = db.execute("""SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.account
                             WHERE s.digest=? AND s.expires>?""",
                          (self._digest(token).hex(), self.clock())).fetchone()
-        return row if row and self.mail.allows(row["email"]) else None
+        return row if row and (row["username"] or self.mail.allows(row["email"])) else None
 
     @staticmethod
     def _public_profile(row):
+        if row["username"]:
+            return {"id": row["id"], "username": row["username"]}
         return {"id": row["id"], "email": row["email"], "twoFactor": bool(row["two_factor"])}
 
     def request_security_change(self, token, password, two_factor):
@@ -324,7 +414,7 @@ class Accounts:
         challenge = secrets.token_urlsafe(32)
         with self._transaction() as db:
             row = self._authenticated_account(db, token)
-            if not row or not self._permit(db, row["email"], "security"):
+            if not row or row["username"] or not self._permit(db, row["email"], "security"):
                 return None
             if not hmac.compare_digest(self._password(password, row["salt"]), row["password"]):
                 return None
@@ -362,3 +452,11 @@ class Accounts:
                 self._revoke_family(db, row["family"])
             elif row:
                 db.execute("DELETE FROM sessions WHERE digest=?", (digest,))
+
+
+class RegistrationLimit(Exception):
+    pass
+
+
+class UsernameTaken(Exception):
+    pass

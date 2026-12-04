@@ -29,6 +29,10 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.ProcessLifecycleOwner;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.io.File;
@@ -60,11 +64,12 @@ public final class MainActivity extends ComponentActivity {
     private String accountScope;
     private final SharedPreferences.OnSharedPreferenceChangeListener accountObserver = (preferences, key) -> {
         if ("slasherProfile".equals(key)) handler.post(() -> {
-            if (!isDestroyed() && !AccountStore.scope(this).equals(accountScope)) {
+            if (isDestroyed()) return;
+            if (!AccountStore.scope(this).equals(accountScope)) {
                 accountChanged("");
                 if (BuildConfig.REQUIRE_SLASHER_ACCOUNT && !AccountStore.state(this).optBoolean("authenticated")
                         && accountView == null) accountScreen.requireSignIn();
-            }
+            } else event("account", Jsons.put(AccountStore.state(this), "scopeChanged", false));
         });
     };
     private PlaybackClient hubPlayback;
@@ -84,6 +89,24 @@ public final class MainActivity extends ComponentActivity {
     private boolean archiveIncludeMedia;
     private String coverPickerScope, coverPickerId;
     private final Runnable ticker=new Runnable(){@Override public void run(){if(!active)return;if(PlaybackService.isRunning())hubPlayback();if(refreshing.compareAndSet(false,true))worker.execute(()->{try{repo.refreshAndSchedule();event("state",null);}finally{refreshing.set(false);}});handler.postDelayed(this,2000);}};
+    private final Runnable libraryTicker = new Runnable() {
+        @Override public void run() {
+            if (!ProcessLifecycleOwner.get().getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) return;
+            accountScreen.syncLibrary(false);
+            handler.postDelayed(this, 30_000);
+        }
+    };
+    private final DefaultLifecycleObserver libraryLifecycle = new DefaultLifecycleObserver() {
+        @Override public void onStart(LifecycleOwner owner) {
+            handler.removeCallbacks(libraryTicker);
+            handler.post(libraryTicker);
+        }
+
+        @Override public void onStop(LifecycleOwner owner) {
+            handler.removeCallbacks(libraryTicker);
+            accountScreen.syncLibrary(false);
+        }
+    };
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         repo=new DownloadRepository(this);
@@ -94,7 +117,7 @@ public final class MainActivity extends ComponentActivity {
         recapAudio=new RecapAudio(this,handler,worker,status->event("recapAudio",Jsons.of("status",status)));
         accountScope=AccountStore.scope(this);
         AccountStore.prefs(this).registerOnSharedPreferenceChangeListener(accountObserver);
-        accountScreen = new SlasherAccountScreen(this, this::displayAccount);
+        accountScreen = new SlasherAccountScreen(this, this::displayAccount, this::librarySynchronized);
         String previousLibrary = AccountStore.legacyScope(this);
         if (!"guest".equals(previousLibrary)) DriveSyncWorker.cancelAll(this, previousLibrary);
         web=new WebView(this);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
@@ -141,6 +164,7 @@ public final class MainActivity extends ComponentActivity {
         } else {
             accountScreen.restoreOnLaunch();
         }
+        ProcessLifecycleOwner.get().getLifecycle().addObserver(libraryLifecycle);
     }
     private void attachWebView() {
         webContainer = new FrameLayout(this);
@@ -212,6 +236,16 @@ public final class MainActivity extends ComponentActivity {
         });
     }
 
+    private void librarySynchronized(String scope) {
+        event("music", null);
+        event("capsule", null);
+        event("state", null);
+        scheduleRecoveryScan(scope);
+        worker.execute(() -> {
+            if (scope.equals(AccountStore.scope(this))) OfflinePlaylistWorker.schedulePinned(this, scope);
+        });
+    }
+
     private void applySystemTheme(){
         Appearance palette=Appearance.get(this);
         int color=accountView == null ? palette.background : 0xff080808;
@@ -237,7 +271,7 @@ public final class MainActivity extends ComponentActivity {
         state.putString("coverPickerId",coverPickerId);
         super.onSaveInstanceState(state);
     }
-    @Override protected void onDestroy(){active=false;AccountStore.prefs(this).unregisterOnSharedPreferenceChangeListener(accountObserver);closeHubPlayback();handler.removeCallbacksAndMessages(null);worker.shutdownNow();resolverWorker.shutdownNow();searchWorker.shutdownNow();artworkWorker.shutdownNow();if(web!=null){web.removeJavascriptInterface("SlasherNative");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){active=false;ProcessLifecycleOwner.get().getLifecycle().removeObserver(libraryLifecycle);AccountStore.prefs(this).unregisterOnSharedPreferenceChangeListener(accountObserver);closeHubPlayback();handler.removeCallbacksAndMessages(null);worker.shutdownNow();resolverWorker.shutdownNow();searchWorker.shutdownNow();artworkWorker.shutdownNow();if(web!=null){web.removeJavascriptInterface("SlasherNative");web.destroy();}super.onDestroy();}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);readIntent(intent);openPendingCapsule();if(pendingUrl!=null){JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}}
     private PlaybackClient hubPlayback(){
         String scope=AccountStore.scope(this);if(hubPlayback!=null&&!scope.equals(hubPlayback.scope))closeHubPlayback();
@@ -391,7 +425,31 @@ public final class MainActivity extends ComponentActivity {
             return;
         }
         if(result!=RESULT_OK||data==null)return;
-        if(request==IMPORT_FILE&&data.getData()!=null){Uri uri=data.getData();try{if((data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)==0)throw new SecurityException("Missing read grant");getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);repo.addImport(uri);event("state",null);scheduleRecoveryScan(AccountStore.scope(this));}catch(Exception ex){error("Não foi possível manter acesso a esse arquivo. Escolha outro arquivo.");}}
+        if(request==IMPORT_FILE&&data.getData()!=null){
+            Uri uri=data.getData();
+            String scope=AccountStore.scope(this);
+            try{
+                if((data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)==0)throw new SecurityException("Missing read grant");
+                getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                repo.addImport(uri);
+                event("state",null);
+                if(AccountStore.hasUsername(this)) artworkWorker.execute(()->{
+                    try{
+                        new RecoveryMedia(this,scope).rememberImport(uri);
+                        if(!isDestroyed()&&scope.equals(AccountStore.scope(this))){
+                            event("music",null);
+                            event("state",null);
+                            handler.post(() -> {
+                                if (!isDestroyed() && scope.equals(AccountStore.scope(this))) accountScreen.syncLibrary(false);
+                            });
+                        }
+                    }catch(RuntimeException unavailable){
+                        if(scope.equals(AccountStore.scope(this)))error("O arquivo foi adicionado. Não foi possível preparar a referência para sincronizar.");
+                    }
+                });
+                else scheduleRecoveryScan(scope);
+            }catch(Exception ex){error("Não foi possível manter acesso a esse arquivo. Escolha outro arquivo.");}
+        }
         if(request==BROWSER&&data.getStringExtra("url")!=null){pendingUrl=data.getStringExtra("url");JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}
     }
     private void indexMusic(JSONArray tracks){

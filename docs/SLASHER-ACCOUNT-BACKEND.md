@@ -1,6 +1,10 @@
 # Slasher accounts and migration
 
-For the hosted 4.0.1 preview, see the [PythonAnywhere setup guide](PYTHONANYWHERE-SETUP.md). The Windows setup below remains available.
+For hosted 4.0.2 username accounts and library sync, use the [PythonAnywhere setup guide](PYTHONANYWHERE-SETUP.md). The Windows email setup below documents the previous preview.
+
+The username API uses `POST /v1/auth/username/register`, `login`, `recover`, `link` and `recovery-code` under that prefix. Linking requires the current legacy session and password. New accounts receive single-use recovery codes and use the same access and refresh session routes as previous accounts. The server stores salted password hashes and keyed recovery code digests.
+
+`POST /v1/library/sync` accepts a bearer token and a JSON body with `cursor` and `operations`. The account is derived from the session. The server keeps the latest operation for each portable item, including deletion markers, and returns `cursor`, `operations` and `more`. Portable media references keep stable links and fingerprints. Device addresses and file bytes stay out of the sync payload.
 
 The private Slasher 4.0 preview uses the owner's Windows machine as its account server. Android uses an HTTPS Tailscale origin bundled at build time or imported from the operator's connection file. All registrations use a code to verify email ownership. A new account can also opt in to an email code for each new sign-in session. Upgrading the server preserves two-step verification for existing accounts.
 

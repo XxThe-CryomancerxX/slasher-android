@@ -41,14 +41,16 @@
     else { $('#account-face').replaceChildren(); const dot = make('span', 'account-guest-mark', 'S'); $('#account-face').append(dot); }
     $$('[data-account-scope]').forEach(element => { element.textContent = signed ? 'Espaço de ' + clean(user.name || 'sua conta').split(' ')[0] : 'Seu espaço de convidado'; });
     const identity = $('#account-identity'); identity.replaceChildren();
-    if (signed) { const face = make('span', 'account-profile-face'); avatar(face, user); const body = make('div'); body.append(make('strong', '', clean(user.name || 'Sua conta')), make('span', '', clean(user.email))); identity.append(face, body); }
+    if (signed) { const face = make('span', 'account-profile-face'); avatar(face, user); const body = make('div'); body.append(make('strong', '', clean(user.name || 'Sua conta'))); if (user.email) body.append(make('span', '', clean(user.email))); identity.append(face, body); }
     identity.hidden = !signed;
     $('#account-title').textContent = signed ? 'Sua conta' : 'Seu espaço no Slasher';
     $('#account-description').textContent = signed
-      ? 'Suas playlists e seu histórico ficam neste aparelho.'
+      ? user.username
+        ? 'Suas playlists, seu histórico e suas referências de mídia são sincronizados com este perfil.'
+        : 'Migre sua conta para sincronizar sua biblioteca.'
       : account.legacyLibrary
         ? 'Sua biblioteca anterior está disponível neste aparelho. Exporte um backup em Ajustes antes de entrar na Conta Slasher para poder importá-lo no novo espaço.'
-        : 'Entre com e-mail, senha e código de verificação para usar sua Conta Slasher.';
+        : 'Entre com nome de usuário e senha para acessar sua biblioteca.';
     $('#account-sign-in').textContent = signed ? 'Gerenciar Conta Slasher' : 'Entrar na Conta Slasher';
     $('#account-guest').textContent = signed || account.legacyLibrary ? 'Voltar à biblioteca' : 'Continuar como convidado';
     showAccountStatus(account.error || '');
@@ -130,7 +132,9 @@
     renderDetail(selected);
     const comparisons = months.slice(0, 6).reverse(), maximum = Math.max(0, ...comparisons.map(month => month.listenedMs));
     $('#capsule-bars').replaceChildren(...comparisons.map(month => { const row = make('div', 'capsule-bar-row' + (month.key === capsule.currentMonth ? ' is-current' : '')); row.append(make('span', 'capsule-bar-label', shortMonth(month.key) + ' ' + month.key.slice(0, 4))); const track = make('span', 'capsule-bar-track'), fill = make('span'); fill.style.width = maximum ? month.listenedMs / maximum * 100 + '%' : '0%'; track.append(fill); row.append(track, make('span', 'capsule-bar-value num', minuteText(month.listenedMs) + ' min')); return row; }));
-    $('#capsule-comparison-note').textContent = 'O mês atual ainda está em andamento. O tempo reflete o que você ouviu neste aparelho.';
+    $('#capsule-comparison-note').textContent = account.user && account.user.username
+      ? 'O mês atual ainda está em andamento. O tempo inclui o histórico sincronizado neste perfil.'
+      : 'O mês atual ainda está em andamento. O tempo reflete o que você ouviu neste aparelho.';
     const current = months.find(month => month.key === capsule.currentMonth);
     if (current) $('#home-capsule-caption').textContent = minuteText(current.listenedMs) + ' min em ' + shortMonth(current.key) + '.';
     $('#capsule-notifications').hidden = capsule.notificationsEnabled !== false || !bridge || typeof bridge.enableCapsuleNotifications !== 'function';

@@ -6,11 +6,11 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Installation and usage
 
-1. On Android 8.0 or later with an updated Android System WebView, obtain **Slasher-4.0.1-servidor.apk** from the server operator and confirm installation in Android. If prompted, allow installation from the app that opened the APK. The public downloads remain in the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest).
+1. On Android 8.0 or later with an updated Android System WebView, obtain **Slasher-4.0.2-servidor.apk** from the server operator and confirm installation in Android. If prompted, allow installation from the app that opened the APK. The public downloads remain in the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest).
 2. **Slasher (servidor)** installs alongside the public app and uses its own app data. Keep the old app installed until you have exported and checked your portable backup. Only a build signed with the original public signing key can update the public installation in place.
-3. Open **Slasher (servidor) → Configurar servidor** and paste the operator's PythonAnywhere HTTPS address. For the Windows setup, connect to the operator's Tailscale network and paste the contents of `Conexao-Slasher.json` instead.
-4. Choose **Criar conta**, enter your email and a password of at least 12 characters, and confirm the registration code. Select **Pedir um código a cada novo login** if you want email verification at future sign-ins. The login screen opens first whenever you need to sign in.
-5. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences. Open **Conta Slasher** to manage two-step verification or sign out.
+3. Open **Slasher (servidor) → Configurar servidor** and paste the operator's PythonAnywhere HTTPS address. The server must report `accountApi: 3` at `/healthz`. Use the same address on each device.
+4. Choose **Criar conta**, enter a username and a password of at least 12 characters, and save the recovery code shown in Slasher. When a sign-in is needed, it is the first screen.
+5. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization, or use the account screen to replace your recovery code and sign out.
 
 ### What’s new in 3.5.0
 
@@ -23,10 +23,12 @@ If a track or recap soundtrack is unavailable offline, try again when connected 
 ### Moving an existing library to a Slasher account
 
 1. In the old installation, open **Ajustes → Backup portátil** and export while your old library is visible.
-2. Sign in with your Slasher email and password. Enter the login code if two-step verification is enabled.
+2. Sign in to the server preview using your Slasher username and password. To keep an existing 4.0.1 account, open its account screen or choose **Migrar conta cadastrada por e-mail**, complete the existing sign-in, and choose a username.
 3. Open **Ajustes → Backup portátil** again. Import the saved ZIP, authorize import from the other space, and confirm the merge. Keep the ZIP until your playlists and history are visible.
 
-Use **Esqueci minha senha** on the sign-in screen for password recovery. If codes fail to arrive, check the address, spam folder, and whether the operator approved this inbox. If the hosted service is unavailable, ask the operator to check the web app's expiry date and HTTPS address. For Windows, confirm both devices are on Tailscale.
+Slasher synchronizes playlists, favorites, listening summaries, supported links, and references to saved audio and video while the app is open. Sign in using the same username and server after reinstalling or switching devices. Grant Android access to matching files or download them again from their saved link when available. For offline copies of local audio and video, export a portable backup with media before switching devices.
+
+**Esqueci minha senha** uses the recovery code saved when you created or migrated the account. A successful reset issues a new code. Keep it somewhere safe so you can recover the account on another device.
 
 [PythonAnywhere beta setup](docs/PYTHONANYWHERE-SETUP.md) ·
 [Account server setup and current limitations](docs/SLASHER-ACCOUNT-BACKEND.md)

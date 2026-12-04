@@ -18,7 +18,8 @@ import sys
 from threading import BoundedSemaphore, Thread
 import time
 
-from accounts import Accounts, MemoryMail
+from accounts import Accounts, MemoryMail, RegistrationLimit, UsernameTaken
+from library_sync import LibraryFull, LibrarySync, MAX_TRANSFER
 
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 MAX_BODY = 4096
@@ -159,7 +160,7 @@ class AccountRequest:
                 or self.headers.get_content_type() != "application/json"):
             raise RequestError(400, "invalid_request")
         length = int(self.headers["Content-Length"])
-        if length > MAX_BODY:
+        if length > (MAX_TRANSFER if self.path == "/v1/library/sync" else MAX_BODY):
             raise RequestError(413, "body_too_large")
         if length <= 0:
             raise RequestError(400, "invalid_request")
@@ -195,7 +196,7 @@ class AccountRequest:
         accounts = self.accounts
         if self.command == "GET":
             if self.path == "/healthz":
-                return 200, {"status": "ok", "mode": self.mode, "accountApi": 2}
+                return 200, {"status": "ok", "mode": self.mode, "accountApi": 3}
         if self.health_only:
             raise RequestError(404, "not_found")
         if self.command == "GET":
@@ -206,6 +207,38 @@ class AccountRequest:
                 return 200, profile
         if self.command != "POST":
             raise RequestError(404, "not_found")
+
+        if self.path == "/v1/library/sync":
+            payload = self.body()
+            result = LibrarySync(accounts).exchange(self.token(), payload.get("cursor"), payload.get("operations"))
+            if result is None:
+                raise RequestError(401, "unauthorized")
+            return 200, result
+
+        if self.path in ("/v1/auth/username/register", "/v1/auth/username/login",
+                         "/v1/auth/username/recover", "/v1/auth/username/link", "/v1/auth/username/recovery-code"):
+            payload = self.body()
+            password = self.field(payload, "password", 256)
+            if self.path.endswith("/recovery-code"):
+                code = accounts.replace_recovery_code(self.token(), password)
+                if not code:
+                    raise RequestError(401, "invalid_credentials")
+                return 200, {"recoveryCode": code}
+            username = self.field(payload, "username", 32)
+            if self.path.endswith("/register"):
+                result = accounts.register_username(username, password)
+                if not result:
+                    raise RequestError(409, "username_taken")
+                return 201, result
+            if self.path.endswith("/link"):
+                result = accounts.link_username(self.token(), username, password)
+            elif self.path.endswith("/recover"):
+                result = accounts.reset_username(username, self.field(payload, "recoveryCode", 43), password)
+            else:
+                result = accounts.login_username(username, password)
+            if not result:
+                raise RequestError(401, "invalid_credentials")
+            return 200, result
 
         if self.path in ("/v1/auth/register", "/v1/auth/login", "/v1/auth/recovery"):
             payload = self.body()
@@ -278,6 +311,12 @@ class AccountRequest:
             return exc.status, {"error": exc.error}
         except (ValueError, RecursionError):
             return HTTPStatus.BAD_REQUEST, {"error": "invalid_request"}
+        except RegistrationLimit:
+            return HTTPStatus.TOO_MANY_REQUESTS, {"error": "registration_limit"}
+        except UsernameTaken:
+            return HTTPStatus.CONFLICT, {"error": "username_taken"}
+        except LibraryFull:
+            return HTTPStatus.INSUFFICIENT_STORAGE, {"error": "library_full"}
         except (sqlite3.OperationalError, TimeoutError):
             return HTTPStatus.SERVICE_UNAVAILABLE, {"error": "busy"}
 

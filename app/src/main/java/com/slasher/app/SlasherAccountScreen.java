@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -22,6 +21,7 @@ import android.widget.TextView;
 import android.util.Base64;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -31,8 +31,11 @@ import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.security.cert.CertificateFactory;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -41,7 +44,7 @@ import javax.net.ssl.TrustManagerFactory;
 import org.json.JSONObject;
 
 final class SlasherAccountScreen {
-    private enum Step { LOGIN, REGISTER, RECOVERY, SECURITY }
+    private enum Step { LOGIN, REGISTER, RECOVERY, MIGRATE, REPLACE_CODE }
     private static final long RESEND_DELAY_MS = 60_000;
     private static final Executor REQUESTS = Executors.newSingleThreadExecutor();
     private static final int BACKGROUND = 0xff080808;
@@ -51,22 +54,29 @@ final class SlasherAccountScreen {
 
     private final Activity activity;
     private final Consumer<View> display;
+    private final Consumer<String> libraryChanged;
     private final SharedPreferences settings;
     private final StagingSessionStore sessions;
     private ScrollView screen;
     private LinearLayout fields;
     private TextView status;
+    private TextView libraryStatus;
     private Button submit;
     private Runnable onBack;
     private boolean required;
     private boolean returnToLibraryAfterLogin;
     private String email = "";
+    private String username = "";
     private volatile String accessToken;
+    private final AtomicBoolean syncQueued = new AtomicBoolean();
+    private final Set<String> checkedDownloads = new HashSet<>();
+    private volatile String lastSync = "";
     private StagingConnection config;
 
-    SlasherAccountScreen(Activity activity, Consumer<View> display) {
+    SlasherAccountScreen(Activity activity, Consumer<View> display, Consumer<String> libraryChanged) {
         this.activity = activity;
         this.display = display;
+        this.libraryChanged = libraryChanged;
         settings = activity.getSharedPreferences("slasher_staging_account", Activity.MODE_PRIVATE);
         sessions = new StagingSessionStore(settings);
         try {
@@ -112,6 +122,7 @@ final class SlasherAccountScreen {
     private void close() {
         hideKeyboard();
         screen = null;
+        libraryStatus = null;
         required = false;
         returnToLibraryAfterLogin = false;
         display.accept(null);
@@ -146,7 +157,7 @@ final class SlasherAccountScreen {
         if (target == null || !AccountStore.state(activity).optBoolean("authenticated")) return;
         REQUESTS.execute(() -> {
             try {
-                JSONObject session = resumeSession(target, null);
+                JSONObject session = resumeSession(target, accessToken);
                 accessToken = session.optString("accessToken", null);
             } catch (IOException | GeneralSecurityException | org.json.JSONException offline) {
                 // Keep the selected device library available while the API is unreachable.
@@ -180,13 +191,120 @@ final class SlasherAccountScreen {
 
     private void clearSession() throws IOException {
         accessToken = null;
+        username = "";
+        lastSync = "";
         sessions.clear();
         if (!AccountStore.signOutSlasher(activity)) throw new IOException("Could not clear local account");
     }
 
     private void login(String message) {
-        accessToken = null;
-        credentials(Step.LOGIN, message.isEmpty() ? "Entre com seu e-mail e sua senha." : message);
+        usernameForm(Step.LOGIN, message.isEmpty() ? "Entre para acessar sua biblioteca." : message);
+    }
+
+    private void usernameForm(Step step, String description) {
+        form(step == Step.LOGIN ? "Entrar na Conta Slasher"
+                : step == Step.REGISTER ? "Criar Conta Slasher"
+                : step == Step.RECOVERY ? "Recuperar conta"
+                : step == Step.MIGRATE ? "Escolha seu nome de usuário" : "Novo código de recuperação",
+                description);
+        EditText name = step == Step.REPLACE_CODE ? null : input("Nome de usuário",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 32);
+        if (name != null) name.setText(username);
+        EditText code = step == Step.RECOVERY ? input("Código de recuperação",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 100) : null;
+        EditText password = password(step == Step.RECOVERY ? "Nova senha (mínimo de 12 caracteres)"
+                : step == Step.REGISTER ? "Senha (mínimo de 12 caracteres)" : "Senha");
+        String action = step == Step.LOGIN ? "Entrar" : step == Step.REGISTER ? "Criar conta"
+                : step == Step.RECOVERY ? "Redefinir senha" : step == Step.MIGRATE ? "Migrar conta" : "Gerar código";
+        open(action, () -> {
+            StagingConnection target = config;
+            if (target == null) {
+                status.setText("Configure a conexão do servidor antes de continuar.");
+                return;
+            }
+            rememberUsername(name);
+            if (name != null && !username.matches("[a-z0-9][a-z0-9_.-]{2,31}")) {
+                name.setError("Use de 3 a 32 caracteres. Comece com letra ou número. Use letras sem acento, números, ponto, hífen ou sublinhado.");
+                return;
+            }
+            String secret = password.getText().toString();
+            if (secret.codePointCount(0, secret.length()) < 12) {
+                password.setError("Use uma senha de pelo menos 12 caracteres.");
+                return;
+            }
+            JSONObject data = Jsons.of("password", secret);
+            if (name != null) Jsons.put(data, "username", username);
+            if (code != null) {
+                String recovery = code.getText().toString().trim();
+                if (!recovery.matches("[A-Za-z0-9_-]{43}")) {
+                    code.setError("Confira o código de recuperação salvo.");
+                    return;
+                }
+                Jsons.put(data, "recoveryCode", recovery);
+            }
+            password.setText("");
+            String route = step == Step.LOGIN ? "login" : step == Step.REGISTER ? "register"
+                    : step == Step.RECOVERY ? "recover" : step == Step.MIGRATE ? "link" : "recovery-code";
+            String bearer = step == Step.MIGRATE || step == Step.REPLACE_CODE ? accessToken : null;
+            run(() -> {
+                JSONObject reply = request(target, "/v1/auth/username/" + route, data, bearer);
+                return step == Step.REPLACE_CODE ? reply : saveSession(target, reply);
+            }, reply -> {
+                if (step == Step.REPLACE_CODE) showRecoveryCode(reply.getString("recoveryCode"), this::restoreSession);
+                else finishUsernameAuth(reply);
+            });
+        });
+        if (step == Step.LOGIN) {
+            link("Criar conta", () -> {
+                rememberUsername(name);
+                usernameForm(Step.REGISTER, "Use de 3 a 32 caracteres no nome de usuário. Você receberá um código para guardar e recuperar a conta.");
+            });
+            link("Esqueci minha senha", () -> {
+                rememberUsername(name);
+                usernameForm(Step.RECOVERY, "Use o código salvo ao criar ou recuperar sua conta.");
+            });
+            link("Migrar conta cadastrada por e-mail", this::legacyLogin);
+            if (required && AccountStore.state(activity).optBoolean("legacyLibrary")) {
+                link("Abrir biblioteca anterior para exportar", this::close);
+            } else if (!required) link("Voltar à biblioteca", this::close);
+            if (BuildConfig.SLASHER_ACCOUNT_CONNECTION.isEmpty()) link("Configurar servidor", this::configureServer);
+        } else if (step == Step.MIGRATE) {
+            link("Usar biblioteca da conta anterior neste aparelho", this::close);
+        } else if (step == Step.REPLACE_CODE) {
+            onBack = this::restoreSession;
+            link("Voltar à conta", onBack);
+        } else backToLogin();
+    }
+
+    private void rememberUsername(EditText field) {
+        if (field != null) username = field.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private void finishUsernameAuth(JSONObject session) throws org.json.JSONException {
+        accessToken = session.getString("accessToken");
+        lastSync = "";
+        syncLibrary(false);
+        String code = session.optString("recoveryCode");
+        if (code.isEmpty()) signedIn(session);
+        else showRecoveryCode(code, () -> {
+            try { signedIn(session); }
+            catch (org.json.JSONException invalid) { restoreSession(); }
+        });
+    }
+
+    private void showRecoveryCode(String code, Runnable done) {
+        form("Guarde seu código de recuperação",
+                "Salve este código em um local seguro. Use-o junto do nome de usuário se esquecer a senha. Cada código só funciona uma vez.");
+        TextView secret = text(code, 16, TEXT);
+        secret.setTypeface(Typeface.MONOSPACE);
+        secret.setTextIsSelectable(true);
+        add(secret, 12);
+        Runnable dismiss = () -> {
+            secret.setText("");
+            done.run();
+        };
+        open("Já guardei o código", dismiss);
+        onBack = () -> status.setText("Guarde o código antes de continuar.");
     }
 
     private void configureServer() {
@@ -208,9 +326,10 @@ final class SlasherAccountScreen {
             }
             run(() -> {
                 JSONObject health = request(next, "/healthz", null, null);
-                if (!"ok".equals(health.optString("status")) || (HostedAccountOrigin.normalize(next.origin) != null
-                        && (!"slasher".equals(health.optString("mode")) || health.optInt("accountApi") < 2))) {
-                    throw new IOException("Slasher health check failed");
+                if (!"ok".equals(health.optString("status")) || health.optInt("accountApi") < 3
+                        || (HostedAccountOrigin.normalize(next.origin) != null
+                        && !"slasher".equals(health.optString("mode")))) {
+                    throw new ApiError(409, "Atualize o servidor Slasher para usar contas por nome de usuário.");
                 }
                 clearSession();
                 if (!settings.edit().putString("connection", value).commit()) {
@@ -225,103 +344,46 @@ final class SlasherAccountScreen {
         });
     }
 
-    private void credentials(Step step, String description) {
-        form(step == Step.REGISTER ? "Criar Conta Slasher"
-                : step == Step.RECOVERY ? "Recuperar Conta Slasher" : "Entrar na Conta Slasher",
-                description);
-        EditText address = input("E-mail", InputType.TYPE_CLASS_TEXT
-                | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 254);
-        address.setHint("voce@exemplo.com");
+    private void legacyLogin() {
+        form("Migrar conta cadastrada por e-mail",
+                "Entre com sua conta anterior para escolher um nome de usuário e manter a biblioteca deste perfil.");
+        EditText address = input("E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 254);
         address.setText(email);
-        EditText password = step == Step.RECOVERY ? null : password(step == Step.LOGIN ? "Senha" : "Senha (mínimo de 12 caracteres)");
-        CheckBox twoFactor = step == Step.REGISTER ? new CheckBox(activity) : null;
-        if (twoFactor != null) {
-            twoFactor.setText("Pedir um código a cada novo login");
-            twoFactor.setTextColor(TEXT);
-            twoFactor.setMinHeight(dp(48));
-            fields.addView(twoFactor);
-        }
-        open(step == Step.LOGIN ? "Entrar" : step == Step.REGISTER ? "Criar conta" : "Solicitar código", () -> {
-            rememberEmail(address);
-            if (config == null) {
+        EditText password = password("Senha");
+        open("Entrar na conta anterior", () -> {
+            email = address.getText().toString().trim();
+            StagingConnection target = config;
+            if (target == null) {
                 status.setText("Configure a conexão do servidor antes de continuar.");
                 return;
             }
-            String secret = password == null ? "" : password.getText().toString();
             if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 address.setError("Digite um e-mail válido.");
                 return;
             }
-            if (password != null && secret.codePointCount(0, secret.length()) < 12) {
-                password.setError("Use uma senha de pelo menos 12 caracteres.");
+            String secret = password.getText().toString();
+            if (secret.isEmpty()) {
+                password.setError("Digite sua senha.");
                 return;
             }
-            JSONObject data = Jsons.of("email", email);
-            if (password != null) {
-                Jsons.put(data, "password", secret);
-                password.setText("");
-            }
-            if (twoFactor != null) Jsons.put(data, "twoFactor", twoFactor.isChecked());
-            if (step == Step.LOGIN) Jsons.put(data, "sessionResponse", true);
-            String route = step == Step.REGISTER ? "register" : step == Step.RECOVERY ? "recovery" : "login";
-            StagingConnection target = config;
+            password.setText("");
             run(() -> {
-                if (step == Step.REGISTER && !data.getBoolean("twoFactor")
-                        && request(target, "/healthz", null, null).optInt("accountApi") < 2) {
-                    throw new ApiError(409, "Atualize o servidor para escolher uma conta sem código de login.");
-                }
-                JSONObject reply = post(target, "/v1/auth/" + route, data);
-                return step == Step.LOGIN && reply.has("profile") ? saveSession(target, reply) : reply;
+                JSONObject reply = post(target, "/v1/auth/login",
+                        Jsons.of("email", email, "password", secret, "sessionResponse", true));
+                return reply.has("profile") ? saveSession(target, reply) : reply;
             }, reply -> {
-                if (step == Step.LOGIN && reply.has("profile")) signedIn(reply);
-                else verify(step, reply.getString("challengeId"));
+                if (reply.has("profile")) signedIn(reply);
+                else verifyLegacy(reply.getString("challengeId"));
             });
         });
-        if (step == Step.LOGIN) {
-            Button create = link("Criar conta", () -> {
-                rememberEmail(address);
-                credentials(Step.REGISTER, "Confirme seu e-mail com um código. Escolha se ele também será exigido ao entrar.");
-            });
-            GradientDrawable outline = new GradientDrawable();
-            outline.setColor(BACKGROUND);
-            outline.setStroke(dp(1), 0xff494342);
-            outline.setCornerRadius(dp(8));
-            create.setBackground(new android.graphics.drawable.RippleDrawable(
-                    ColorStateList.valueOf(0x30ffffff), outline, null));
-            link("Esqueci minha senha", () -> {
-                rememberEmail(address);
-                credentials(Step.RECOVERY, "Solicite um código para redefinir sua senha.");
-            });
-            JSONObject account = AccountStore.state(activity);
-            if (required && !account.optBoolean("authenticated") && account.optBoolean("legacyLibrary")) {
-                link("Abrir biblioteca anterior para exportar", this::close);
-            } else if (!required) {
-                link("Voltar à biblioteca", this::close);
-            }
-        } else {
-            backToLogin();
-        }
-        if (step == Step.LOGIN && BuildConfig.SLASHER_ACCOUNT_CONNECTION.isEmpty()) {
-            link("Configurar servidor", this::configureServer);
-        }
+        backToLogin();
     }
 
-    private void rememberEmail(EditText field) {
-        email = field.getText().toString().trim();
-    }
-
-    private void verify(Step step, String challenge) {
-        if (!challenge.matches("[a-zA-Z0-9_-]{43}")) {
-            throw new IllegalArgumentException("Invalid challenge ID");
-        }
+    private void verifyLegacy(String challenge) {
+        if (!challenge.matches("[a-zA-Z0-9_-]{43}")) throw new IllegalArgumentException("Invalid challenge ID");
         String route = "/v1/auth/challenges/" + challenge;
-        form(step == Step.REGISTER ? "Confirme seu e-mail" : "Confirme o código",
-                "Digite o código de seis dígitos enviado por e-mail. Ele vale por cinco minutos.");
-        boolean changesSecurity = step == Step.SECURITY;
-        boolean returnsSession = step == Step.LOGIN || changesSecurity;
-        String bearer = changesSecurity ? accessToken : null;
+        form("Confirme o código", "Digite o código de seis dígitos enviado por e-mail. Ele vale por cinco minutos.");
         EditText code = input("Código", InputType.TYPE_CLASS_NUMBER, 6);
-        EditText replacement = step == Step.RECOVERY ? password("Nova senha") : null;
         StagingConnection target = config;
         Button resend = link("Reenviar código", () -> {});
         resend.setOnClickListener(view -> run(() -> post(target, route + "/resend", Jsons.of()), reply -> {
@@ -331,35 +393,14 @@ final class SlasherAccountScreen {
         }));
         open("Confirmar", () -> {
             String digits = code.getText().toString();
-            if (!digits.matches("[0-9]{6}") || (replacement != null
-                    && Character.codePointCount(replacement.getText(), 0, replacement.length()) < 12)) {
-                status.setText("Confira o código e os campos do formulário.");
+            if (!digits.matches("[0-9]{6}")) {
+                code.setError("Digite o código de seis dígitos.");
                 return;
             }
-            JSONObject data = Jsons.of("code", digits);
-            if (replacement != null) {
-                Jsons.put(data, "newPassword", replacement.getText().toString());
-                replacement.setText("");
-            }
-            run(() -> {
-                JSONObject reply = request(target, route + "/verify", data, bearer);
-                return returnsSession ? saveSession(target, reply) : reply;
-            }, reply -> {
-                if (returnsSession) {
-                    signedIn(reply);
-                } else {
-                    login(step == Step.REGISTER
-                            ? "E-mail confirmado. Entre com a sua senha."
-                            : "Senha redefinida. Entre com a nova senha.");
-                }
-            });
+            run(() -> saveSession(target, post(target, route + "/verify", Jsons.of("code", digits))), this::signedIn);
         });
-        if (changesSecurity) {
-            onBack = this::restoreSession;
-            link("Voltar à conta", onBack);
-        } else {
-            backToLogin();
-        }
+        onBack = this::legacyLogin;
+        link("Voltar à conta anterior", onBack);
         waitToResend(resend);
     }
 
@@ -375,7 +416,6 @@ final class SlasherAccountScreen {
     private JSONObject saveSession(StagingConnection target, JSONObject reply)
             throws IOException, GeneralSecurityException, org.json.JSONException {
         JSONObject profile = reply.getJSONObject("profile");
-        profile.getString("email");
         String token = reply.getString("refreshToken");
         String access = reply.getString("accessToken");
         try {
@@ -392,20 +432,31 @@ final class SlasherAccountScreen {
             }
             throw failure;
         }
-        return Jsons.of("profile", profile, "accessToken", access);
+        JSONObject local = Jsons.of("profile", profile, "accessToken", access);
+        if (reply.has("recoveryCode")) Jsons.put(local, "recoveryCode", reply.getString("recoveryCode"));
+        return local;
     }
 
     private void signedIn(JSONObject session) throws org.json.JSONException {
         JSONObject profile = session.getJSONObject("profile");
-        String sessionEmail = profile.getString("email");
         accessToken = session.getString("accessToken");
+        if (!profile.has("username")) {
+            usernameForm(Step.MIGRATE,
+                    "A biblioteca deste perfil permanece vinculada à conta. Após migrar, use seu nome de usuário e a senha atual.");
+            return;
+        }
         if (returnToLibraryAfterLogin) {
             close();
             return;
         }
-        form("Conta Slasher conectada", sessionEmail);
+        form("Conta Slasher conectada", profile.getString("username"));
         StagingConnection target = config;
-        open("Sair", () -> run(() -> {
+        open("Sincronizar biblioteca", () -> syncLibrary(true));
+        libraryStatus = status;
+        status.setText(lastSync);
+        link("Gerar novo código de recuperação", () -> usernameForm(Step.REPLACE_CODE,
+                "Confirme a senha para substituir seu código de recuperação atual."));
+        link("Sair", () -> run(() -> {
             String token = sessions.read(target.binding);
             if (token != null) post(target, "/v1/auth/logout", Jsons.of("refreshToken", token));
             clearSession();
@@ -415,39 +466,70 @@ final class SlasherAccountScreen {
             returnToLibraryAfterLogin = true;
             login("Você saiu da Conta Slasher.");
         }));
-        if (profile.has("twoFactor")) {
-            boolean enabled = profile.getBoolean("twoFactor");
-            link(enabled ? "Desativar verificação em duas etapas" : "Ativar verificação em duas etapas",
-                    () -> changeSecurity(!enabled));
-        }
         link("Voltar à biblioteca", this::close);
     }
 
-    private void changeSecurity(boolean enabled) {
-        form(enabled ? "Ativar verificação em duas etapas" : "Desativar verificação em duas etapas",
-                "Confirme sua senha e o código que enviaremos por e-mail. Isso encerra as outras sessões.");
-        EditText password = password("Senha atual");
+    void syncLibrary(boolean manual) {
         StagingConnection target = config;
-        String bearer = accessToken;
-        open("Enviar código", () -> {
-            String secret = password.getText().toString();
-            if (secret.codePointCount(0, secret.length()) < 12) {
-                password.setError("Confira sua senha.");
-                return;
+        if (target == null || !AccountStore.hasUsername(activity)) return;
+        String scope = AccountStore.scope(activity);
+        if (!syncQueued.compareAndSet(false, true)) {
+            if (manual) status.setText("Sincronização em andamento…");
+            return;
+        }
+        ScrollView selectedScreen = manual ? screen : null;
+        if (manual) status.setText("Sincronizando biblioteca…");
+        REQUESTS.execute(() -> {
+            boolean[] changed = {false};
+            String result;
+            try {
+                if (!scope.equals(AccountStore.scope(activity))) return;
+                if (!LegacyMigration.ensureImported(activity, scope).complete) throw new IOException("Library import is pending");
+                if (accessToken == null) accessToken = resumeSession(target, null).optString("accessToken", null);
+                if (!scope.equals(AccountStore.scope(activity)) || accessToken == null) return;
+                if (!checkedDownloads.contains(scope)) {
+                    new DownloadRepository(activity).recoverCompletedReferences(scope);
+                    checkedDownloads.add(scope);
+                }
+                HostedLibrary library = new HostedLibrary(activity, scope);
+                boolean complete = library.synchronize(data -> {
+                    try {
+                        return request(target, "/v1/library/sync", data, accessToken);
+                    } catch (ApiError expired) {
+                        if (expired.code != 401) throw expired;
+                        accessToken = resumeSession(target, null).optString("accessToken", null);
+                        if (accessToken == null || !scope.equals(AccountStore.scope(activity))) throw expired;
+                        return request(target, "/v1/library/sync", data, accessToken);
+                    }
+                }, () -> changed[0] = true);
+                if (!complete) result = "A sincronização continua. Mantenha o Slasher aberto.";
+                else if (library.hasRejected()) result = "Biblioteca sincronizada. Alguns registros antigos continuam disponíveis apenas neste aparelho.";
+                else result = "Biblioteca sincronizada.";
+            } catch (IOException | org.json.JSONException | GeneralSecurityException | RuntimeException failure) {
+                result = failure instanceof ApiError && ((ApiError) failure).code == 507
+                        ? "A biblioteca atingiu o limite de armazenamento do servidor."
+                        : "Não foi possível sincronizar. A biblioteca continua disponível neste aparelho.";
+            } finally {
+                syncQueued.set(false);
+                if (changed[0]) activity.runOnUiThread(() -> {
+                    if (!activity.isDestroyed() && scope.equals(AccountStore.scope(activity))) libraryChanged.accept(scope);
+                });
             }
-            password.setText("");
-            run(() -> request(target, "/v1/me/security", Jsons.of("password", secret, "twoFactor", enabled),
-                            bearer),
-                    reply -> verify(Step.SECURITY, reply.getString("challengeId")));
+            if (!scope.equals(AccountStore.scope(activity))) return;
+            lastSync = result;
+            String message = result;
+            activity.runOnUiThread(() -> {
+                if (!activity.isDestroyed() && screen != null && (screen == selectedScreen || libraryStatus == status)
+                        && status != null && scope.equals(AccountStore.scope(activity))) status.setText(message);
+            });
         });
-        onBack = this::restoreSession;
-        link("Voltar à conta", onBack);
     }
 
     private void form(String title, String description) {
         hideKeyboard();
         onBack = null;
         submit = null;
+        libraryStatus = null;
         screen = new ScrollView(activity);
         screen.setBackgroundColor(BACKGROUND);
         screen.setFillViewport(true);
@@ -653,6 +735,14 @@ final class SlasherAccountScreen {
                 }
             }
             int statusCode = connection.getResponseCode();
+            boolean usernameRoute = route.startsWith("/v1/auth/username/");
+            if (statusCode == 401 && usernameRoute) {
+                throw new ApiError(statusCode, route.endsWith("/recover")
+                        ? "Confira o nome de usuário e o código de recuperação."
+                        : "Confira o nome de usuário e a senha.");
+            }
+            if (statusCode == 409 && usernameRoute) throw new ApiError(statusCode, "Esse nome já está em uso. Escolha outro.");
+            if (statusCode == 400 && usernameRoute) throw new ApiError(statusCode, "Confira o nome de usuário, a senha e o código informado.");
             if (statusCode == 401 && route.equals("/v1/me/security")) {
                 throw new ApiError(statusCode, "Confira sua senha ou reabra a Conta Slasher e tente novamente.");
             }
@@ -662,16 +752,18 @@ final class SlasherAccountScreen {
             if (statusCode == 400) throw new ApiError(statusCode, "Confira o endereço de e-mail e os dados informados.");
             if (statusCode == 404) throw new ApiError(statusCode, "A rota de contas está indisponível no servidor.");
             if (statusCode == 429 || statusCode == 503) throw new ApiError(statusCode, "Servidor ocupado. Aguarde e tente novamente.");
+            if (statusCode == 507) throw new ApiError(statusCode, "Limite de armazenamento atingido.");
             if (statusCode < 200 || statusCode >= 300) throw new IOException("Slasher staging server error");
             try (InputStream input = connection.getInputStream()) {
+                int limit = route.equals("/v1/library/sync") ? HostedLibrary.MAX_RESPONSE : 4096;
                 byte[] bytes = new byte[4096];
-                int length = 0;
+                ByteArrayOutputStream response = new ByteArrayOutputStream();
                 int count;
-                while (length < bytes.length && (count = input.read(bytes, length, bytes.length - length)) != -1) {
-                    length += count;
+                while ((count = input.read(bytes)) != -1) {
+                    if (response.size() + count > limit) throw new IOException("Unexpected response size");
+                    response.write(bytes, 0, count);
                 }
-                if (length == bytes.length) throw new IOException("Unexpected response size");
-                return new JSONObject(new String(bytes, 0, length, StandardCharsets.UTF_8));
+                return new JSONObject(new String(response.toByteArray(), StandardCharsets.UTF_8));
             }
         } finally {
             connection.disconnect();

@@ -146,16 +146,17 @@
   function trackRow(track, options = {}) {
     const row = n('article', 'music-track' + (options.collection ? ' collection-track' : '')); row.dataset.uri = track.uri || '';row.dataset.trackKey=track.trackKey||track.id||'';
     const missing = Boolean(options.missing); row.append(cover(missing ? null : track));
-    const body = n('div', 'music-track-body'); body.append(n('p', 'music-track-title', missing ? 'Música indisponível' : text(track.title, 'Música sem título')));
-    const info = missing ? 'Remova da coleção ou adicione a música novamente.' : [text(track.artist, 'Artista não informado'), Number(track.durationMs) > 0 ? clock(track.durationMs) : '', availability(track)].filter(Boolean).join(' · '); body.append(n('p', 'music-track-meta', info));
+    const body = n('div', 'music-track-body'); body.append(n('p', 'music-track-title', text(track.title, missing ? 'Música indisponível' : 'Música sem título')));
+    const info = missing ? 'Arquivo indisponível neste aparelho.' : [text(track.artist, 'Artista não informado'), Number(track.durationMs) > 0 ? clock(track.durationMs) : '', availability(track)].filter(Boolean).join(' · '); body.append(n('p', 'music-track-meta', info));
     if(track.offlineState){const labels={offline:'Salva no aparelho',queued:'Na fila para baixar',running:'Baixando',paused:'Download pausado',converting:'Preparando MP3',merging:'Preparando arquivo',exporting:'Salvando no aparelho',exportFailed:'Escolha uma pasta no aparelho',failed:'Download não concluído',canceled:'Download cancelado'};body.append(n('p','music-track-meta music-track-offline',text(track.offlineReason)||labels[track.offlineState]||'Download pendente'));}
     row.append(body);
     const actions = n('div', 'music-track-actions');
     if (!missing) actions.append(button(`Reproduzir ${text(track.title, 'música')}`, () => options.collection ? call('playCollection', options.collection.id, track.uri) : playTrack(track), 'icon-button music-play', 'play'));
     if (options.collection) {
       const item = options.collection, uris = collectionUris(item), index = Number.isInteger(track.memberIndex)?track.memberIndex:uris.indexOf(track.uri);
-      if (item.type === 'playlist') { const up = button('Mover para cima', () => mutate('moveCollectionTrack', item.id, track.uri, -1), 'icon-button', 'up'); up.disabled = index <= 0; const down = button('Mover para baixo', () => mutate('moveCollectionTrack', item.id, track.uri, 1), 'icon-button', 'down'); down.disabled = index < 0 || index === Number(item.trackCount||uris.length) - 1; actions.append(up, down); }
-      actions.append(button('Remover da coleção', () => { if (mutate('removeFromCollection', item.id, track.uri)) ui.toast('Música removida da coleção.'); }, 'icon-button', 'remove'));
+      const reference = track.trackKey || track.uri;
+      if (item.type === 'playlist') { const up = button('Mover para cima', () => mutate('moveCollectionTrack', item.id, reference, -1), 'icon-button', 'up'); up.disabled = index <= 0; const down = button('Mover para baixo', () => mutate('moveCollectionTrack', item.id, reference, 1), 'icon-button', 'down'); down.disabled = index < 0 || index === Number(item.trackCount||uris.length) - 1; actions.append(up, down); }
+      actions.append(button('Remover da coleção', () => { if (mutate('removeFromCollection', item.id, reference)) ui.toast('Música removida da coleção.'); }, 'icon-button', 'remove'));
     } else actions.append(button('Opções de ' + text(track.title, 'música'), () => savedOptions(track), 'icon-button music-add', 'more'));
     row.append(actions); return row;
   }

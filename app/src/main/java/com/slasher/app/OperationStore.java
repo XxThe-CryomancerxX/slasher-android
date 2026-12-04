@@ -23,8 +23,11 @@ public final class OperationStore {
  }
  public List<SyncOperation> pending(int limit){ArrayList<SyncOperation> out=new ArrayList<>();for(SyncOpRow r:dao.pending(Math.max(1,Math.min(1000,limit))))out.add(SyncOperation.from(r));return out;}
  public void applyRemote(List<SyncOperation> operations){
+  applyRemote(operations,"received");
+ }
+ void applyRemote(List<SyncOperation> operations,String status){
   ArrayList<SyncOperation> sorted=new ArrayList<>(operations);Collections.sort(sorted);
-  db.runInTransaction(()->{for(SyncOperation op:sorted){validate(op);if(!op.epoch.equals(setting("epoch","initial")))continue;if(dao.operation(op.id())!=null)continue;dao.insertOperation(op.row("received"));materialize(op);long counter=Math.max(Long.parseLong(setting("logicalCounter","0")),op.logicalCounter);setSetting("logicalCounter",Long.toString(counter));}});
+  db.runInTransaction(()->{for(SyncOperation op:sorted){validate(op);if(!op.epoch.equals(setting("epoch","initial")))continue;if(dao.operation(op.id())!=null)continue;dao.insertOperation(op.row(status));materialize(op);long counter=Math.max(Long.parseLong(setting("logicalCounter","0")),op.logicalCounter);setSetting("logicalCounter",Long.toString(counter));}});
  }
  static void validate(SyncOperation op){
   if(op.sequence<=0||op.logicalCounter<=0||!op.writerId.matches("[A-Za-z0-9_-]{1,100}")||op.entityId.isEmpty()||op.entityId.length()>512||op.payload.toString().length()>512*1024)throw new IllegalArgumentException("Operação inválida.");
