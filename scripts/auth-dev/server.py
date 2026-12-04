@@ -194,7 +194,7 @@ class AccountHandler(BaseHTTPRequestHandler):
         accounts = self.server.accounts
         if self.command == "GET":
             if self.path == "/healthz":
-                return 200, {"status": "ok", "mode": self.server.mode}
+                return 200, {"status": "ok", "mode": self.server.mode, "accountApi": 2}
         if self.server.health_only:
             raise RequestError(404, "not_found")
         if self.command == "GET":
@@ -206,20 +206,22 @@ class AccountHandler(BaseHTTPRequestHandler):
         if self.command != "POST":
             raise RequestError(404, "not_found")
 
-        starts = {
-            "/v1/auth/register": accounts.register,
-            "/v1/auth/login": accounts.login,
-            "/v1/auth/recovery": accounts.recover,
-        }
-        if self.path in starts:
+        if self.path in ("/v1/auth/register", "/v1/auth/login", "/v1/auth/recovery"):
             payload = self.body()
             email = self.field(payload, "email", 254)
-            operation = starts[self.path]
             if self.path == "/v1/auth/recovery":
-                challenge = operation(email)
-            else:
-                challenge = operation(email, self.field(payload, "password", 256))
-            return 202, {"challengeId": challenge}
+                return 202, {"challengeId": accounts.recover(email)}
+            password = self.field(payload, "password", 256)
+            if self.path == "/v1/auth/register":
+                two_factor = payload.get("twoFactor", True)
+                if not isinstance(two_factor, bool):
+                    raise ValueError("Expected boolean enrollment")
+                challenge = accounts.register(email, password, two_factor=two_factor)
+                return 202, {"challengeId": challenge}
+            result = accounts.login(email, password, session_response=payload.get("sessionResponse") is True)
+            if result is None:
+                raise RequestError(401, "invalid_credentials")
+            return (200, result) if isinstance(result, dict) else (202, {"challengeId": result})
         if self.path == "/v1/auth/refresh":
             session = accounts.refresh(self.refresh_token(self.body()))
             if not session:
@@ -231,6 +233,16 @@ class AccountHandler(BaseHTTPRequestHandler):
             else:
                 accounts.logout(self.refresh_token(self.body()), refresh=True)
             return 200, {"signedOut": True}
+        if self.path == "/v1/me/security":
+            token = self.token()
+            payload = self.body()
+            two_factor = payload.get("twoFactor")
+            if not isinstance(two_factor, bool):
+                raise ValueError("Expected boolean enrollment")
+            challenge = accounts.request_security_change(token, self.field(payload, "password", 256), two_factor)
+            if not challenge:
+                raise RequestError(401, "invalid_credentials")
+            return 202, {"challengeId": challenge}
 
         match = re.fullmatch(r"/v1/auth/challenges/(" + TOKEN.pattern + r")/(resend|verify)", self.path)
         if not match:
@@ -252,6 +264,10 @@ class AccountHandler(BaseHTTPRequestHandler):
             password = self.field(payload, "newPassword", 256)
             if accounts.reset_password(challenge, code, password):
                 return 200, {"passwordReset": True}
+        if purpose in accounts.SECURITY_PURPOSES:
+            session = accounts.confirm_security_change(self.token(), challenge, purpose, code)
+            if session:
+                return 200, session
         raise RequestError(401, "invalid_challenge")
 
     def dispatch(self):

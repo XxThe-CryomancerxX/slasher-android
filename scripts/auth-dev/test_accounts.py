@@ -114,6 +114,18 @@ class AccountTests(unittest.TestCase):
             db.execute("INSERT INTO sessions VALUES(?,?,?)",
                        ("legacy-writer", current["profile"]["id"], self.now + 900))
 
+    def test_existing_account_keeps_two_factor_after_schema_upgrade(self):
+        self.register()
+        first = self.accounts.login(self.email, self.password)
+        session = self.accounts.verify_login(first, self.mail.messages[-1].code)
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("ALTER TABLE accounts DROP COLUMN two_factor")
+        upgraded = Accounts(self.database, self.secret, self.mail, lambda: self.now)
+        self.assertEqual(session["profile"], upgraded.profile(session["accessToken"]))
+        challenge = upgraded.login(self.email, self.password, session_response=True)
+        self.assertIsInstance(challenge, str)
+        self.assertEqual(session["profile"], upgraded.verify_login(challenge, self.mail.messages[-1].code)["profile"])
+
     def test_refresh_cannot_extend_the_absolute_session_expiration(self):
         self.register()
         challenge = self.accounts.login(self.email, self.password)

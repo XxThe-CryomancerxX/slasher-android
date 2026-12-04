@@ -78,6 +78,63 @@ class AccountApiTests(unittest.TestCase):
         self.assertEqual(401, self.call("/v1/me", token=refreshed["accessToken"])[0])
         self.assertEqual(401, self.call("/v1/auth/refresh", {"refreshToken": refreshed["refreshToken"]})[0])
 
+    def test_optional_login_code_still_requires_registration_verification(self):
+        credentials = {**self.credentials, "sessionResponse": True}
+        status, registration = self.call("/v1/auth/register", {**credentials, "twoFactor": False})
+        self.assertEqual(202, status)
+        denied = self.call("/v1/auth/login", credentials)
+        self.assertEqual((401, {"error": "invalid_credentials"}), denied)
+        self.verify(registration["challengeId"], {"code": self.mail.messages[-1].code})
+        for invalid in ({"password": "incorrect passphrase"}, {"email": "nobody@slasher.invalid"}):
+            self.assertEqual(denied, self.call("/v1/auth/login", {**credentials, **invalid}))
+        status, session = self.call("/v1/auth/login", credentials)
+        self.assertEqual(200, status)
+        self.assertEqual(200, self.call("/v1/me", token=session["accessToken"])[0])
+        self.assertEqual(1, len(self.mail.messages))
+        # Older Android clients can still sign in using their extra code.
+        self.assertEqual(202, self.call("/v1/auth/login", self.credentials)[0])
+
+    def test_enrolled_account_requires_code_even_with_session_response(self):
+        _, registration = self.call("/v1/auth/register", {**self.credentials, "twoFactor": True})
+        self.verify(registration["challengeId"], {"code": self.mail.messages[-1].code})
+        self.call("/v1/auth/register", {**self.credentials, "twoFactor": False})
+        status, challenge = self.call("/v1/auth/login", {**self.credentials, "sessionResponse": True})
+        self.assertEqual(202, status)
+        self.assertEqual({"challengeId"}, challenge.keys())
+        self.assertEqual(200, self.verify(challenge["challengeId"],
+                                         {"code": self.mail.messages[-1].code})[0])
+
+    def test_changing_two_factor_requires_password_and_code_and_revokes_old_session(self):
+        _, registration = self.call("/v1/auth/register", {**self.credentials, "twoFactor": False})
+        self.verify(registration["challengeId"], {"code": self.mail.messages[-1].code})
+        credentials = {**self.credentials, "sessionResponse": True}
+        _, session = self.call("/v1/auth/login", credentials)
+        token = session["accessToken"]
+        change = {"password": self.credentials["password"], "twoFactor": True}
+        self.assertEqual(401, self.call("/v1/me/security", change)[0])
+        self.assertEqual(401, self.call("/v1/me/security", {**change, "password": "incorrect password"}, token)[0])
+        status, challenge = self.call("/v1/me/security", change, token)
+        self.assertEqual(202, status)
+        verify = f'/v1/auth/challenges/{challenge["challengeId"]}/verify'
+        self.assertEqual(401, self.call(verify, {"code": "wrong"}, token)[0])
+        code = self.mail.messages[-1].code
+        self.assertEqual(401, self.call(verify, {"code": code})[0])
+        self.assertFalse(self.call("/v1/me", token=token)[1]["twoFactor"])
+        status, new_session = self.call(verify, {"code": code}, token)
+        self.assertEqual(200, status)
+        self.assertTrue(new_session["profile"]["twoFactor"])
+        self.assertEqual(401, self.call("/v1/me", token=token)[0])
+        self.assertEqual(401, self.call("/v1/auth/refresh", {"refreshToken": session["refreshToken"]})[0])
+        self.assertEqual(202, self.call("/v1/auth/login", credentials)[0])
+        new_token = new_session["accessToken"]
+        status, change_back = self.call("/v1/me/security", {**change, "twoFactor": False}, new_token)
+        self.assertEqual(202, status)
+        status, replacement = self.call(f'/v1/auth/challenges/{change_back["challengeId"]}/verify',
+                                        {"code": self.mail.messages[-1].code}, new_token)
+        self.assertEqual(200, status)
+        self.assertFalse(replacement["profile"]["twoFactor"])
+        self.assertEqual(200, self.call("/v1/auth/login", credentials)[0])
+
     def test_recovery_requires_new_password_and_revokes_old_session(self):
         _, registration = self.call("/v1/auth/register", self.credentials)
         self.verify(registration["challengeId"], {"code": self.mail.messages[-1].code})
