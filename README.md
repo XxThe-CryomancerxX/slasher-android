@@ -6,9 +6,9 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Installation and usage
 
-1. On Android 8.0 or later with an updated Android System WebView, obtain **Slasher-4.0.0-servidor.apk** from the server operator and confirm installation in Android. If prompted, allow installation from the app that opened the APK. The public downloads remain in the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest).
+1. On Android 8.0 or later with an updated Android System WebView, obtain **Slasher-4.0.1-servidor.apk** from the server operator and confirm installation in Android. If prompted, allow installation from the app that opened the APK. The public downloads remain in the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest).
 2. **Slasher (servidor)** installs alongside the public app and uses its own app data. Keep the old app installed until you have exported and checked your portable backup. Only a build signed with the original public signing key can update the public installation in place.
-3. Connect Android to the server operator's Tailscale network and open **Slasher (servidor)**. If the operator supplied a connection file separately, choose **Configurar servidor** and paste the contents of `Conexao-Slasher.json`.
+3. Open **Slasher (servidor) → Configurar servidor** and paste the operator's PythonAnywhere HTTPS address. For the Windows setup, connect to the operator's Tailscale network and paste the contents of `Conexao-Slasher.json` instead.
 4. Choose **Criar conta**, enter your email and a password of at least 12 characters, and confirm the registration code. Select **Pedir um código a cada novo login** if you want email verification at future sign-ins. The login screen opens first whenever you need to sign in.
 5. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences. Open **Conta Slasher** to manage two-step verification or sign out.
 
@@ -26,8 +26,9 @@ If a track or recap soundtrack is unavailable offline, try again when connected 
 2. Sign in with your Slasher email and password. Enter the login code if two-step verification is enabled.
 3. Open **Ajustes → Backup portátil** again. Import the saved ZIP, authorize import from the other space, and confirm the merge. Keep the ZIP until your playlists and history are visible.
 
-Use **Esqueci minha senha** on the sign-in screen for password recovery. If codes fail to arrive, check the address and spam folder before requesting another code after 60 seconds. If the account server is unavailable, confirm the Android device and Windows host are connected to Tailscale. Ask the operator to update the account service if the server cannot save your two-step choice.
+Use **Esqueci minha senha** on the sign-in screen for password recovery. If codes fail to arrive, check the address, spam folder, and whether the operator approved this inbox. If the hosted service is unavailable, ask the operator to check the web app's expiry date and HTTPS address. For Windows, confirm both devices are on Tailscale.
 
+[PythonAnywhere beta setup](docs/PYTHONANYWHERE-SETUP.md) ·
 [Account server setup and current limitations](docs/SLASHER-ACCOUNT-BACKEND.md)
 
 ## O que funciona

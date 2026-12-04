@@ -136,24 +136,22 @@ class RequestError(Exception):
         self.status, self.error = status, error
 
 
-class AccountHandler(BaseHTTPRequestHandler):
-    def setup(self):
-        self.request.settimeout(10)
-        super().setup()
+def json_response(body):
+    binary = json.dumps(body, separators=(",", ":")).encode("utf-8")
+    return binary, [("Content-Type", "application/json; charset=utf-8"),
+                    ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                    ("Content-Length", str(len(binary)))]
 
-    def log_message(self, format, *args):
-        # Default HTTP logging includes opaque challenge IDs.
-        pass
 
-    def respond(self, status, body):
-        binary = json.dumps(body, separators=(",", ":")).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Length", str(len(binary)))
-        self.end_headers()
-        self.wfile.write(binary)
+class AccountRequest:
+    def __init__(self, accounts, mode, health_only, method, path, headers, stream):
+        self.accounts = accounts
+        self.mode = mode
+        self.health_only = health_only
+        self.command = method
+        self.path = path
+        self.headers = headers
+        self.stream = stream
 
     def body(self):
         if (self.headers.get("Transfer-Encoding") is not None
@@ -165,7 +163,10 @@ class AccountHandler(BaseHTTPRequestHandler):
             raise RequestError(413, "body_too_large")
         if length <= 0:
             raise RequestError(400, "invalid_request")
-        value = json.loads(self.rfile.read(length).decode("utf-8"))
+        payload = self.stream.read(length)
+        if len(payload) != length:
+            raise RequestError(400, "invalid_request")
+        value = json.loads(payload.decode("utf-8"))
         if not isinstance(value, dict):
             raise RequestError(400, "invalid_request")
         return value
@@ -191,11 +192,11 @@ class AccountHandler(BaseHTTPRequestHandler):
         return value
 
     def route(self):
-        accounts = self.server.accounts
+        accounts = self.accounts
         if self.command == "GET":
             if self.path == "/healthz":
-                return 200, {"status": "ok", "mode": self.server.mode, "accountApi": 2}
-        if self.server.health_only:
+                return 200, {"status": "ok", "mode": self.mode, "accountApi": 2}
+        if self.health_only:
             raise RequestError(404, "not_found")
         if self.command == "GET":
             if self.path == "/v1/me":
@@ -270,20 +271,42 @@ class AccountHandler(BaseHTTPRequestHandler):
                 return 200, session
         raise RequestError(401, "invalid_challenge")
 
+    def execute(self):
+        try:
+            return self.route()
+        except RequestError as exc:
+            return exc.status, {"error": exc.error}
+        except (ValueError, RecursionError):
+            return HTTPStatus.BAD_REQUEST, {"error": "invalid_request"}
+        except (sqlite3.OperationalError, TimeoutError):
+            return HTTPStatus.SERVICE_UNAVAILABLE, {"error": "busy"}
+
+
+class AccountHandler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(10)
+        super().setup()
+
+    def log_message(self, format, *args):
+        # Default HTTP logging includes opaque challenge IDs.
+        pass
+
+    def respond(self, status, body):
+        binary, headers = json_response(body)
+        self.send_response(status)
+        for name, value in headers:
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(binary)
+
     def dispatch(self):
         if not self.server.slots.acquire(blocking=False):
             self.respond(503, {"error": "busy"})
             return
         try:
-            try:
-                status, body = self.route()
-            except RequestError as exc:
-                status, body = exc.status, {"error": exc.error}
-            except ValueError:
-                status, body = HTTPStatus.BAD_REQUEST, {"error": "invalid_request"}
-            except sqlite3.OperationalError:
-                status, body = HTTPStatus.SERVICE_UNAVAILABLE, {"error": "busy"}
-            self.respond(status, body)
+            request = AccountRequest(self.server.accounts, self.server.mode, self.server.health_only,
+                                     self.command, self.path, self.headers, self.rfile)
+            self.respond(*request.execute())
         finally:
             self.server.slots.release()
 

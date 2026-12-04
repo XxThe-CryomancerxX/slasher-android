@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 4.0.1 (hosted account preview)
+
+- Connect Android to a PythonAnywhere HTTPS address without Tailscale or a custom certificate.
+- Run the existing Slasher account service through PythonAnywhere, with persistent SQLite storage and Resend verification emails for approved inboxes.
+- Retain the Windows connection file option for private testing.
+
 ## 4.0.0 (private server preview)
 
 - Slasher opens on a full-screen native login when no Slasher account is saved. Registration, email verification, and password recovery are accessible from that screen.

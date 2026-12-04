@@ -190,7 +190,7 @@ final class SlasherAccountScreen {
     }
 
     private void configureServer() {
-        form("Conectar ao servidor", "Cole o conteúdo de Conexao-Slasher.json fornecido pelo administrador.");
+        form("Conectar ao servidor", "Cole o endereço HTTPS do PythonAnywhere ou o arquivo de conexão fornecido pelo administrador.");
         backToLogin();
         EditText entry = input("Configuração do servidor", InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 4096);
@@ -203,12 +203,15 @@ final class SlasherAccountScreen {
             try {
                 next = parseConfiguration(value);
             } catch (Exception invalid) {
-                status.setText("Confira o endereço HTTPS e o certificado no arquivo de conexão.");
+                status.setText("Use o endereço HTTPS do PythonAnywhere ou confira o arquivo de conexão.");
                 return;
             }
             run(() -> {
                 JSONObject health = request(next, "/healthz", null, null);
-                if (!"ok".equals(health.optString("status"))) throw new IOException("Slasher health check failed");
+                if (!"ok".equals(health.optString("status")) || (HostedAccountOrigin.normalize(next.origin) != null
+                        && (!"slasher".equals(health.optString("mode")) || health.optInt("accountApi") < 2))) {
+                    throw new IOException("Slasher health check failed");
+                }
                 clearSession();
                 if (!settings.edit().putString("connection", value).commit()) {
                     throw new IOException("Could not save staging connection");
@@ -677,12 +680,19 @@ final class SlasherAccountScreen {
 
     private static StagingConnection parseConfiguration(String value)
             throws IOException, GeneralSecurityException, org.json.JSONException {
+        String hostedAddress = HostedAccountOrigin.normalize(value);
+        if (hostedAddress != null) return new StagingConnection(hostedAddress, "", null);
         JSONObject json = new JSONObject(value);
         if (json.optInt("version") != 1) throw new IOException("Unknown configuration version");
         String origin = json.getString("origin");
+        hostedAddress = HostedAccountOrigin.normalize(origin);
+        if (hostedAddress != null) {
+            if (!json.optString("ca").isEmpty()) throw new IOException("Hosted origins use Android's trusted certificates");
+            return new StagingConnection(hostedAddress, "", null);
+        }
         boolean loopback = BuildConfig.DEBUG && origin.equals("https://localhost:8443");
         if (!loopback && !origin.matches("https://[a-z0-9-]+\\.[a-z0-9-]+\\.ts\\.net(?::8443)?")) {
-            throw new IOException("Expected a Tailscale or loopback HTTPS origin");
+            throw new IOException("Expected a PythonAnywhere, Tailscale, or debug loopback HTTPS origin");
         }
         String encoded = json.optString("ca");
         if (encoded.isEmpty() && !origin.endsWith(":8443")) return new StagingConnection(origin, "", null);

@@ -1,5 +1,7 @@
 # Slasher accounts and migration
 
+For the hosted 4.0.1 preview, see the [PythonAnywhere setup guide](PYTHONANYWHERE-SETUP.md). The Windows setup below remains available.
+
 The private Slasher 4.0 preview uses the owner's Windows machine as its account server. Android uses an HTTPS Tailscale origin bundled at build time or imported from the operator's connection file. All registrations use a code to verify email ownership. A new account can also opt in to an email code for each new sign-in session. Upgrading the server preserves two-step verification for existing accounts.
 
 ## API contract
