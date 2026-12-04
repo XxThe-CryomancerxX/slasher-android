@@ -386,7 +386,7 @@ public final class DownloadRepository {
     }
     private void rememberCompleted(JSONObject row){
         String owner=row.optString("ownerScope");
-        if(!owner.startsWith("google_"))return;
+        if(!owner.matches("(?:google|slasher)_[0-9a-f]{64}"))return;
         try{
             String link=RecoveryMedia.source(row.optString("sourcePage"));
             if(link.isEmpty()&&row.optString("conversion").isEmpty())link=RecoveryMedia.source(row.optString("url"));
@@ -396,7 +396,7 @@ public final class DownloadRepository {
         }catch(RuntimeException ignored){/* Device publication remains complete if account metadata is unavailable. */}
     }
     void recoverCompletedReferences(String scope){
-        if(!scope.startsWith("google_"))return;
+        if(!scope.matches("(?:google|slasher)_[0-9a-f]{64}"))return;
         com.slasher.app.data.DeviceDao dao=com.slasher.app.data.DeviceDatabase.open(context).deviceDao();
         for(int offset=0;scope.equals(AccountStore.scope(context));offset+=200){
             java.util.List<com.slasher.app.data.DownloadRow> rows=dao.completedJobs(offset,200);

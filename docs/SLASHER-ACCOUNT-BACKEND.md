@@ -1,43 +1,59 @@
 # Slasher accounts and migration
 
-Slasher accounts will use a private API configured for each build environment. The production API origin, server, database, sender domain, and mail provider are owner decisions. Google sign-in and Drive restore remain available during development and migration.
+For hosted 4.0.2 username accounts and library sync, use the [PythonAnywhere setup guide](PYTHONANYWHERE-SETUP.md). The Windows email setup below documents the previous preview.
+
+The username API uses `POST /v1/auth/username/register`, `login`, `recover`, `link` and `recovery-code` under that prefix. Linking requires the current legacy session and password. New accounts receive single-use recovery codes and use the same access and refresh session routes as previous accounts. The server stores salted password hashes and keyed recovery code digests.
+
+`POST /v1/library/sync` accepts a bearer token and a JSON body with `cursor` and `operations`. The account is derived from the session. The server keeps the latest operation for each portable item, including deletion markers, and returns `cursor`, `operations` and `more`. Portable media references keep stable links and fingerprints. Device addresses and file bytes stay out of the sync payload.
+
+The private Slasher 4.0 preview uses the owner's Windows machine as its account server. Android uses an HTTPS Tailscale origin bundled at build time or imported from the operator's connection file. All registrations use a code to verify email ownership. A new account can also opt in to an email code for each new sign-in session. Upgrading the server preserves two-step verification for existing accounts.
 
 ## API contract
 
-Use HTTPS and JSON. Production builds must disable registration and sign-in until the configured server passes the release checks below. The Android client will store only a refresh credential protected with an Android Keystore key. Keep access tokens in memory and avoid logging request bodies, credentials, or responses.
+Use HTTPS and JSON. Release builds require a provisioned connection. The Android client stores the refresh credential encrypted with an Android Keystore key. Keep access tokens in memory and avoid logging request bodies, credentials, or responses.
 
 | Method and path | Behavior |
 | --- | --- |
-| POST /v1/auth/register | Accept an email and password. Return a generic accepted response and an opaque verification challenge. |
-| POST /v1/auth/login | Verify the password. Return a short-lived login challenge for accounts enrolled in email verification. Issue a session only after the code succeeds. |
+| POST /v1/auth/register | Accept `email`, `password`, and an optional boolean `twoFactor`. Return a generic accepted response and an opaque verification challenge. Older clients omit the boolean and enroll automatically. |
+| POST /v1/auth/login | With `sessionResponse: true`, return a session for verified accounts that opted out of two-step verification, or an opaque challenge for enrolled accounts. Unverified, unknown, or incorrect credentials receive the same response. Older clients still use an emailed code. |
 | POST /v1/auth/challenges/{id}/verify | Verify a code for its original purpose and atomically consume the challenge. A login challenge issues a session. Registration verifies the email. Recovery permits a single password reset. |
 | POST /v1/auth/challenges/{id}/resend | Rate-limit retries and replace the previous code atomically. |
 | POST /v1/auth/recovery | Respond generically and issue a challenge for eligible accounts. Recovery revokes active sessions after a reset and preserves any required login verification. |
-| POST /v1/auth/refresh | Rotate the refresh credential. Reuse of a rotated token revokes its session family. |
-| POST /v1/auth/logout | Revoke the authenticated session. |
+| POST /v1/auth/refresh | Accept a JSON `refreshToken`. Return a new refresh token, access token, access lifetime and profile. Reuse of a rotated token revokes its session family. |
+| POST /v1/auth/logout | Revoke the session family using the JSON `refreshToken` or a bearer access token. |
 | GET /v1/me | Return the authenticated profile and security settings. |
-| PATCH /v1/me/security | Require fresh authentication. Changing email requires verifying the new address before activation. |
-| DELETE /v1/me | Require fresh authentication and explicit confirmation. Remove server account data and revoke sessions. |
-| POST /v1/library/sync | Accept bounded batches of operations and a cursor. Derive the owner from the session and reject cross-account identifiers. |
+| POST /v1/me/security | Require a bearer session and current `password`. Accept a boolean `twoFactor` and send a code to the verified address. Confirmation requires the same account's bearer session, changes the preference, revokes existing sessions, and returns a replacement session. |
 
-Use a generated, immutable account ID. Store credential hashes, verified email, profile and verification preferences separately from sessions. Store verification challenges with purpose, owner, attempt count, expiration and consumed state. Hash the password with Argon2id. Store only a keyed digest of each random OTP, bound to its challenge ID and purpose. Apply attempt limits per challenge and throttles per account, IP, and destination. Apply the same public response format to requests for missing and registered accounts.
+The server generates immutable account IDs and stores account data separately from sessions. Passwords use scrypt with a unique random salt. The server stores a keyed digest of each random code, bound to its challenge ID and purpose. Codes are single-use and have an attempt limit. The private deployment limits requests by address and action and caps the total number of outgoing messages. Anonymous authentication routes return the same response format for missing and registered accounts.
 
 ## Preserving existing libraries
 
-Audit the Google identity, Drive restore, backup import, and account-scoped database paths together. Keep each current scope readable. Prove control of the source account with a recently verified Google identity token tied to its immutable subject. Require a valid Slasher session and recent verification of the destination account. Never link based on the displayed email.
+The previous device library retains its original identifier. Open **Ajustes → Backup portátil** in the previous installation to export it. Import that ZIP within the verified Slasher account and explicitly approve a merge from a different space. The APK installs alongside the public app. Upgrading an existing private installation keeps its library when both builds use the same signature.
 
-Preview the merge before writing and keep a portable backup until migration is confirmed. Reuse logical track IDs and operation IDs for retries and duplicate handling. Merge playlist membership by stable member IDs and retain deletions. Preserve signed-in listening history without counting the same event twice. Keep device URIs and media files local. Defer cross-device synchronization until the backend can enforce ownership and replay-safe cursors on every request.
+Library data remains local. For data stored only in an older Google Drive backup, restore and export it using the compatible public Slasher build. Cross-device synchronization, self-service deletion, email changes, and public hosting are separate work.
 
 ## Local development checks
 
-Run `python3 -m unittest discover -s scripts/auth-dev -v`. This starts no web server. The tests use a temporary SQLite database and an in-memory email outbox that accepts only `.invalid` recipients. They exercise the core registration, password, one-time challenge, recovery and session rules. The reference hashes passwords with scrypt using a random salt. It does not provide a production HTTP adapter, refresh-token rotation, account deletion, an Android sign-in or code screen, outbound SMTP, or Google account migration.
+Run `python -m unittest discover -s scripts/auth-dev -v`. Tests use temporary SQLite databases, a loopback HTTP server, and an in-memory or temporary-file mail adapter. They cover registration, verification, sign-in, resend, recovery, refresh replay, session revocation, and upgrade of the existing session table.
 
-## Owner inputs and release gates
+The Python reference uses salted scrypt and binds to loopback. The staging adapter writes mail for synthetic `.invalid` recipients to its protected test outbox. An optional SMTP adapter can send only to a single configured Gmail mailbox. Mail credentials stay in the server operator's Windows DPAPI store. Supply a protected data directory to the adapter. It keeps its SQLite database, OTP signing key and outbox there. Use a disposable directory for tests and keep those files outside source control.
 
-1. Provide the production HTTPS API hostname, hosting and database access, and a deployment method.
-2. Select an owned sender domain and transactional mail service. Verify the domain with the provider and publish its SPF, DKIM and DMARC records. Store credentials in the deployment secret store.
-3. Test registration, login verification and recovery with the branded sender. Check delivery, expired and replayed codes, superseded codes, rate limits, and failed delivery. Keep development mail delivery isolated.
-4. Test account authorization and Google migration on a backend staging environment. Confirm that local playlists, history and preferences are preserved on success and rollback.
-5. Agree on enrollment. The proposed default is email verification for new registrations and optional two-step login after verification. Keep Google available until migration and recovery pass end-to-end checks.
+## Windows service and Android build
 
-This contract describes a future integration. Production account provisioning, sender verification, and live email verification require the owner inputs above.
+The existing SlasherServer scheduled task runs under the Windows account that owns the SMTP credential. It starts when that account signs in. It keeps the account database, TLS private key and the SMTP credential under the ACL-protected data directory outside Git. With `--live-mail` the server accepts ordinary email addresses, disables the synthetic outbox and exposes authentication only over its TLS listener. The local HTTP listener is for health checks. Transactional mail uses the configured Gmail SMTP mailbox and Windows DPAPI credential. The mailbox serves as the sender only. Android neither asks for a Google account nor uses Google authentication.
+
+Update the source checkout used by the scheduled task to the 4.0 preview revision using the existing Windows deployment procedure. Stop the task and back up the protected data directory before restarting it with the updated sources and its existing arguments. The server adds the new account preference automatically on startup.
+
+To validate the deployment, check `/healthz` over the existing HTTPS Tailscale route and confirm it returns `mode: slasher` and `accountApi: 2`. Verify registration, both login paths, changing two-step verification, and recovery against a controlled address using the configured SMTP service. For isolated development, run the staging adapter with a separate data directory. Synthetic `.invalid` addresses are available only there.
+
+The private APK can import the operator's existing `Conexao-Slasher.json` through **Configurar servidor**. To ship a copy with the connection already set, use JDK 17 and Android SDK 36 and run this from the checkout on the Windows host.
+
+```powershell
+$config = (Get-Content -Raw -LiteralPath 'C:/SlasherServer/Conexao-Slasher.json').Trim()
+$env:SLASHER_ACCOUNT_CONNECTION = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($config))
+.\gradlew.bat :app:assembleRelease
+```
+
+The connection file contains the private network address and the public CA. Keep it outside Git and share it through the private deployment channel. The server install uses `com.slasher.app.server` and has no public update feed. If the previous private APK used a different signing key, use that same key to build 4.0 on Windows, or export a portable backup before replacing the previous private app.
+
+Connect the Android device to the same Tailscale network. A password reset revokes all of that account's active sessions. Signing out while connected revokes the current session. A lost refresh response may require entering the password and a new code again.

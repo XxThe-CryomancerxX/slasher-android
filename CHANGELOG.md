@@ -1,5 +1,47 @@
 # Slasher changelog
 
+## 4.0
+
+- Use Slasher username and password sign-in and a one-time recovery code. The official PythonAnywhere address is configured at installation.
+- Restore playlists, favorites, listening history and saved media references on the same account. Slasher can relink local files by fingerprint or reopen compatible saved links.
+- Update directly from the public 3.5.0 app. Users can export their previous Google or guest library into the new account using **Backup portátil**.
+- Keep the username migration option for accounts created by email in the server previews.
+
+## 4.0.2 (username and library sync preview)
+
+- Create an account and sign in with a username and password. Save a one-time recovery code to reset a forgotten password. A new code replaces the previous one after each reset.
+- Migrate an existing verified Slasher email account to a username while keeping its original profile ID and local library.
+- Restore playlists, favorites, listening summaries, saved media links and audio or video references when signing in to the same profile and server. Relink accessible device files or use the saved link to download them again.
+- Sync in the foreground and from **Conta Slasher → Sincronizar biblioteca**. The PythonAnywhere backend can run without an email provider after existing email accounts migrate.
+
+## 4.0.1 (hosted account preview)
+
+- Connect Android to a PythonAnywhere HTTPS address without Tailscale or a custom certificate.
+- Run the existing Slasher account service through PythonAnywhere, with persistent SQLite storage and Resend verification emails for approved inboxes.
+- Retain the Windows connection file option for private testing.
+
+## 4.0.0 (private server preview)
+
+- Slasher opens on a full-screen native login when no Slasher account is saved. Registration, email verification, and password recovery are accessible from that screen.
+- New accounts can choose an email code for future logins. Email ownership is always verified at signup. Existing accounts keep two-step verification enabled until they change it with their password and an emailed code.
+- The private APK can connect using the Windows server's connection file and installs separately from the stable app.
+- The server's account database migration preserves existing logins and account IDs.
+- Fixed older monthly capsule views that treated recorded months as empty and returned incomplete fields for months with no listening.
+
+## 3.6.0
+
+- The private server build uses Slasher accounts for registration, sign-in, and password recovery. Sign-in requires an email verification code each time a new session is established.
+- The previous Android library remains available for portable backup. Import that backup into a verified Slasher account to move playlists and history on this device.
+- The Windows account server supports transactional email over SMTP and serves account requests over HTTPS on the private network.
+
+## 3.5.0-account-preview.2
+
+- The separate Android test build brings the private account flow up to the 3.5.0 playback, playlist, and recap code.
+- Verified test accounts can restore a session after restarting the app. Refresh credentials rotate and are stored using an Android Keystore key. Reusing an old refresh credential, signing out, or resetting the password revokes the affected sessions.
+- The verification dialog shows the resend cooldown. The standard Google account and Drive features are available in the public app.
+- Background lyrics requests retain Android's retry delay. If the scheduler reaches its quota, queued requests stay available for a later retry instead of crashing the app.
+- On Android 15 and later, the main app header and navigation stay clear of the system bars, keeping the account and settings buttons accessible.
+
 ## 3.5.0
 
 - Playlist covers follow the saved first track. Slasher loads previously unseen embedded artwork when needed and keeps a custom cover until the owner removes it.

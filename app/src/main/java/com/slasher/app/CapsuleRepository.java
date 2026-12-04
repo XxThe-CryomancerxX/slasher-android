@@ -39,20 +39,13 @@ public final class CapsuleRepository {
 
             // Get listening data for the month
             JSONArray months = listeningStore.months();
-            JSONObject monthData = null;
-            for (int i = 0; i < months.length(); i++) {
-                JSONObject m = months.optJSONObject(i);
-                if (m != null && yearMonth.equals(m.optString("month"))) {
-                    monthData = m;
-                    break;
-                }
-            }
+            JSONObject monthData = monthBucket(months, yearMonth);
 
             if (monthData == null) {
                 return Jsons.of("month", yearMonth, "exists", false,
-                    "totalMs", 0, "trackCount", 0, "artistCount", 0,
+                    "totalMs", 0, "totalPlays", 0, "trackCount", 0, "artistCount", 0,
                     "topTracks", new JSONArray(), "topArtists", new JSONArray(),
-                    "trends", new JSONArray());
+                    "trends", new JSONArray(), "generatedAt", System.currentTimeMillis());
             }
 
             // Extract top tracks
@@ -63,14 +56,7 @@ public final class CapsuleRepository {
                     String key = it.next();
                     JSONObject song = songsByKey.optJSONObject(key);
                     if (song != null) {
-                        trackStats.add(new TrackStat(
-                            key,
-                            song.optString("title", "Unknown"),
-                            song.optString("artist", "Unknown"),
-                            song.optString("artistId", ""),
-                            song.optLong("ms", 0),
-                            song.optInt("plays", 0)
-                        ));
+                        trackStats.add(trackStat(key, song));
                     }
                 }
             }
@@ -119,20 +105,13 @@ public final class CapsuleRepository {
             }
 
             // Calculate trends (compare with previous month if available)
-            JSONArray trends = calculateTrends(yearMonth, trackStats, artistStats);
-
-            long totalMs = 0;
-            int totalPlays = 0;
-            for (TrackStat t : trackStats) {
-                totalMs += t.ms;
-                totalPlays += t.plays;
-            }
+            JSONArray trends = calculateTrends(months, yearMonth, trackStats, artistStats);
 
             return Jsons.of(
                 "month", yearMonth,
                 "exists", true,
-                "totalMs", totalMs,
-                "totalPlays", totalPlays,
+                "totalMs", monthData.optLong("listenedMs"),
+                "totalPlays", monthData.optLong("plays"),
                 "trackCount", trackStats.size(),
                 "artistCount", artistStats.size(),
                 "topTracks", topTracks,
@@ -156,7 +135,7 @@ public final class CapsuleRepository {
             for (int i = 0; i < months.length(); i++) {
                 JSONObject m = months.optJSONObject(i);
                 if (m != null) {
-                    result.put(m.optString("month"));
+                    result.put(m.optString("key"));
                 }
             }
             return Jsons.of("months", result);
@@ -169,7 +148,9 @@ public final class CapsuleRepository {
      * Gets the current month's capsule (in progress).
      */
     public JSONObject getCurrentCapsule() {
-        String currentMonth = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
+        java.time.ZoneId zone = java.time.ZoneId.of(operationStore.setting(
+                "reportingTimezone", java.time.ZoneId.systemDefault().getId()));
+        String currentMonth = java.time.YearMonth.now(zone).toString();
         return getCapsule(currentMonth);
     }
 
@@ -285,7 +266,26 @@ public final class CapsuleRepository {
         }
     }
 
-    private JSONArray calculateTrends(String yearMonth, List<TrackStat> currentTracks, List<ArtistStat> currentArtists) {
+    private static JSONObject monthBucket(JSONArray months, String yearMonth) {
+        for (int i = 0; i < months.length(); i++) {
+            JSONObject month = months.optJSONObject(i);
+            if (month != null && yearMonth.equals(month.optString("key"))) return month;
+        }
+        return null;
+    }
+
+    private TrackStat trackStat(String key, JSONObject bucket) {
+        JSONObject metadata = libraryStore.track(key);
+        String title = metadata == null ? "Unknown" : metadata.optString("title", "Unknown");
+        String artist = metadata == null ? "" : metadata.optString("artist");
+        String artistId = metadata == null ? "" : metadata.optString("artistId");
+        if (artistId.isEmpty() && !artist.isEmpty()) artistId = "name:" + artist.toLowerCase(Locale.ROOT);
+        return new TrackStat(key, title, artist.isEmpty() ? "Unknown" : artist, artistId,
+                bucket.optLong("listenedMs"), bucket.optInt("plays"));
+    }
+
+    private JSONArray calculateTrends(JSONArray months, String yearMonth,
+                                    List<TrackStat> currentTracks, List<ArtistStat> currentArtists) {
         JSONArray trends = new JSONArray();
         try {
             // Parse year-month to get previous month
@@ -295,16 +295,7 @@ public final class CapsuleRepository {
             java.time.YearMonth prevYm = ym.minusMonths(1);
             String prevMonth = prevYm.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
 
-            // Get previous month data
-            JSONArray months = listeningStore.months();
-            JSONObject prevMonthData = null;
-            for (int i = 0; i < months.length(); i++) {
-                JSONObject m = months.optJSONObject(i);
-                if (m != null && prevMonth.equals(m.optString("month"))) {
-                    prevMonthData = m;
-                    break;
-                }
-            }
+            JSONObject prevMonthData = monthBucket(months, prevMonth);
 
             if (prevMonthData == null) {
                 return trends; // No previous month data
@@ -320,11 +311,10 @@ public final class CapsuleRepository {
                     String key = it.next();
                     JSONObject song = prevSongs.optJSONObject(key);
                     if (song != null) {
-                        long ms = song.optLong("ms", 0);
-                        prevTrackMs.put(key, ms);
-                        String artistId = song.optString("artistId", "");
-                        if (!artistId.isEmpty()) {
-                            prevArtistMs.merge(artistId, ms, Long::sum);
+                        TrackStat previous = trackStat(key, song);
+                        prevTrackMs.put(key, previous.ms);
+                        if (!previous.artistId.isEmpty()) {
+                            prevArtistMs.merge(previous.artistId, previous.ms, Jsons::add);
                         }
                     }
                 }
@@ -337,7 +327,7 @@ public final class CapsuleRepository {
                     // New track this month
                     trends.put(Jsons.of("type", "new_track", "trackKey", t.trackKey,
                         "title", t.title, "artist", t.artist, "ms", t.ms));
-                } else if (t.ms > prevMs * 1.5) {
+                } else if (prevMs > 0 && t.ms > prevMs * 1.5) {
                     // Significant increase (50% more)
                     trends.put(Jsons.of("type", "rising_track", "trackKey", t.trackKey,
                         "title", t.title, "artist", t.artist,
@@ -352,7 +342,7 @@ public final class CapsuleRepository {
                 if (prevMs == null) {
                     trends.put(Jsons.of("type", "new_artist", "artistId", a.artistId,
                         "artist", a.artist, "ms", a.ms));
-                } else if (a.ms > prevMs * 1.5) {
+                } else if (prevMs > 0 && a.ms > prevMs * 1.5) {
                     trends.put(Jsons.of("type", "rising_artist", "artistId", a.artistId,
                         "artist", a.artist,
                         "currentMs", a.ms, "previousMs", prevMs,

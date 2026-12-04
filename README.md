@@ -6,10 +6,9 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Installation and usage
 
-1. On Android 8.0 or later with an updated Android System WebView, download the APK from the [official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest). Open it and confirm installation in Android. If prompted, allow installation from the app that opened the APK.
-2. To keep your library, install the update over your existing Slasher installation. On versions with an updater, open **Ajustes → Atualizações → Verificar**. If Android reports a signing conflict, export a portable backup before changing installations.
-3. Open Slasher and tap the account icon to sign in with Google or continue as a guest. For cloud restore, use the same Google account and authorize Drive when prompted. The dedicated Slasher account service is in development. [Account migration and service requirements](docs/SLASHER-ACCOUNT-BACKEND.md)
-4. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Grant Android media access when you want Slasher to scan your device. Use **Ajustes** for appearance and playback preferences.
+1. In Slasher 3.5.0, open **Ajustes → Atualizações → Verificar** and install the available update. On a new device with Android 8.0 or later and an updated Android System WebView, download **Slasher-4.0.apk**. [Official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest)
+2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
+3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
 
 ### What’s new in 3.5.0
 
@@ -18,6 +17,19 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 - Open **Música → Cápsula**, choose a month or year, and open your recap. Use the speaker button to mute the soundtrack. Tap the export icon to preview, save, or share a portrait image of the current card. The last card contains the overall summary.
 
 If a track or recap soundtrack is unavailable offline, try again when connected or play a file in your library. Use **Ajustes → Backup portátil** before moving to another device. Report a reproducible issue with your Android and Slasher versions. [Slasher issues](https://github.com/XxThe-CryomancerxX/slasher-android/issues)
+
+### Moving an existing library to a Slasher account
+
+1. In 3.5.0, open **Ajustes → Backup portátil** and export while your library is visible. If you used both Google and guest spaces, export each one in 3.5.0. After updating, **Exportar biblioteca da versão anterior** opens the previous space selected on the device.
+2. Create or sign in to your Slasher account. To keep a server preview account created using an email address, choose **Migrar conta cadastrada por e-mail**, complete the existing sign-in, and choose a username.
+3. Open **Ajustes → Backup portátil**. Import the saved ZIP, authorize import from the other space, and confirm the merge. For data stored only in Google Drive, restore it using the compatible older app before exporting. For media in a separate server preview installation, export from that installation with media included.
+
+Slasher synchronizes playlists, favorites, listening summaries, supported links, and references to saved audio and video while the app is open. Sign in using the same username and server after reinstalling or switching devices. Grant Android access to matching files or download them again from their saved link when available. For offline copies of local audio and video, export a portable backup with media before switching devices.
+
+**Esqueci minha senha** uses the recovery code saved when you created or migrated the account. A successful reset issues a new code. Keep it somewhere safe so you can recover the account on another device.
+
+[PythonAnywhere beta setup](docs/PYTHONANYWHERE-SETUP.md) ·
+[Account server setup and current limitations](docs/SLASHER-ACCOUNT-BACKEND.md)
 
 ## O que funciona
 

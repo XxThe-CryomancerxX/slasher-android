@@ -76,6 +76,7 @@ public final class DriveSyncWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        if (!AccountStore.configured()) return Result.success();
         if (scope == null || scope.equals("guest") || !scope.equals(AccountStore.scope(getApplicationContext()))) {
             return Result.failure();
         }

@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -21,9 +22,17 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.ProcessLifecycleOwner;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.io.File;
@@ -48,14 +57,21 @@ public final class MainActivity extends ComponentActivity {
     private final AtomicBoolean recoveryScanning=new AtomicBoolean(false);
     private final AtomicBoolean artworkIndexing=new AtomicBoolean(false);
     private WebView web;
+    private FrameLayout webContainer;
     private DownloadRepository repo;
-    private GoogleSignInController googleSignIn;
-    private DriveAuthorizer driveAuthorizer;
-    private SyncCoordinator syncCoordinator;
-    private String driveAttemptScope;
-    private volatile String driveMessage="";
-    private androidx.lifecycle.LiveData<java.util.List<androidx.work.WorkInfo>> driveWork;
+    private SlasherAccountScreen accountScreen;
+    private View accountView;
     private String accountScope;
+    private final SharedPreferences.OnSharedPreferenceChangeListener accountObserver = (preferences, key) -> {
+        if ("slasherProfile".equals(key)) handler.post(() -> {
+            if (isDestroyed()) return;
+            if (!AccountStore.scope(this).equals(accountScope)) {
+                accountChanged("");
+                if (BuildConfig.REQUIRE_SLASHER_ACCOUNT && !AccountStore.state(this).optBoolean("authenticated")
+                        && accountView == null) accountScreen.requireSignIn();
+            } else event("account", Jsons.put(AccountStore.state(this), "scopeChanged", false));
+        });
+    };
     private PlaybackClient hubPlayback;
     private volatile String hubPlaybackState="{}";
     private String hubPlaybackFingerprint="";
@@ -69,24 +85,46 @@ public final class MainActivity extends ComponentActivity {
     private String pendingRecapScope;
     private boolean active;
     private boolean pageReady;
+    private boolean pendingLegacyBackup;
     private String archivePickerScope;
     private boolean archiveIncludeMedia;
     private String coverPickerScope, coverPickerId;
     private final Runnable ticker=new Runnable(){@Override public void run(){if(!active)return;if(PlaybackService.isRunning())hubPlayback();if(refreshing.compareAndSet(false,true))worker.execute(()->{try{repo.refreshAndSchedule();event("state",null);}finally{refreshing.set(false);}});handler.postDelayed(this,2000);}};
+    private final Runnable libraryTicker = new Runnable() {
+        @Override public void run() {
+            if (!ProcessLifecycleOwner.get().getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) return;
+            accountScreen.syncLibrary(false);
+            handler.postDelayed(this, 30_000);
+        }
+    };
+    private final DefaultLifecycleObserver libraryLifecycle = new DefaultLifecycleObserver() {
+        @Override public void onStart(LifecycleOwner owner) {
+            handler.removeCallbacks(libraryTicker);
+            handler.post(libraryTicker);
+        }
+
+        @Override public void onStop(LifecycleOwner owner) {
+            handler.removeCallbacks(libraryTicker);
+            accountScreen.syncLibrary(false);
+        }
+    };
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        if (!BuildConfig.SLASHER_ACCOUNT_ORIGIN.isEmpty()) AccountStore.rememberLegacyGuestLibrary(this);
         repo=new DownloadRepository(this);
         worker.execute(()->repo.recoverLyricsDownloads());
-        LyricsRepository.reschedule(this);
+        LyricsRepository.schedule(this);
         CapsuleJobService.schedule(this);
         AppUpdateWorker.schedule(this);
         recapAudio=new RecapAudio(this,handler,worker,status->event("recapAudio",Jsons.of("status",status)));
         accountScope=AccountStore.scope(this);
-        driveAuthorizer=new DriveAuthorizer(this);
-        syncCoordinator=new SyncCoordinator(this);
-        googleSignIn=new GoogleSignInController(this,this::accountChanged);
-        watchDrive(accountScope);
+        AccountStore.prefs(this).registerOnSharedPreferenceChangeListener(accountObserver);
+        accountScreen = new SlasherAccountScreen(this, this::displayAccount, this::librarySynchronized,
+                this::openLegacyBackup);
+        String previousLibrary = AccountStore.legacyScope(this);
+        if (!"guest".equals(previousLibrary)) DriveSyncWorker.cancelAll(this, previousLibrary);
         web=new WebView(this);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        web.setId(R.id.slasher_web_view);
         if(state!=null){
             archivePickerScope=state.getString("archivePickerScope");
             archiveIncludeMedia=state.getBoolean("archiveIncludeMedia");
@@ -97,6 +135,7 @@ public final class MainActivity extends ComponentActivity {
             private boolean checkingPage;
 
             @Override public void handleOnBackPressed(){
+                if(accountScreen.handleBack())return;
                 if(checkingPage)return;
                 checkingPage=true;
                 web.evaluateJavascript("Boolean(window.onSlasherBack ? window.onSlasherBack() : (window.slasherBack && window.slasherBack()))",result->{
@@ -118,27 +157,67 @@ public final class MainActivity extends ComponentActivity {
                 return artwork==null?thumbnails.intercept(uri):artwork;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){if(request.getUrl().toString().startsWith("file:///android_asset/"))return false;openBrowserInternal(request.getUrl().toString());return true;}
-            @Override public void onPageFinished(WebView view,String url){if(url.split("#",2)[0].equals("file:///android_asset/index.html")){pageReady=true;event("state",null);openPendingCapsule();if(pendingUrl!=null){JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}}}
+            @Override public void onPageFinished(WebView view,String url){if(url.split("#",2)[0].equals("file:///android_asset/index.html")){pageReady=true;event("state",null);openPendingCapsule();if(pendingLegacyBackup)openLegacyBackup();if(pendingUrl!=null){JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}}}
         });
-        setContentView(web);final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
+        attachWebView();
+        final String startupScope=accountScope;worker.execute(()->{LegacyMigration.MigrationResult result=LegacyMigration.ensureImported(this,startupScope);if(!result.complete)error("Sua biblioteca anterior foi preservada. Tente abrir Músicas novamente.");else OfflinePlaylistWorker.schedulePinned(this,startupScope);event("music",null);});readIntent(getIntent());web.loadUrl("file:///android_asset/index.html");
+        if (BuildConfig.REQUIRE_SLASHER_ACCOUNT && (!accountScreen.hasConnection()
+                || !AccountStore.state(this).optBoolean("authenticated"))) {
+            accountScreen.requireSignIn();
+        } else {
+            accountScreen.restoreOnLaunch();
+        }
+        ProcessLifecycleOwner.get().getLifecycle().addObserver(libraryLifecycle);
     }
+    private void attachWebView() {
+        webContainer = new FrameLayout(this);
+        webContainer.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 35) {
+            int systemArea = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+            ViewCompat.setOnApplyWindowInsetsListener(webContainer, (view, insets) -> {
+                Insets area = insets.getInsets(systemArea);
+                if (accountView != null) {
+                    view.setPadding(area.left, area.top, area.right,
+                            Math.max(area.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom));
+                    return WindowInsetsCompat.CONSUMED;
+                }
+                view.setPadding(area.left, area.top, area.right, area.bottom);
+                return new WindowInsetsCompat.Builder(insets).setInsets(systemArea, Insets.NONE).build();
+            });
+        }
+        setContentView(webContainer);
+    }
+    private void displayAccount(View view) {
+        if (accountView != null) webContainer.removeView(accountView);
+        accountView = view;
+        web.setVisibility(view == null ? View.VISIBLE : View.GONE);
+        if (view != null) {
+            webContainer.addView(view, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+        applySystemTheme();
+        ViewCompat.requestApplyInsets(webContainer);
+    }
+    private void openLegacyBackup() {
+        pendingLegacyBackup = !pageReady;
+        if (pageReady) web.evaluateJavascript("location.hash='#ajustes'", null);
+    }
+
     private void accountChanged(String message){
         stopRecapAudio();
         String previous=accountScope,scope=AccountStore.scope(this);
         boolean changed=!scope.equals(previous);
         accountScope=scope;
         if(changed){
-            driveAuthorizer.cancel();
-            driveAttemptScope=null;
-            driveMessage="";
-            watchDrive(scope);
+            PlaybackService.stopExisting(this);
             closeHubPlayback();
             searchSequence.incrementAndGet();
             if(searchTask!=null)searchTask.cancel(true);
             thumbnails.clearAccount();
             worker.execute(()->{
-                if(!"guest".equals(previous))DriveSyncWorker.cancelAll(this,previous);
                 LegacyMigration.ensureImported(this,scope);
+                repo.recoverCompletedReferences(scope);
                 OfflinePlaylistWorker.schedulePinned(this,scope);
                 event("music",null);
             });
@@ -150,7 +229,6 @@ public final class MainActivity extends ComponentActivity {
         event("music",null);
         event("state",null);
         checkCapsule();
-        if(changed&&message.isEmpty())reconnectDrive(scope,true,false);
     }
 
     private void scheduleRecoveryScan(String scope){
@@ -166,64 +244,28 @@ public final class MainActivity extends ComponentActivity {
         });
     }
 
-    private void watchDrive(String scope){
-        if(driveWork!=null)driveWork.removeObservers(this);
-        if("guest".equals(scope))return;
-        driveWork=androidx.work.WorkManager.getInstance(getApplicationContext())
-                .getWorkInfosByTagLiveData(DriveSyncWorker.TAG_SYNC+":"+scope);
-        driveWork.observe(this,info->{
-            if(!scope.equals(AccountStore.scope(this)))return;
-            event("drive",Jsons.of("scope",scope));
-            event("music",null);
-            event("capsule",null);
-            event("state",null);
-            scheduleRecoveryScan(scope);
-        });
-    }
-
-    private void reconnectDrive(String scope,boolean interactive,boolean force){
-        if("guest".equals(scope)||!scope.equals(AccountStore.scope(this))
-                ||(!force&&scope.equals(driveAttemptScope)))return;
-        driveAttemptScope=scope;
-        worker.execute(()->{
-            if(!force&&!syncCoordinator.shouldReconnect(scope))return;
-            LegacyMigration.ensureImported(this,scope);
-            repo.recoverCompletedReferences(scope);
-            handler.post(()->{
-                if(isFinishing()||isDestroyed()||!scope.equals(AccountStore.scope(this)))return;
-                driveMessage="Conectando ao Google Drive…";
-                event("drive",Jsons.of("scope",scope));
-                driveAuthorizer.connect(scope,interactive,new DriveAuthorizer.Listener(){
-                    @Override public void ready(AuthorizedDriveSession session){
-                        worker.execute(()->{
-                            syncCoordinator.enable(scope,session);
-                            if(!scope.equals(AccountStore.scope(MainActivity.this)))return;
-                            driveMessage="";
-                            event("drive",Jsons.of("scope",scope));
-                            scheduleRecoveryScan(scope);
-                        });
-                    }
-
-                    @Override public void unavailable(String message){
-                        driveMessage=message;
-                        event("drive",Jsons.of("scope",scope));
-                    }
-                });
-            });
+    private void librarySynchronized(String scope) {
+        event("music", null);
+        event("capsule", null);
+        event("state", null);
+        scheduleRecoveryScan(scope);
+        worker.execute(() -> {
+            if (scope.equals(AccountStore.scope(this))) OfflinePlaylistWorker.schedulePinned(this, scope);
         });
     }
 
     private void applySystemTheme(){
         Appearance palette=Appearance.get(this);
-        int color=palette.background;
+        int color=accountView == null ? palette.background : 0xff080808;
         getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
         androidx.core.view.WindowInsetsControllerCompat bars=
                 androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
-        bars.setAppearanceLightStatusBars(!palette.dark);
-        bars.setAppearanceLightNavigationBars(!palette.dark);
+        bars.setAppearanceLightStatusBars(accountView == null && !palette.dark);
+        bars.setAppearanceLightNavigationBars(accountView == null && !palette.dark);
+        webContainer.setBackgroundColor(color);
         web.setBackgroundColor(color);
     }
-    @Override protected void onResume(){super.onResume();applySystemTheme();active=true;handler.removeCallbacks(ticker);handler.post(ticker);checkCapsule();reconnectDrive(accountScope,false,false);AppUpdater.get(this).check(getApplicationContext(),false);}
+    @Override protected void onResume(){super.onResume();applySystemTheme();active=true;handler.removeCallbacks(ticker);handler.post(ticker);checkCapsule();AppUpdater.get(this).check(getApplicationContext(),false);}
     @Override protected void onPause(){active=false;stopRecapAudio();handler.removeCallbacks(ticker);super.onPause();}
     private void stopRecapAudio(){
         recapAudioSequence.incrementAndGet();
@@ -237,7 +279,7 @@ public final class MainActivity extends ComponentActivity {
         state.putString("coverPickerId",coverPickerId);
         super.onSaveInstanceState(state);
     }
-    @Override protected void onDestroy(){active=false;closeHubPlayback();if(googleSignIn!=null)googleSignIn.close();if(driveAuthorizer!=null)driveAuthorizer.close();handler.removeCallbacksAndMessages(null);worker.shutdownNow();resolverWorker.shutdownNow();searchWorker.shutdownNow();artworkWorker.shutdownNow();if(web!=null){web.removeJavascriptInterface("SlasherNative");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){active=false;ProcessLifecycleOwner.get().getLifecycle().removeObserver(libraryLifecycle);AccountStore.prefs(this).unregisterOnSharedPreferenceChangeListener(accountObserver);closeHubPlayback();handler.removeCallbacksAndMessages(null);worker.shutdownNow();resolverWorker.shutdownNow();searchWorker.shutdownNow();artworkWorker.shutdownNow();if(web!=null){web.removeJavascriptInterface("SlasherNative");web.destroy();}super.onDestroy();}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);readIntent(intent);openPendingCapsule();if(pendingUrl!=null){JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}}
     private PlaybackClient hubPlayback(){
         String scope=AccountStore.scope(this);if(hubPlayback!=null&&!scope.equals(hubPlayback.scope))closeHubPlayback();
@@ -390,14 +432,32 @@ public final class MainActivity extends ComponentActivity {
             }
             return;
         }
-        if(request==DriveAuthorizer.CONSENT_REQUEST){
-            if(driveAuthorizer!=null){
-                driveAuthorizer.onActivityResult(result,data);
-            }
-            return;
-        }
         if(result!=RESULT_OK||data==null)return;
-        if(request==IMPORT_FILE&&data.getData()!=null){Uri uri=data.getData();try{if((data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)==0)throw new SecurityException("Missing read grant");getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);repo.addImport(uri);event("state",null);scheduleRecoveryScan(AccountStore.scope(this));}catch(Exception ex){error("Não foi possível manter acesso a esse arquivo. Escolha outro arquivo.");}}
+        if(request==IMPORT_FILE&&data.getData()!=null){
+            Uri uri=data.getData();
+            String scope=AccountStore.scope(this);
+            try{
+                if((data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)==0)throw new SecurityException("Missing read grant");
+                getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                repo.addImport(uri);
+                event("state",null);
+                if(AccountStore.hasUsername(this)) artworkWorker.execute(()->{
+                    try{
+                        new RecoveryMedia(this,scope).rememberImport(uri);
+                        if(!isDestroyed()&&scope.equals(AccountStore.scope(this))){
+                            event("music",null);
+                            event("state",null);
+                            handler.post(() -> {
+                                if (!isDestroyed() && scope.equals(AccountStore.scope(this))) accountScreen.syncLibrary(false);
+                            });
+                        }
+                    }catch(RuntimeException unavailable){
+                        if(scope.equals(AccountStore.scope(this)))error("O arquivo foi adicionado. Não foi possível preparar a referência para sincronizar.");
+                    }
+                });
+                else scheduleRecoveryScan(scope);
+            }catch(Exception ex){error("Não foi possível manter acesso a esse arquivo. Escolha outro arquivo.");}
+        }
         if(request==BROWSER&&data.getStringExtra("url")!=null){pendingUrl=data.getStringExtra("url");JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}
     }
     private void indexMusic(JSONArray tracks){
@@ -603,55 +663,7 @@ public final class MainActivity extends ComponentActivity {
             catch(Exception failure){result=Jsons.of("ok",false,"error","Não foi possível atualizar a biblioteca.");}return musicMutation(result);
         }
         @JavascriptInterface public String getAccountState(){return AccountStore.state(MainActivity.this).toString();}
-        @JavascriptInterface public void signInGoogle(){handler.post(()->googleSignIn.signIn());}
-        @JavascriptInterface public void signOutGoogle(){handler.post(()->googleSignIn.signOut());}
-        @JavascriptInterface public void connectDrive(){
-            String scope=AccountStore.scope(MainActivity.this);
-            handler.post(()->reconnectDrive(scope,true,true));
-        }
-        @JavascriptInterface public String getDriveStatus(){
-            String scope=AccountStore.scope(MainActivity.this);
-            if(scope.equals("guest"))return Jsons.of("scope",scope,"driveConnected",false).toString();
-            JSONObject status=syncCoordinator.status(scope);
-            if(!driveMessage.isEmpty())Jsons.put(status,"message",driveMessage);
-            return status.toString();
-        }
-        @JavascriptInterface public void syncNow(){
-            String scope=AccountStore.scope(MainActivity.this);
-            if(scope.equals("guest"))return;
-            worker.execute(()->{
-                if(scope.equals(AccountStore.scope(MainActivity.this))){
-                    DriveSyncWorker.scheduleManualSync(MainActivity.this,scope,syncCoordinator.getCurrentEpoch(scope));
-                }
-            });
-        }
-        @JavascriptInterface public void disconnectSync(){
-            String scope=AccountStore.scope(MainActivity.this);
-            handler.post(()->{
-                if(scope.equals("guest")||!scope.equals(AccountStore.scope(MainActivity.this)))return;
-                driveAuthorizer.cancel();
-                driveMessage="";
-                worker.execute(()->{
-                    if(!scope.equals(AccountStore.scope(MainActivity.this)))return;
-                    syncCoordinator.disconnect(scope);
-                    event("drive",Jsons.of("scope",scope));
-                });
-            });
-        }
-        @JavascriptInterface public String deleteCloudData(){
-            String scope=AccountStore.scope(MainActivity.this);
-            if(scope.equals("guest"))return Jsons.of("ok",false,"error","Faça login com o Google primeiro.").toString();
-            worker.execute(()->{
-                SyncCoordinator.SyncResult result=syncCoordinator.deleteCloudData(scope);
-                handler.post(()->event("syncResult",result.json()));
-            });
-            return Jsons.of("ok",true).toString();
-        }
-        @JavascriptInterface public String getSyncStatus(){
-            String scope=AccountStore.scope(MainActivity.this);
-            if(scope.equals("guest"))return Jsons.of("ok",false,"error","Nenhuma conta conectada.").toString();
-            return syncCoordinator.status(scope).toString();
-        }
+        @JavascriptInterface public void openSlasherAccount(){handler.post(accountScreen::show);}
         @JavascriptInterface public void requestListeningRecap(String scope,String requestId,String period){
             if(!AccountStore.scope(MainActivity.this).equals(scope)||requestId==null
                     ||!requestId.matches("[A-Za-z0-9_-]{1,100}")||period==null||period.length()>7)return;

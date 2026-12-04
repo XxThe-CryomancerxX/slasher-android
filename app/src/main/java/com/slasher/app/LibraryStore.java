@@ -90,7 +90,7 @@ public final class LibraryStore {
  private JSONObject mutateInTransaction(String operation,JSONObject a){
   String id=a.optString("id");SyncOperation op;
   switch(operation){
-   case "track.upsert":{JSONObject clean=TrackKeys.portable(a);id=clean.optString("id");op=operations.commit("track",id,"upsert",clean);break;}
+   case "track.upsert":{JSONObject clean=TrackKeys.portable(a);id=clean.optString("id");op=operations.commit("track",id,"upsert",Jsons.put(clean,"profileSaved",true));break;}
    case "collection.create":{if(id.isEmpty())id="playlist-"+UUID.randomUUID();String type=a.optString("type","playlist");if(!Arrays.asList("playlist","album").contains(type))throw new IllegalArgumentException("Escolha álbum ou playlist.");String name=OnlineTrack.text(a.optString("name"),160);if(name.isEmpty())throw new IllegalArgumentException("Dê um nome à coleção.");if(dao.collection(id)!=null)throw new IllegalArgumentException("Esta coleção já existe.");op=operations.commit("collection",id,"upsert",Jsons.of("id",id,"type",type,"name",name));break;}
    case "collection.rename":case "collection.customize":case "collection.delete":{
     CollectionRow existing=dao.collection(id);

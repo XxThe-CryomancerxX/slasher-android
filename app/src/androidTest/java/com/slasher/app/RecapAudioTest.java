@@ -23,12 +23,14 @@ public class RecapAudioTest {
             try {
                 PlaybackTestRig.connect(client);
                 PlaybackTestRig.command(client, "play", new JSONObject());
-                PlaybackTestRig.until(() -> PlaybackTestRig.snapshot(client).optLong("positionMs") > 300, "music advancing");
+                PlaybackTestRig.until(() -> PlaybackService.nowPlaying().optLong("positionMs") > 300, "music advancing");
                 JSONObject before = PlaybackTestRig.snapshot(client);
                 JSONObject soundtrack = Jsons.of("uri",rig.uri(rig.fixture()).toString());
                 PlaybackTestRig.main(() -> audio.start(scope, soundtrack));
                 PlaybackTestRig.until(() -> "playing".equals(preview.get()), "recap audio");
                 assertFalse(PlaybackTestRig.snapshot(client).optBoolean("playing"));
+                long pausedPosition = PlaybackService.nowPlaying().getLong("positionMs");
+                assertTrue(pausedPosition > 300);
                 PlaybackTestRig.main(() -> audio.mute(true));
                 assertEquals("muted", preview.get());
                 PlaybackTestRig.main(audio::stop);
@@ -36,7 +38,9 @@ public class RecapAudioTest {
                 JSONObject after = PlaybackTestRig.snapshot(client);
                 assertEquals(before.getString("queueId"), after.getString("queueId"));
                 assertEquals(before.getString("currentEntryId"), after.getString("currentEntryId"));
-                assertTrue(after.getLong("positionMs") >= before.getLong("positionMs"));
+                // The controller estimates position between updates. Use the service's decoder position.
+                long resumedPosition = PlaybackService.nowPlaying().getLong("positionMs");
+                assertTrue("Playback resumed before its paused position", resumedPosition >= pausedPosition);
             } finally {
                 PlaybackTestRig.main(audio::stop);
                 PlaybackTestRig.closeClient(client);
