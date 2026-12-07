@@ -140,10 +140,11 @@
     const dark = mode !== 'light' && (mode !== 'system' || systemDark);
     const root = document.documentElement;
     root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.transparency = state.settings.reducedTransparency ? 'reduced' : 'standard';
     const accent = validAccent(state.settings.accent);
     if (accent) root.style.setProperty('--accent', accessibleAccent(accent, dark));
     else root.style.removeProperty('--accent');
-    $('meta[name="theme-color"]').content = dark ? '#10100f' : '#f8f7f4';
+    $('meta[name="theme-color"]').content = dark ? '#15131c' : '#f6f3f8';
   }
   function validAccent(value) {
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '';
@@ -361,6 +362,7 @@
   }
   function renderSettings() {
     $('#theme-select').value = state.settings.theme;
+    $('#reduce-transparency').checked = Boolean(state.settings.reducedTransparency);
     renderAccent();
     $('#wifi-only').checked = Boolean(state.settings.wifiOnly);
     $('#notifications').checked = Boolean(state.settings.notifications);
@@ -374,7 +376,7 @@
   }
   function navigate() {
     route = location.hash.slice(1).split('?')[0] || 'inicio';
-    if (!['inicio', 'busca', 'musica', 'videos', 'sites', 'downloads', 'biblioteca', 'ajustes'].includes(route)) route = 'inicio';
+    if (!['inicio', 'busca', 'musica', 'videos', 'sites', 'downloads', 'biblioteca', 'ajustes', 'perfil'].includes(route)) route = 'inicio';
     if (route === renderedRoute) return;
     if (renderedRoute) routeScroll.set(renderedRoute, window.scrollY);
     renderedRoute = route;
@@ -390,6 +392,7 @@
     });
     document.title = `Slasher — ${$(`#title-${route}`).textContent}`;
     renderRoute();
+    window.dispatchEvent(new CustomEvent('slasher-route', { detail: route }));
     window.scrollTo(0, routeScroll.get(route) || 0);
     cancelAnimationFrame(scrollRestore);
     scrollRestore = requestAnimationFrame(() => window.scrollTo(0, routeScroll.get(route) || 0));
@@ -686,7 +689,9 @@
     $$('[data-accent]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.accent === accent)));
   }
   function saveSettings() {
-    state.settings = { ...state.settings, theme: $('#theme-select').value, wifiOnly: $('#wifi-only').checked, notifications: $('#notifications').checked, automaticLyrics: $('#automatic-lyrics').checked, maxDownloads: Number($('#max-downloads').value) };
+    state.settings = { ...state.settings, theme: $('#theme-select').value, reducedTransparency: $('#reduce-transparency').checked,
+      wifiOnly: $('#wifi-only').checked, notifications: $('#notifications').checked, automaticLyrics: $('#automatic-lyrics').checked,
+      maxDownloads: Number($('#max-downloads').value) };
     if (native) invoke('saveSettings', JSON.stringify(state.settings));
     else try { localStorage.setItem('slasher-preview-settings', JSON.stringify(state.settings)); } catch (_) { /* Optional browser preview persistence. */ }
     applyTheme(); $('#saved-stamp').textContent = native ? 'Salvo no aparelho' : 'Salvo nesta prévia';
@@ -731,7 +736,7 @@
   $('#choose-output-folder').addEventListener('click', () => { if (native) invoke('chooseOutputFolder'); else toast('Escolha a pasta no aplicativo Android.'); });
   $('#default-output-folder').addEventListener('click', () => { if (!native) return; try { const answer = JSON.parse(invoke('useDefaultOutputFolder') || '{}'); if (answer.ok === false) toast(answer.error || 'Escolha uma pasta.'); readState(true); } catch (_) { toast('Não foi possível restaurar a pasta.'); } });
   ['lyrics-text-scale', 'lyrics-expanded'].forEach(id => $(`#${id}`).addEventListener('change', saveReaderPreferences));
-  ['theme-select', 'wifi-only', 'notifications', 'automatic-lyrics', 'max-downloads'].forEach(id => $(`#${id}`).addEventListener('change', saveSettings));
+  ['theme-select', 'reduce-transparency', 'wifi-only', 'notifications', 'automatic-lyrics', 'max-downloads'].forEach(id => $(`#${id}`).addEventListener('change', saveSettings));
   $$('[data-accent]').forEach(button => button.addEventListener('click', () => chooseAccent(button.dataset.accent)));
   $('#theme-accent').addEventListener('change', event => chooseAccent(event.target.value));
   $('#close-formats').addEventListener('click', () => closeModal('#format-modal'));

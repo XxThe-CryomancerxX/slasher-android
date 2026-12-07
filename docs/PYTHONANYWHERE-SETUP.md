@@ -2,6 +2,25 @@
 
 The public Slasher 4.0 APK connects to `https://thecryomancer.pythonanywhere.com` automatically and uses the same account API as the 4.0.2 preview. The steps below document the initial server upgrade from API 2 to API 3. A server already reporting `accountApi: 3` can serve the public app.
 
+## Enable the Slasher 4.1 profile and friends
+
+1. Use the backup commands below to preserve the current account database, signing key, and configuration.
+2. In Bash, fetch the 4.1 branch. The commands work with the original single-branch clone.
+
+   ```bash
+   git -C ~/slasher-android remote set-branches --add origin slasher-4.1
+   git -C ~/slasher-android fetch --depth 1 origin
+   git -C ~/slasher-android switch --track origin/slasher-4.1
+   ```
+
+3. Make sure your web app's Python environment provides Pillow with JPEG support. Run the following using the same Python version and virtual environment shown on the **Web** tab. On the standard Python 3.13 setup, run `pip3.13 install --user Pillow` if the check fails. If the site uses a virtual environment, activate it and run `python -m pip install Pillow` instead. [Installing modules on PythonAnywhere](https://help.pythonanywhere.com/pages/InstallingNewModules/)
+
+   ```bash
+   python3.13 -c 'from PIL import features; assert features.check("jpg")'
+   ```
+
+4. Press **Web → Reload** and check that HTTPS `/healthz` reports `accountApi: 4`. The existing WSGI configuration and database path carry forward. Check sign-in and library sync with a test account, then use two test accounts for an end-to-end invitation, acceptance, avatar upload, opt-in listening, and a shared mix. Each account starts with both social privacy switches off.
+
 ## Upgrade an existing 4.0.1 test server
 
 1. In **Consoles → Bash**, back up the existing database and its signing key in a private directory.

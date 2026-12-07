@@ -191,8 +191,11 @@
     canvas.width = 1080; canvas.height = 1920;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const palette = getComputedStyle(stage.closest('.recap-story'));
+    const ink = palette.getPropertyValue('--recap-ink').trim();
+    const muted = palette.getPropertyValue('--recap-muted').trim();
     const text = (value, y, size, color, weight = 500) => {
-      ctx.font = `${weight} ${size}px sans-serif`;
+      ctx.font = `${weight} ${size}px 'Bricolage Grotesque', sans-serif`;
       ctx.fillStyle = color;
       const original = String(value || '');
       let characters = Array.from(original);
@@ -200,18 +203,20 @@
       const line = characters.join('') + (characters.length === Array.from(original).length ? '' : '…');
       ctx.fillText(line, 90, y);
     };
-    ctx.fillStyle = '#191917'; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.fillStyle = palette.getPropertyValue('--recap-frame').trim();
+    ctx.fillRect(0, 0, 1080, 1920);
     ctx.fillStyle = accent; ctx.fillRect(0, 0, 1080, 24);
     ctx.save(); ctx.translate(792, 1460); ctx.rotate(.45);
     ctx.globalAlpha = .22; ctx.fillRect(0, 0, 42, 610); ctx.fillRect(92, -30, 42, 610); ctx.restore();
     text('SLASHER', 162, 44, accent, 800);
     text(titleCase(label(report.period)), 386, 50, accent, 650);
-    text(page.title, 480, 59, '#f7f4ee', 800);
+    text(page.title, 480, 59, ink, 800);
     exportRows(page.name).forEach(([value, detail], index) => {
       const y = 660 + index * 211;
-      text(value, y, 60, '#f7f4ee', 720);
-      text(detail, y + 68, 35, '#cfc9bf');
-      ctx.fillStyle = '#44403b'; ctx.fillRect(90, y + 115, 900, 2);
+      text(value, y, 60, ink, 720);
+      text(detail, y + 68, 35, muted);
+      ctx.fillStyle = palette.getPropertyValue('--recap-rule').trim();
+      ctx.fillRect(90, y + 115, 900, 2);
     });
     const png = canvas.toDataURL('image/png');
     const image = element('img', 'recap-export-image');

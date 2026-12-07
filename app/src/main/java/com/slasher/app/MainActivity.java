@@ -45,6 +45,8 @@ import java.util.regex.Pattern;
 public final class MainActivity extends ComponentActivity {
     private static final int IMPORT_FILE=10,BROWSER=11,MEDIA_PERMISSION=12,NOTIFICATION_PERMISSION=13,OUTPUT_FOLDER=14,ARCHIVE_EXPORT=15,ARCHIVE_IMPORT=16,PLAYLIST_COVER=17,RECAP_EXPORT=18;
     private final Handler handler=new Handler(Looper.getMainLooper());
+    private final java.util.concurrent.atomic.AtomicLong genreRequests = new java.util.concurrent.atomic.AtomicLong();
+    private volatile JSONObject genreMixPreview;
     private final ExecutorService worker=Executors.newFixedThreadPool(2);
     private final AtomicBoolean refreshing=new AtomicBoolean(false);
     private final ExecutorService resolverWorker=Executors.newSingleThreadExecutor();
@@ -89,6 +91,8 @@ public final class MainActivity extends ComponentActivity {
     private String archivePickerScope;
     private boolean archiveIncludeMedia;
     private String coverPickerScope, coverPickerId;
+    private static final int PROFILE_AVATAR = 19;
+    private String avatarPickerScope;
     private final Runnable ticker=new Runnable(){@Override public void run(){if(!active)return;if(PlaybackService.isRunning())hubPlayback();if(refreshing.compareAndSet(false,true))worker.execute(()->{try{repo.refreshAndSchedule();event("state",null);}finally{refreshing.set(false);}});handler.postDelayed(this,2000);}};
     private final Runnable libraryTicker = new Runnable() {
         @Override public void run() {
@@ -130,6 +134,7 @@ public final class MainActivity extends ComponentActivity {
             archiveIncludeMedia=state.getBoolean("archiveIncludeMedia");
             coverPickerScope=state.getString("coverPickerScope");
             coverPickerId=state.getString("coverPickerId");
+            avatarPickerScope=state.getString("avatarPickerScope");
         }
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             private boolean checkingPage;
@@ -210,6 +215,8 @@ public final class MainActivity extends ComponentActivity {
         boolean changed=!scope.equals(previous);
         accountScope=scope;
         if(changed){
+            genreRequests.incrementAndGet();
+            genreMixPreview=null;
             PlaybackService.stopExisting(this);
             closeHubPlayback();
             searchSequence.incrementAndGet();
@@ -256,12 +263,12 @@ public final class MainActivity extends ComponentActivity {
 
     private void applySystemTheme(){
         Appearance palette=Appearance.get(this);
-        int color=accountView == null ? palette.background : 0xff080808;
+        int color=palette.background;
         getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
         androidx.core.view.WindowInsetsControllerCompat bars=
                 androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
-        bars.setAppearanceLightStatusBars(accountView == null && !palette.dark);
-        bars.setAppearanceLightNavigationBars(accountView == null && !palette.dark);
+        bars.setAppearanceLightStatusBars(!palette.dark);
+        bars.setAppearanceLightNavigationBars(!palette.dark);
         webContainer.setBackgroundColor(color);
         web.setBackgroundColor(color);
     }
@@ -277,6 +284,7 @@ public final class MainActivity extends ComponentActivity {
         state.putBoolean("archiveIncludeMedia",archiveIncludeMedia);
         state.putString("coverPickerScope",coverPickerScope);
         state.putString("coverPickerId",coverPickerId);
+        state.putString("avatarPickerScope",avatarPickerScope);
         super.onSaveInstanceState(state);
     }
     @Override protected void onDestroy(){active=false;ProcessLifecycleOwner.get().getLifecycle().removeObserver(libraryLifecycle);AccountStore.prefs(this).unregisterOnSharedPreferenceChangeListener(accountObserver);closeHubPlayback();handler.removeCallbacksAndMessages(null);worker.shutdownNow();resolverWorker.shutdownNow();searchWorker.shutdownNow();artworkWorker.shutdownNow();if(web!=null){web.removeJavascriptInterface("SlasherNative");web.destroy();}super.onDestroy();}
@@ -394,6 +402,27 @@ public final class MainActivity extends ComponentActivity {
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);event("state",null);if(request==NOTIFICATION_PERMISSION){checkCapsule();event("capsule",null);}if(request==MEDIA_PERMISSION){scheduleRecoveryScan(AccountStore.scope(this));boolean some=false;for(int r:results)some|=r==PackageManager.PERMISSION_GRANTED;if(!some)error("A biblioteca continua disponível para downloads e arquivos escolhidos por você. Permita acesso à mídia nas configurações do Android para ver outros arquivos.");}}
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if (request == PROFILE_AVATAR) {
+            String scope = avatarPickerScope;
+            avatarPickerScope = null;
+            if (scope == null || !scope.equals(AccountStore.scope(this))) return;
+            if (result != RESULT_OK || data == null || data.getData() == null) {
+                socialEvent(scope, "photo", "avatar", Jsons.of("cancelled", true));
+                return;
+            }
+            Uri photo = data.getData();
+            artworkWorker.execute(() -> {
+                try {
+                    String avatar = ProfileAvatar.encode(getContentResolver(), photo);
+                    accountScreen.requestSocial(scope, Jsons.of("action", "profile", "avatar", avatar),
+                            reply -> socialEvent(scope, "photo", "avatar", reply));
+                } catch (Exception invalid) {
+                    socialEvent(scope, "photo", "avatar", Jsons.of("ok", false,
+                            "error", "Não foi possível abrir a imagem. Escolha outra foto."));
+                }
+            });
+            return;
+        }
         if(request==RECAP_EXPORT){
             File image=pendingRecapImage;
             String scope=pendingRecapScope;
@@ -460,6 +489,43 @@ public final class MainActivity extends ComponentActivity {
         }
         if(request==BROWSER&&data.getStringExtra("url")!=null){pendingUrl=data.getStringExtra("url");JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}
     }
+    private void socialEvent(String scope, String id, String action, JSONObject payload) {
+        if (!scope.equals(AccountStore.scope(this))) return;
+        event("social", Jsons.of("scope", scope, "id", id, "action", action, "payload", payload));
+    }
+
+    private void socialAction(String scope, String id, String raw) {
+        JSONObject payload = Jsons.object(raw);
+        String action = payload.optString("action");
+        boolean mix = "mix".equals(action) || "saveMix".equals(action);
+        if (!mix && !action.matches("overview|profile|invite|accept|decline|cancel|remove|block|unblock|taste")) return;
+        if (!scope.equals(AccountStore.scope(this)) || !AccountStore.hasUsername(this)) return;
+        String username = payload.optString("username");
+        JSONObject request = mix ? Jsons.of("action", "taste", "username", username) : payload;
+        accountScreen.requestSocial(scope, request, reply -> {
+            if ("overview".equals(action) && reply.optJSONObject("profile") != null) {
+                AccountStore.cacheAvatar(this, scope, reply.optJSONObject("profile"));
+            }
+            if (!mix || reply.has("error")) {
+                socialEvent(scope, id, action, reply);
+                return;
+            }
+            try {
+                JSONArray tracks = SocialMix.preview(this, scope, reply.optJSONArray("tracks"));
+                if ("saveMix".equals(action)) {
+                    JSONObject saved = SocialMix.save(this, scope, reply.optString("username", username), tracks);
+                    socialEvent(scope, id, action, saved);
+                    if (saved.optBoolean("ok") && scope.equals(AccountStore.scope(this))) {
+                        event("music", null);
+                        accountScreen.syncLibrary(false);
+                    }
+                } else socialEvent(scope, id, action, Jsons.of("username", username, "tracks", tracks));
+            } catch (RuntimeException failure) {
+                socialEvent(scope, id, action, Jsons.of("ok", false, "error", "Não foi possível montar o mix em dupla."));
+            }
+        });
+    }
+
     private void indexMusic(JSONArray tracks){
         if(tracks==null||!artworkIndexing.compareAndSet(false,true))return;
         try{artworkWorker.execute(()->{int updated=0;try{
@@ -664,6 +730,39 @@ public final class MainActivity extends ComponentActivity {
         }
         @JavascriptInterface public String getAccountState(){return AccountStore.state(MainActivity.this).toString();}
         @JavascriptInterface public void openSlasherAccount(){handler.post(accountScreen::show);}
+        @JavascriptInterface public void requestSocial(String scope, String id, String request) {
+            if (scope == null || id == null || request == null || request.length() > 1024
+                    || !id.matches("[A-Za-z0-9_-]{1,48}")) return;
+            handler.post(() -> socialAction(scope, id, request));
+        }
+        @JavascriptInterface public void copyProfileHandle(String scope) {
+            handler.post(() -> {
+                JSONObject account = AccountStore.state(MainActivity.this);
+                JSONObject profile = account.optJSONObject("user");
+                if (!account.optString("scope").equals(scope) || profile == null) return;
+                String username = profile.optString("username");
+                ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+                if (clipboard != null && !username.isEmpty()) {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Usuário Slasher", "@" + username));
+                }
+            });
+        }
+        @JavascriptInterface public void chooseProfileAvatar(String scope) {
+            handler.post(() -> {
+                if (scope == null || avatarPickerScope != null || !scope.equals(AccountStore.scope(MainActivity.this))
+                        || !AccountStore.hasUsername(MainActivity.this)) return;
+                avatarPickerScope = scope;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivityForResult(picker, PROFILE_AVATAR);
+                } catch (RuntimeException unavailable) {
+                    avatarPickerScope = null;
+                    socialEvent(scope, "photo", "avatar", Jsons.of("ok", false,
+                            "error", "O Android não conseguiu abrir o seletor de imagens."));
+                }
+            });
+        }
         @JavascriptInterface public void requestListeningRecap(String scope,String requestId,String period){
             if(!AccountStore.scope(MainActivity.this).equals(scope)||requestId==null
                     ||!requestId.matches("[A-Za-z0-9_-]{1,100}")||period==null||period.length()>7)return;
@@ -971,19 +1070,106 @@ public final class MainActivity extends ComponentActivity {
                     if(!seedKey.isEmpty()&&queue.length()==1){
                         error("Só esta faixa está disponível. Adicione mais músicas do artista ou álbum para continuar.");
                     }
-                    JSONObject playback=Jsons.copy(first);
-                    QueueSnapshot saved=new QueueStore(MainActivity.this,scope)
-                            .replace(queue,first.optString("trackKey"),true);
-                    Jsons.put(playback,"queueId",saved.queueId);
-                    Jsons.put(playback,"currentEntryId",saved.currentEntryId);
-                    Jsons.put(playback,"queueTotal",saved.total);
-                    Jsons.put(playback,"queue",queue);
-                    launchPlayer(playback,first.optString("uri"),scope);
+                    launchMusicMixQueue(queue, first, scope);
                 }catch(Exception failure){
                     if(scope.equals(AccountStore.scope(MainActivity.this)))error("Não foi possível tocar este mix.");
                 }
             });
         }
+        @JavascriptInterface public void requestGenreMixes(String scope, String requestId, String date) {
+            if (!AccountStore.scope(MainActivity.this).equals(scope) || !requestId.matches("[a-zA-Z0-9_-]{1,100}")) return;
+            long generation = genreRequests.incrementAndGet();
+            worker.execute(() -> {
+                JSONObject answer;
+                try {
+                    answer = new DiscoveryRepository(MainActivity.this, scope).genreMixes(date);
+                    JSONArray groups = answer.optJSONArray("groups");
+                    for (int a = 0; a < groups.length(); a++) {
+                        JSONArray mixes = groups.optJSONObject(a).optJSONArray("mixes");
+                        for (int b = 0; b < mixes.length(); b++) {
+                            JSONArray tracks = mixes.optJSONObject(b).optJSONArray("items");
+                            for (int c = 0; c < tracks.length(); c++) ArtworkStore.enrich(MainActivity.this, tracks.optJSONObject(c));
+                        }
+                    }
+                } catch (Exception unavailable) {
+                    answer = Jsons.of("error", "Não foi possível carregar os mixes por estilo.");
+                }
+                JSONObject result = answer;
+                handler.post(() -> {
+                    if (genreRequests.get() != generation || !AccountStore.scope(MainActivity.this).equals(scope)) return;
+                    Jsons.put(result, "scope", scope);
+                    Jsons.put(result, "requestId", requestId);
+                    event("genreMixes", result);
+                    genreMixPreview = result;
+                });
+            });
+        }
+
+        @JavascriptInterface public void playGenreMix(String scope, String previewId, String mixId, String startKey) {
+            if (!AccountStore.scope(MainActivity.this).equals(scope) || startKey.length() > 100) return;
+            JSONObject mix = genrePreviewMix(scope, previewId, mixId);
+            worker.execute(() -> {
+                if (!AccountStore.scope(MainActivity.this).equals(scope)) return;
+                try {
+                    JSONArray queue = new DiscoveryRepository(MainActivity.this, scope).genreQueue(mix, startKey);
+                    if (!AccountStore.scope(MainActivity.this).equals(scope)) return;
+                    JSONObject first = queue.optJSONObject(0);
+                    launchMusicMixQueue(queue, first, scope);
+                } catch (Exception failure) {
+                    if (AccountStore.scope(MainActivity.this).equals(scope)) {
+                        error(failure instanceof IllegalArgumentException ? failure.getMessage() : "Não foi possível tocar este mix.");
+                    }
+                }
+            });
+        }
+
+        private void launchMusicMixQueue(JSONArray queue, JSONObject first, String scope) {
+            JSONObject playback = Jsons.copy(first);
+            QueueSnapshot saved = new QueueStore(MainActivity.this, scope)
+                    .replace(queue, first.optString("trackKey"), true);
+            Jsons.put(playback, "queueId", saved.queueId);
+            Jsons.put(playback, "currentEntryId", saved.currentEntryId);
+            Jsons.put(playback, "queueTotal", saved.total);
+            Jsons.put(playback, "queue", queue);
+            launchPlayer(playback, first.optString("uri"), scope);
+        }
+
+        @JavascriptInterface public void saveGenreMix(String scope, String previewId, String mixId) {
+            if (!AccountStore.scope(MainActivity.this).equals(scope)) return;
+            JSONObject mix = genrePreviewMix(scope, previewId, mixId);
+            worker.execute(() -> {
+                if (!AccountStore.scope(MainActivity.this).equals(scope)) return;
+                JSONObject answer;
+                try {
+                    answer = new DiscoveryRepository(MainActivity.this, scope).saveGenreMix(mix);
+                } catch (Exception failure) {
+                    answer = Jsons.of("ok", false, "error", failure instanceof IllegalArgumentException
+                            ? failure.getMessage() : "Não foi possível salvar a playlist.");
+                }
+                if (!AccountStore.scope(MainActivity.this).equals(scope)) return;
+                Jsons.put(answer, "scope", scope);
+                Jsons.put(answer, "previewId", previewId);
+                Jsons.put(answer, "mixId", mixId);
+                if (answer.optBoolean("ok")) event("music", null);
+                event("genreMixSaved", answer);
+            });
+        }
+
+        private JSONObject genrePreviewMix(String scope, String previewId, String mixId) {
+            JSONObject snapshot = genreMixPreview;
+            if (snapshot == null || !scope.equals(snapshot.optString("scope"))
+                    || !snapshot.optString("requestId").equals(previewId)) return null;
+            JSONArray groups = snapshot.optJSONArray("groups");
+            if (groups != null) for (int i = 0; i < groups.length(); i++) {
+                JSONArray mixes = groups.optJSONObject(i).optJSONArray("mixes");
+                for (int j = 0; j < mixes.length(); j++) {
+                    JSONObject mix = mixes.optJSONObject(j);
+                    if (mix.optString("id").equals(mixId)) return mix;
+                }
+            }
+            return null;
+        }
+
         @JavascriptInterface public String getSimilarTracks(String trackKey){
             String scope=AccountStore.scope(MainActivity.this);
             try{DiscoveryRepository repo=new DiscoveryRepository(MainActivity.this,scope);return repo.similar(trackKey).toString();}catch(Exception e){return Jsons.of("items",new JSONArray(),"count",0,"error","Não foi possível buscar músicas similares.").toString();}

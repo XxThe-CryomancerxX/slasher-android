@@ -54,6 +54,7 @@ public final class DownloadRepository {
         JSONObject s=object(prefs.getString("settings","{}"));
         if(!s.has("theme"))put(s,"theme","dark");
         if(!s.has("accent"))put(s,"accent","");
+        if(!s.has("reducedTransparency"))put(s,"reducedTransparency",false);
         if(!s.has("wifiOnly"))put(s,"wifiOnly",false);
         if(!s.has("notifications"))put(s,"notifications",true);
         if(!s.has("automaticLyrics"))put(s,"automaticLyrics",true);
@@ -67,6 +68,7 @@ public final class DownloadRepository {
             if(!theme.equals("dark")&&!theme.equals("light")&&!theme.equals("system"))theme="dark";
             put(s,"theme",theme);put(s,"wifiOnly",incoming.optBoolean("wifiOnly",s.optBoolean("wifiOnly")));
             put(s,"accent",Appearance.validAccent(incoming.optString("accent",s.optString("accent"))));
+            put(s,"reducedTransparency",incoming.optBoolean("reducedTransparency",s.optBoolean("reducedTransparency")));
             put(s,"notifications",incoming.optBoolean("notifications",s.optBoolean("notifications")));
             put(s,"automaticLyrics",incoming.optBoolean("automaticLyrics",s.optBoolean("automaticLyrics",true)));
             put(s,"maxDownloads",Math.min(5,Math.max(1,incoming.optInt("maxDownloads",s.optInt("maxDownloads")))));

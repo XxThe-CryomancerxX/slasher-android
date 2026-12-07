@@ -61,7 +61,7 @@ public final class LyricsPanel {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final int ground,ink,muted,surface,accent,onAccent;
     private final boolean dark;
-    private final Typeface normal;
+    private final Typeface normal,display;
     private final int touchSlop;
     private Dialog dialog;
     private AlertDialog confirmation;
@@ -92,7 +92,7 @@ public final class LyricsPanel {
         Appearance palette=new Appearance(dark,new DownloadRepository(activity).settings().optString("accent"));
         ground=palette.background;ink=palette.text;muted=palette.muted;
         surface=palette.raised;accent=palette.accent;onAccent=palette.onAccent;
-        Typeface font;try{font=Typeface.createFromAsset(activity.getAssets(),"fonts/Inter.ttf");}catch(Exception ignored){font=Typeface.create("sans-serif",Typeface.NORMAL);}normal=font;
+        normal=Appearance.interfaceTypeface(activity);display=Appearance.displayTypeface(activity);
     }
     public boolean isShowing(){return !closed&&dialog!=null&&dialog.isShowing();}
     public void show(){
@@ -150,7 +150,7 @@ public final class LyricsPanel {
         TextView value=text(Math.round(textScale*100)+"%",18,ink);fields.addView(value);SeekBar size=new SeekBar(activity);size.setMax(120);size.setProgress(Math.round(textScale*100)-80);size.setMinimumHeight(dp(48));size.setContentDescription("Tamanho das letras, de 80% a 200%");fields.addView(size);
         size.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar view,int progress,boolean user){value.setText((progress+80)+"%");}public void onStartTrackingTouch(SeekBar view){}public void onStopTrackingTouch(SeekBar view){}});
         Switch reading=new Switch(activity);reading.setText("Leitura expandida");reading.setTextColor(ink);reading.setTextSize(16);reading.setMinimumHeight(dp(48));reading.setChecked(expanded);fields.addView(reading);TextView explanation=text("O tamanho também respeita a fonte do Android. A leitura expandida oferece mais espaço para a letra.",14,muted);fields.addView(explanation);
-        ScrollView scroll=new ScrollView(activity);scroll.addView(fields);AlertDialog options=new AlertDialog.Builder(activity,ground==Color.WHITE?android.R.style.Theme_Material_Light_Dialog_Alert:android.R.style.Theme_Material_Dialog_Alert).setTitle("Texto das letras").setView(scroll).setPositiveButton("Aplicar",(d,w)->{
+        ScrollView scroll=new ScrollView(activity);scroll.addView(fields);AlertDialog options=new AlertDialog.Builder(activity,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("Texto das letras").setView(scroll).setPositiveButton("Aplicar",(d,w)->{
             if(!accountScope.equals(AccountStore.scope(activity)))return;final float scale=(size.getProgress()+80)/100f;final boolean full=reading.isChecked();presentationVersion++;textScale=scale;expanded=full;rebuildReaderPreservingAnchor();
             worker.execute(()->{try{LyricsSettings settings=new LyricsSettings(activity);settings.setTextScale(accountScope,scale);settings.setExpanded(accountScope,full);main.post(()->{if(!closed)lastRead=0;});}catch(Exception failed){main.post(()->{if(!closed){toast("Não foi possível salvar o texto das letras.");lastRead=0;}});}});
         }).setNegativeButton("Cancelar",null).create();confirmation=options;options.setOnDismissListener(d->{if(confirmation==options)confirmation=null;});options.show();
@@ -329,14 +329,14 @@ public final class LyricsPanel {
             });
         });
     }
-    private void formHeader(String name,String song){LinearLayout header=row();LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);TextView title=text(name,18,ink);copy.addView(title,new LinearLayout.LayoutParams(-1,-2));TextView sub=text(song,12,muted);sub.setMaxLines(1);sub.setEllipsize(TextUtils.TruncateAt.END);copy.addView(sub,new LinearLayout.LayoutParams(-1,-2));header.addView(copy,new LinearLayout.LayoutParams(-1,-2));root.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));}
+    private void formHeader(String name,String song){LinearLayout header=row();LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);TextView title=text(name,18,ink);title.setTypeface(display);copy.addView(title,new LinearLayout.LayoutParams(-1,-2));TextView sub=text(song,12,muted);sub.setMaxLines(1);sub.setEllipsize(TextUtils.TruncateAt.END);copy.addView(sub,new LinearLayout.LayoutParams(-1,-2));header.addView(copy,new LinearLayout.LayoutParams(-1,-2));root.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));}
     private EditText field(LinearLayout parent,int id,String label,String value){TextView name=text(label,13,muted);name.setLabelFor(id);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(18);parent.addView(name,lp);EditText input=new EditText(activity);input.setId(id);input.setTextSize(16);input.setTextColor(ink);input.setHintTextColor(muted);input.setTypeface(normal);input.setSingleLine(true);input.setText(value);input.setSelectAllOnFocus(true);input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(300)});input.setBackground(background(surface));input.setPadding(dp(12),dp(8),dp(12),dp(8));LinearLayout.LayoutParams field=new LinearLayout.LayoutParams(-1,dp(48));field.topMargin=dp(8);parent.addView(input,field);return input;}
     private void reader(){hideKeyboard(root);buildReader();lastRead=0;}
     private void hideKeyboard(View view){android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)activity.getSystemService(Activity.INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(view.getWindowToken(),0);}
     private LinearLayout row(){LinearLayout view=new LinearLayout(activity);view.setGravity(Gravity.CENTER_VERTICAL);return view;}
     private TextView text(String value,int size,int color){TextView view=new TextView(activity);view.setText(value);view.setTextColor(color);view.setTypeface(normal);view.setTextSize(size);view.setIncludeFontPadding(false);view.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);return view;}
     private TextView button(int id,String label,Runnable click){android.widget.Button view=new android.widget.Button(activity,null,0);view.setAllCaps(false);view.setText(label);view.setTextColor(ink);view.setTypeface(normal);view.setTextSize(12);view.setIncludeFontPadding(false);view.setId(id);view.setGravity(Gravity.CENTER);view.setMinHeight(dp(48));view.setMinWidth(dp(48));view.setPadding(dp(4),0,dp(4),0);view.setMaxLines(2);view.setEllipsize(TextUtils.TruncateAt.END);view.setFocusable(true);view.setClickable(true);view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33888888),new ColorDrawable(Color.TRANSPARENT),background(Color.WHITE)));view.setOnClickListener(v->click.run());return view;}
-    private GradientDrawable background(int color){GradientDrawable value=new GradientDrawable();value.setColor(color);value.setCornerRadius(dp(8));return value;}
+    private GradientDrawable background(int color){GradientDrawable value=new GradientDrawable();value.setColor(color);value.setCornerRadius(dp(12));return value;}
     private void weight(LinearLayout row,View view){row.addView(view,new LinearLayout.LayoutParams(0,-2,1));}
     private int dp(float value){return Math.round(value*activity.getResources().getDisplayMetrics().density);}
     private static String clock(long milliseconds){long seconds=Math.max(0,milliseconds)/1000;return String.format(Locale.US,"%d:%02d",seconds/60,seconds%60);}

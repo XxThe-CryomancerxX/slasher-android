@@ -26,9 +26,11 @@ the APK, provide its corresponding source and build instructions as well.
 
 ## UI font and transitive dependencies
 
-The bundled font's license is included next to its font files. Additional
-dependency notices and source links are recorded with the final dependency
-inventory. Android's system components are provided by the device.
+Inter and Bricolage Grotesque are bundled under the SIL Open Font License 1.1.
+Their license texts are included next to the fonts. The Bricolage Grotesque
+source is available at https://github.com/ateliertriay/bricolage.
+Additional notices and source links are recorded with the final dependency inventory.
+Android's system components are provided by the device.
 
 ## Google identity and Credential Manager
 

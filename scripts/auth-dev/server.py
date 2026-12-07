@@ -20,9 +20,11 @@ import time
 
 from accounts import Accounts, MemoryMail, RegistrationLimit, UsernameTaken
 from library_sync import LibraryFull, LibrarySync, MAX_TRANSFER
+from social import MAX_SOCIAL_BODY, Social
 
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 MAX_BODY = 4096
+BODY_LIMITS = {"/v1/library/sync": MAX_TRANSFER, "/v1/social": MAX_SOCIAL_BODY}
 MAX_CLIENTS = 8
 
 
@@ -160,7 +162,7 @@ class AccountRequest:
                 or self.headers.get_content_type() != "application/json"):
             raise RequestError(400, "invalid_request")
         length = int(self.headers["Content-Length"])
-        if length > (MAX_TRANSFER if self.path == "/v1/library/sync" else MAX_BODY):
+        if length > BODY_LIMITS.get(self.path, MAX_BODY):
             raise RequestError(413, "body_too_large")
         if length <= 0:
             raise RequestError(400, "invalid_request")
@@ -196,7 +198,7 @@ class AccountRequest:
         accounts = self.accounts
         if self.command == "GET":
             if self.path == "/healthz":
-                return 200, {"status": "ok", "mode": self.mode, "accountApi": 3}
+                return 200, {"status": "ok", "mode": self.mode, "accountApi": 4}
         if self.health_only:
             raise RequestError(404, "not_found")
         if self.command == "GET":
@@ -214,6 +216,9 @@ class AccountRequest:
             if result is None:
                 raise RequestError(401, "unauthorized")
             return 200, result
+
+        if self.path == "/v1/social":
+            return Social(accounts).dispatch(self.token(), self.body())
 
         if self.path in ("/v1/auth/username/register", "/v1/auth/username/login",
                          "/v1/auth/username/recover", "/v1/auth/username/link", "/v1/auth/username/recovery-code"):

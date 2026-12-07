@@ -25,7 +25,17 @@
   function avatar(container, user) {
     container.replaceChildren();
     const initial = clean(user && user.name).trim().slice(0, 1).toLocaleUpperCase('pt-BR');
-    container.textContent = initial || 'S';
+    const preset = { 'preset:bolt': 'ϟ', 'preset:wave': '≈', 'preset:star': '✦', 'preset:headphones': '♫', 'preset:moon': '☾' };
+    const social = user?.avatar || '';
+    container.textContent = preset[social] || initial || 'S';
+    if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]{4,32768}={0,2}$/.test(social)) {
+      const image = make('img');
+      image.alt = '';
+      image.src = social;
+      image.addEventListener('error', () => { container.textContent = initial || 'S'; }, { once: true });
+      container.replaceChildren(image);
+      return;
+    }
     try {
       const url = new URL(user && user.picture || '');
       if (!/^https:\/\/slasher\.local\/artwork\/[a-f0-9]{64}$/.test(url.href)) return;
@@ -60,7 +70,13 @@
     catch (error) { account = { authenticated: false, user: null, error: error.message }; }
     renderAccount();
   }
-  function openAccount() { readAccount(); ui.openModal('#account-modal'); }
+  function openAccount() {
+    readAccount();
+    if (account.user?.username) {
+      if (location.hash === '#perfil') window.dispatchEvent(new Event('slasher-profile-refresh'));
+      else location.hash = 'perfil';
+    } else ui.openModal('#account-modal');
+  }
   $('#account-open').addEventListener('click', openAccount);
   $('#account-close').addEventListener('click', () => ui.closeModal('#account-modal'));
   $('#account-guest').addEventListener('click', () => ui.closeModal('#account-modal'));

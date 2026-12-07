@@ -112,6 +112,8 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         final String uri;
         final boolean online;
         String title,mime,artist,album,artworkUrl,thumbnailPath;
+        final JSONObject genreMetadata = new JSONObject();
+        String artistId;
         long durationMs;
         Track(String uri,String title,String mime){this(reference(uri,title,mime));}
         Track(JSONObject row){
@@ -122,13 +124,19 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             durationMs=Math.min(Integer.MAX_VALUE,Math.max(0,metadata.optLong("durationMs")));
             artworkUrl=online?ArtworkStore.checkedArtworkUrl(metadata.optString("artworkUrl")):"";
             thumbnailPath=online?metadata.optString("thumbnailPath"):"";
+            artistId=metadata.optString("artistId");
+            GenreMetadata.copy(metadata, genreMetadata);
         }
         private static JSONObject reference(String uri,String title,String mime){JSONObject out=new JSONObject();put(out,"uri",uri);put(out,"title",title);put(out,"mime",mime);return out;}
         void resolved(OnlineAudioResolver.Result value){
             if(!value.title.isEmpty())title=clean(value.title,300);if(!value.artist.isEmpty())artist=clean(value.artist,160);
             album=clean(value.album,160);mime=value.mime;durationMs=Math.min(Integer.MAX_VALUE,Math.max(0,value.durationMs));artworkUrl=ArtworkStore.checkedArtworkUrl(value.artworkUrl);
+            JSONObject source = OnlineTrack.clean(Jsons.of("uri", uri, "uploaderUrl", value.uploaderUrl,
+                    "genreTags", value.genreTags));
+            if (source.has("artistId")) artistId = source.optString("artistId");
+            GenreMetadata.copy(source, genreMetadata);
         }
-        JSONObject json(){JSONObject out=new JSONObject();put(out,"uri",uri);put(out,"title",title);put(out,"mime",mime);put(out,"artist",artist);put(out,"album",album);put(out,"durationMs",durationMs);if(online){put(out,"source","youtube");put(out,"remote",true);put(out,"requiresNetwork",true);put(out,"artworkUrl",artworkUrl);put(out,"thumbnailPath",thumbnailPath);}return out;}
+        JSONObject json(){JSONObject out=new JSONObject();put(out,"uri",uri);put(out,"title",title);put(out,"mime",mime);put(out,"artist",artist);put(out,"album",album);put(out,"durationMs",durationMs);if(online){put(out,"source","youtube");put(out,"remote",true);put(out,"requiresNetwork",true);put(out,"artworkUrl",artworkUrl);put(out,"thumbnailPath",thumbnailPath);}if(!artistId.isEmpty())put(out,"artistId",artistId);GenreMetadata.copy(genreMetadata,out);return out;}
     }
     public static final class Snapshot {
         public final PlaybackEngine engine;

@@ -2,12 +2,13 @@ package com.slasher.app;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Typeface;
 import org.json.JSONObject;
 
 /** Device-wide appearance shared by the library and the native players. */
 final class Appearance {
-    final boolean dark;
-    final int background, surface, raised, text, muted, accent, onAccent;
+    final boolean dark, reducedTransparency;
+    final int background, surface, raised, text, muted, accent, onAccent, outline;
 
     static Appearance get(Context context) {
         return get(context, false);
@@ -17,7 +18,8 @@ final class Appearance {
         JSONObject settings = new DownloadRepository(context).settings();
         String mode = settings.optString("theme");
         boolean dark = !"light".equals(mode) && (!"system".equals(mode) || systemDark(context));
-        return new Appearance(forceDark || dark, settings.optString("accent"));
+        return new Appearance(forceDark || dark, settings.optString("accent"),
+                settings.optBoolean("reducedTransparency"));
     }
 
     static boolean systemDark(Context context) {
@@ -26,16 +28,36 @@ final class Appearance {
     }
 
     Appearance(boolean dark, String customAccent) {
+        this(dark, customAccent, false);
+    }
+
+    private Appearance(boolean dark, String customAccent, boolean reducedTransparency) {
         this.dark = dark;
-        background = dark ? 0xff10100f : 0xfff8f7f4;
-        surface = dark ? 0xff191917 : 0xffffffff;
-        raised = dark ? 0xff252523 : 0xffefede8;
-        text = dark ? 0xfff6f6f6 : 0xff21211d;
-        muted = dark ? 0xffbebdb5 : 0xff5c5a51;
+        this.reducedTransparency = reducedTransparency;
+        background = dark ? 0xff15131c : 0xfff6f3f8;
+        surface = dark ? 0xff211e2b : 0xffffffff;
+        raised = dark ? 0xff2e293b : 0xffeee8f3;
+        text = dark ? 0xfff8f4fb : 0xff241c2c;
+        muted = dark ? 0xffc9c0d2 : 0xff5e5268;
+        outline = dark ? 0xff6c617b : 0xff8a7b94;
         String color = validAccent(customAccent);
         accent = color.isEmpty() ? (dark ? 0xfffa8765 : 0xffa54127)
                 : accessibleAccent(0xff000000 | Integer.parseInt(color.substring(1), 16), dark);
-        onAccent = dark ? 0xff10100f : 0xffffffff;
+        onAccent = dark ? background : 0xffffffff;
+    }
+
+    static Typeface interfaceTypeface(Context context) {
+        try {
+            return Typeface.createFromAsset(context.getAssets(), "fonts/Inter.ttf");
+        } catch (RuntimeException missingFont) {
+            return Typeface.DEFAULT;
+        }
+    }
+
+    static Typeface displayTypeface(Context context) {
+        Typeface display = new Typeface.Builder(context.getAssets(), "fonts/BricolageGrotesque.ttf")
+                .setFontVariationSettings("'wght' 730, 'opsz' 24").build();
+        return display == null ? Typeface.DEFAULT_BOLD : display;
     }
 
     static String validAccent(String value) {

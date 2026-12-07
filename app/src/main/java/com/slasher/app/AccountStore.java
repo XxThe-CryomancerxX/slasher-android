@@ -78,13 +78,26 @@ public final class AccountStore {
         synchronized (LOCK) {
             JSONObject current = slasher(context);
             boolean signed = current.has("scope");
+            JSONObject user = signed ? Jsons.of("name", current.optString("name"), "email", current.optString("email"),
+                    "username", current.optString("username")) : null;
+            if (user != null && !user.optString("username").isEmpty()) {
+                JSONObject profile = Jsons.object(prefs(context).getString("social_" + current.optString("scope"), "{}"));
+                Jsons.put(user, "avatar", profile.optString("avatar"));
+            }
             return Jsons.of("authenticated", signed, "scope", scope(context),
                     "storage", current.optString("username").isEmpty() ? "device" : "hosted",
                     "legacyLibrary", !legacyScope(context).equals("guest")
                             || prefs(context).getBoolean("legacyGuestLibrary", false),
-                    "user", signed ? Jsons.of("name", current.optString("name"), "email", current.optString("email"),
-                            "username", current.optString("username"))
-                            : JSONObject.NULL);
+                    "user", signed ? user : JSONObject.NULL);
+        }
+    }
+    static void cacheAvatar(Context context, String scope, JSONObject profile) {
+        synchronized (LOCK) {
+            if (!scope.equals(scope(context)) || !hasUsername(context)) return;
+            String avatar = profile.optString("avatar");
+            if (avatar.length() <= 32800) {
+                prefs(context).edit().putString("social_" + scope, Jsons.of("avatar", avatar).toString()).apply();
+            }
         }
     }
     static boolean hasUsername(Context context) {

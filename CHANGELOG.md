@@ -1,5 +1,13 @@
 # Slasher changelog
 
+## 4.1
+
+- Mixes por estilo usam o histórico recente e dados de gênero para montar seleções independentes em **Música → Descobrir**. Cada mix pode ser reproduzido a partir de uma faixa e salvo em Playlists.
+- O perfil permite editar o nome de exibição, escolher uma imagem, copiar o nome de usuário e controlar convites e compartilhamento.
+- Convites exatos por nome de usuário, aprovação entre amigos e controles para remover ou bloquear. Amigos aceitos podem optar por mostrar as faixas mais ouvidas e montar um mix em dupla.
+- Interface redesenhada na biblioteca, nas janelas e nos reprodutores. Temas claro e escuro, acentos personalizados e opção de reduzir transparência continuam disponíveis em **Ajustes → Aparência**.
+- O painel de perfil e amigos requer a API de contas 4. Login e sincronização da biblioteca continuam compatíveis com a API 3.
+
 ## 4.0
 
 - Use Slasher username and password sign-in and a one-time recovery code. The official PythonAnywhere address is configured at installation.

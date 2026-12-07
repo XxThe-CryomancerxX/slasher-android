@@ -116,6 +116,59 @@ public class DiscoveryTest {
         assertFalse(separateTracks.contains(other));
     }
 
+    @Test
+    public void genrePreviewCanStartAtAnyTrackAndSaveItsExactOrder() throws Exception {
+        String profile = AccountStore.scopeForSubject("genre-mix-" + java.util.UUID.randomUUID());
+        LibraryStore library = new LibraryStore(context, profile);
+        for (int i = 0; i < 6; i++) {
+            String key = "youtube:aaaaaaaaaa" + i;
+            assertTrue(library.mutate("track.upsert", Jsons.of("trackKey", key, "title", "Rock song " + i,
+                    "artist", "Rock artist " + i, "genre", "Rock")).optBoolean("ok"));
+        }
+        new ListeningStore(context, profile).append("rock-history", "youtube:aaaaaaaaaa0",
+                System.currentTimeMillis(), 180_000L, true);
+        DiscoveryRepository discovery = new DiscoveryRepository(context, profile);
+        JSONArray groups = discovery.genreMixes(java.time.LocalDate.now().toString()).getJSONArray("groups");
+        JSONObject rock = groups.getJSONObject(0);
+        assertEquals("rock", rock.getString("id"));
+        JSONArray mixes = rock.getJSONArray("mixes");
+        assertEquals(2, mixes.length());
+        JSONObject first = mixes.getJSONObject(0);
+        JSONArray items = first.getJSONArray("items");
+        String start = items.getJSONObject(1).getString("trackKey");
+        JSONArray queue = discovery.genreQueue(first, start);
+        assertEquals(3, queue.length());
+        assertEquals(start, queue.getJSONObject(0).getString("trackKey"));
+        assertEquals(items.getJSONObject(0).getString("trackKey"), queue.getJSONObject(2).getString("trackKey"));
+
+        JSONObject saved = discovery.saveGenreMix(first);
+        assertTrue(saved.optBoolean("ok"));
+        String id = saved.getString("id");
+        assertEquals(id, discovery.saveGenreMix(first).getString("id"));
+        java.util.List<com.slasher.app.data.MemberRow> members = library.dao.members(id);
+        assertEquals(items.length(), members.size());
+        for (int i = 0; i < items.length(); i++) {
+            assertEquals(items.getJSONObject(i).getString("trackKey"), members.get(i).trackKey);
+        }
+
+        com.slasher.app.data.MemberRow removed = members.get(0);
+        assertTrue(library.mutate("member.delete", Jsons.of("id", removed.id, "collectionId", id,
+                "trackKey", removed.trackKey, "anchorId", removed.anchorId, "rank", removed.rank)).optBoolean("ok"));
+        String newCopy = discovery.saveGenreMix(first).getString("id");
+        assertNotEquals(id, newCopy);
+        assertEquals(items.length(), library.dao.members(newCopy).size());
+
+        JSONObject second = mixes.getJSONObject(1);
+        discovery.hideTrack(second.getJSONArray("items").getJSONObject(0).getString("trackKey"), true);
+        try {
+            discovery.saveGenreMix(second);
+            fail("A preview containing an excluded track must be refreshed before saving");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("Atualize os mixes"));
+        }
+        assertEquals(2, library.dao.collections().size());
+    }
+
     private static java.util.Set<String> trackKeys(JSONArray tracks) throws Exception {
         java.util.Set<String> keys = new java.util.HashSet<>();
         for (int i = 0; i < tracks.length(); i++) keys.add(tracks.getJSONObject(i).getString("trackKey"));

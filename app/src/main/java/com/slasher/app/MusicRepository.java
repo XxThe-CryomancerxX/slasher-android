@@ -14,7 +14,30 @@ public final class MusicRepository {
  private LibraryStore library(){if(!LegacyMigration.ensureImported(context,scope).complete)throw new IllegalStateException("Sua biblioteca está sendo recuperada. Tente novamente.");return new LibraryStore(context,scope);}
  public JSONObject page(String kind,String query,String sort,int offset,int limit){return library().page(kind,query,sort,offset,limit);}
  public JSONObject state(){LibraryStore store=library();JSONObject result=store.snapshot();for(String group:new String[]{"albums","playlists"}){JSONArray rows=result.optJSONArray(group);for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);JSONArray refs=new JSONArray();List<MemberRow> members=store.dao.members(row.optString("id"));for(int j=0;j<Math.min(200,members.size());j++){JSONObject track=store.track(members.get(j).trackKey);refs.put(track==null?members.get(j).trackKey:track.optString("uri",members.get(j).trackKey));}Jsons.put(row,"trackUris",refs);Jsons.put(row,"paged",true);}}return result;}
- public JSONObject registerOnlineTrack(JSONObject input){try{JSONObject clean=OnlineTrack.clean(input);LibraryStore store=library();String key=TrackKeys.canonical(clean);JSONObject previous=store.track(key);if(previous!=null){for(String field:new String[]{"artist","album","artworkUrl","thumbnailPath"})if(clean.optString(field).isEmpty())Jsons.put(clean,field,previous.optString(field));if(input.optString("title").isEmpty())Jsons.put(clean,"title",previous.optString("title"));if(clean.optLong("durationMs")==0)Jsons.put(clean,"durationMs",previous.optLong("durationMs"));}Jsons.put(clean,"addedAt",previous==null?System.currentTimeMillis():previous.optLong("addedAt"));JSONObject result=store.mutate("track.upsert",clean);Jsons.put(result,"uri",clean.optString("uri"));Jsons.put(result,"track",store.track(key));return result;}catch(IllegalArgumentException invalid){return error(invalid.getMessage());}}
+ public JSONObject registerOnlineTrack(JSONObject input) {
+  try {
+   JSONObject clean = OnlineTrack.clean(input);
+   LibraryStore store = library();
+   String key = TrackKeys.canonical(clean);
+   JSONObject previous = store.track(key);
+   if (previous != null) {
+    for (String field : new String[]{"artist", "album", "artworkUrl", "thumbnailPath", "artistId"}) {
+     if (clean.optString(field).isEmpty()) Jsons.put(clean, field, previous.optString(field));
+    }
+    if (!clean.has("genre") && previous.has("genre")) Jsons.put(clean, "genre", previous.optString("genre"));
+    if (!clean.has("genreTags") && previous.has("genreTags")) Jsons.put(clean, "genreTags", previous.optJSONArray("genreTags"));
+    if (input.optString("title").isEmpty()) Jsons.put(clean, "title", previous.optString("title"));
+    if (clean.optLong("durationMs") == 0) Jsons.put(clean, "durationMs", previous.optLong("durationMs"));
+   }
+   Jsons.put(clean, "addedAt", previous == null ? System.currentTimeMillis() : previous.optLong("addedAt"));
+   JSONObject result = store.mutate("track.upsert", clean);
+   Jsons.put(result, "uri", clean.optString("uri"));
+   Jsons.put(result, "track", store.track(key));
+   return result;
+  } catch (IllegalArgumentException invalid) {
+   return error(invalid.getMessage());
+  }
+ }
  public JSONObject onlineTrack(String uri){try{return library().track(TrackKeys.canonical(Jsons.of("uri",uri)));}catch(IllegalArgumentException invalid){return null;}}
  public JSONObject createCollection(String type,String name){return library().mutate("collection.create",Jsons.of("type",type,"name",name));}
  public JSONObject renameCollection(String id,String name){return library().mutate("collection.rename",Jsons.of("id",id,"name",name));}

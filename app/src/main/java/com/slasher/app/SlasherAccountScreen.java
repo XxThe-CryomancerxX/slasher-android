@@ -3,8 +3,10 @@ package com.slasher.app;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
@@ -47,10 +49,6 @@ final class SlasherAccountScreen {
     private enum Step { LOGIN, REGISTER, RECOVERY, MIGRATE, REPLACE_CODE }
     private static final long RESEND_DELAY_MS = 60_000;
     private static final Executor REQUESTS = Executors.newSingleThreadExecutor();
-    private static final int BACKGROUND = 0xff080808;
-    private static final int TEXT = 0xfffaf6f4;
-    private static final int MUTED = 0xffb8b0ad;
-    private static final int ACCENT = 0xfff17f60;
 
     private final Activity activity;
     private final Consumer<View> display;
@@ -58,6 +56,9 @@ final class SlasherAccountScreen {
     private final Runnable openLegacyLibrary;
     private final SharedPreferences settings;
     private final StagingSessionStore sessions;
+    private final Typeface interfaceTypeface;
+    private final Typeface displayTypeface;
+    private Appearance palette;
     private ScrollView screen;
     private LinearLayout fields;
     private TextView status;
@@ -80,6 +81,8 @@ final class SlasherAccountScreen {
         this.display = display;
         this.libraryChanged = libraryChanged;
         this.openLegacyLibrary = openLegacyLibrary;
+        interfaceTypeface = Appearance.interfaceTypeface(activity);
+        displayTypeface = Appearance.displayTypeface(activity);
         settings = activity.getSharedPreferences("slasher_staging_account", Activity.MODE_PRIVATE);
         sessions = new StagingSessionStore(settings);
         try {
@@ -306,7 +309,7 @@ final class SlasherAccountScreen {
     private void showRecoveryCode(String code, Runnable done) {
         form("Guarde seu código de recuperação",
                 "Salve este código em um local seguro. Use-o junto do nome de usuário se esquecer a senha. Cada código só funciona uma vez.");
-        TextView secret = text(code, 16, TEXT);
+        TextView secret = text(code, 16, palette.text);
         secret.setTypeface(Typeface.MONOSPACE);
         secret.setTextIsSelectable(true);
         add(secret, 12);
@@ -536,20 +539,52 @@ final class SlasherAccountScreen {
         });
     }
 
+    void requestSocial(String scope, JSONObject data, Consumer<JSONObject> finished) {
+        StagingConnection target = config;
+        REQUESTS.execute(() -> {
+            JSONObject result;
+            try {
+                if (target == null || !isSocialSession(scope)) return;
+                if (accessToken == null) accessToken = resumeSession(target, null).optString("accessToken", null);
+                if (accessToken == null || !isSocialSession(scope)) return;
+                try {
+                    result = request(target, "/v1/social", data, accessToken);
+                } catch (ApiError expired) {
+                    if (expired.code != 401) throw expired;
+                    accessToken = resumeSession(target, null).optString("accessToken", null);
+                    if (accessToken == null || !isSocialSession(scope)) return;
+                    result = request(target, "/v1/social", data, accessToken);
+                }
+            } catch (IOException | org.json.JSONException | GeneralSecurityException failed) {
+                result = Jsons.of("ok", false, "error", failed instanceof ApiError
+                        ? failed.getMessage() : "Confira a conexão e tente novamente.");
+            }
+            if (isSocialSession(scope) && !activity.isDestroyed()) finished.accept(result);
+        });
+    }
+
+    private boolean isSocialSession(String scope) {
+        return !activity.isDestroyed() && scope.equals(AccountStore.scope(activity))
+                && AccountStore.hasUsername(activity);
+    }
+
     private void form(String title, String description) {
         hideKeyboard();
         onBack = null;
         submit = null;
         libraryStatus = null;
+        palette = Appearance.get(activity);
         screen = new ScrollView(activity);
-        screen.setBackgroundColor(BACKGROUND);
+        screen.setBackgroundColor(palette.background);
         screen.setFillViewport(true);
         FrameLayout inset = new FrameLayout(activity);
-        inset.setPadding(dp(24), dp(26), dp(24), dp(28));
+        inset.setPadding(dp(16), dp(22), dp(16), dp(28));
         screen.addView(inset);
         fields = new LinearLayout(activity);
         fields.setOrientation(LinearLayout.VERTICAL);
-        int width = Math.max(1, activity.getResources().getConfiguration().screenWidthDp - 48);
+        fields.setBackground(rounded(palette.surface, 24));
+        fields.setPadding(dp(18), dp(18), dp(18), dp(14));
+        int width = Math.max(1, activity.getResources().getConfiguration().screenWidthDp - 32);
         inset.addView(fields, new FrameLayout.LayoutParams(dp(Math.min(432, width)),
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         fields.setFocusableInTouchMode(true);
@@ -559,21 +594,24 @@ final class SlasherAccountScreen {
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(activity);
         logo.setImageResource(R.drawable.ic_slasher);
+        logo.setBackground(rounded(palette.raised, 10));
+        logo.setClipToOutline(true);
         logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         brand.addView(logo, new LinearLayout.LayoutParams(dp(38), dp(38)));
-        TextView wordmark = text("Slasher", 20, TEXT);
-        wordmark.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView wordmark = text("Slasher", 22, palette.text);
+        wordmark.setTypeface(displayTypeface);
         wordmark.setPaddingRelative(dp(10), 0, 0, 0);
         brand.addView(wordmark);
         add(brand, 0);
 
-        TextView heading = text(title, 29, TEXT);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView heading = text(title, 31, palette.text);
+        heading.setTypeface(displayTypeface);
         if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
         add(heading, 24);
-        add(text(description, 15, MUTED), 5);
+        add(text(description, 15, palette.muted), 5);
         status = new TextView(activity);
-        status.setTextColor(ACCENT);
+        status.setTypeface(interfaceTypeface);
+        status.setTextColor(palette.accent);
         status.setTextSize(14);
         status.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
@@ -586,21 +624,20 @@ final class SlasherAccountScreen {
         field.setSaveEnabled(false);
         field.setImportantForAutofill(EditText.IMPORTANT_FOR_AUTOFILL_NO);
         field.setId(View.generateViewId());
-        field.setHintTextColor(MUTED);
-        field.setTextColor(TEXT);
+        field.setTypeface(interfaceTypeface);
+        field.setHintTextColor(palette.muted);
+        field.setTextColor(palette.text);
         field.setTextSize(16);
         field.setMinHeight(dp(50));
         field.setPadding(dp(14), dp(10), dp(14), dp(10));
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(0xff171615);
-        shape.setCornerRadius(dp(8));
-        shape.setStroke(dp(1), 0xff494342);
+        GradientDrawable shape = rounded(palette.background, 12);
+        shape.setStroke(dp(1), palette.outline);
         field.setBackground(shape);
         field.setOnFocusChangeListener((view, focused) -> {
-            shape.setStroke(dp(focused ? 2 : 1), focused ? ACCENT : 0xff494342);
+            shape.setStroke(dp(focused ? 2 : 1), focused ? palette.accent : palette.outline);
             field.invalidate();
         });
-        TextView caption = text(label, 14, TEXT);
+        TextView caption = text(label, 14, palette.text);
         caption.setLabelFor(field.getId());
         add(caption, 14);
         add(field, 5);
@@ -615,7 +652,8 @@ final class SlasherAccountScreen {
         Button button = new Button(activity, null, android.R.attr.borderlessButtonStyle);
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextColor(TEXT);
+        button.setTypeface(interfaceTypeface);
+        button.setTextColor(palette.text);
         button.setMinHeight(dp(48));
         button.setOnClickListener(view -> {
             if (submit != null && submit.isEnabled()) action.run();
@@ -625,16 +663,20 @@ final class SlasherAccountScreen {
     }
 
     private void open(String label, Runnable submit) {
-        this.submit = new Button(activity);
+        this.submit = new Button(activity, null, 0);
         this.submit.setText(label);
         this.submit.setAllCaps(false);
         this.submit.setTextSize(16);
-        this.submit.setTypeface(Typeface.DEFAULT_BOLD);
-        this.submit.setTextColor(BACKGROUND);
+        this.submit.setTypeface(displayTypeface);
+        int[][] states = {new int[]{-android.R.attr.state_enabled}, new int[]{}};
+        this.submit.setTextColor(new ColorStateList(states, new int[]{palette.muted, palette.onAccent}));
         this.submit.setMinHeight(dp(52));
-        this.submit.setBackgroundTintList(new ColorStateList(
-                new int[][] {new int[]{-android.R.attr.state_enabled}, new int[]{}},
-                new int[] {0xff947064, ACCENT}));
+        this.submit.setPaddingRelative(dp(12), dp(7), dp(12), dp(7));
+        GradientDrawable fill = rounded(palette.accent, 12);
+        fill.setColor(new ColorStateList(states, new int[]{palette.raised, palette.accent}));
+        int feedback = (palette.onAccent & 0x00ffffff) | 0x25000000;
+        this.submit.setBackground(new RippleDrawable(ColorStateList.valueOf(feedback), fill,
+                rounded(Color.WHITE, 12)));
         this.submit.setOnClickListener(view -> submit.run());
         add(this.submit, 14);
         display.accept(screen);
@@ -651,7 +693,15 @@ final class SlasherAccountScreen {
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
+        view.setTypeface(interfaceTypeface);
         return view;
+    }
+
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return shape;
     }
 
     private void add(View view, int marginTop) {
@@ -746,6 +796,26 @@ final class SlasherAccountScreen {
                 }
             }
             int statusCode = connection.getResponseCode();
+            boolean socialRoute = route.equals("/v1/social");
+            if (socialRoute && statusCode >= 400) {
+                String action = data.optString("action");
+                String message;
+                switch (statusCode) {
+                    case 400: message = "Confira os dados e tente novamente."; break;
+                    case 401: message = "Sua sessão expirou. Entre novamente."; break;
+                    case 404:
+                        if ("overview".equals(action) || "profile".equals(action)) {
+                            message = "A área de amigos ainda não está disponível neste servidor.";
+                        } else if ("taste".equals(action)) {
+                            message = "O amigo precisa ativar o compartilhamento das músicas mais ouvidas.";
+                        } else message = "Esse usuário ou convite não está disponível.";
+                        break;
+                    case 409: message = "Este pedido já existe ou mudou. Atualize a lista."; break;
+                    case 429: message = "Limite de ações ou amizades atingido. Aguarde e tente novamente."; break;
+                    default: message = "A área de amigos está temporariamente indisponível.";
+                }
+                throw new ApiError(statusCode, message);
+            }
             boolean usernameRoute = route.startsWith("/v1/auth/username/");
             if (statusCode == 401 && usernameRoute) {
                 throw new ApiError(statusCode, route.endsWith("/recover")
@@ -766,7 +836,8 @@ final class SlasherAccountScreen {
             if (statusCode == 507) throw new ApiError(statusCode, "Limite de armazenamento atingido.");
             if (statusCode < 200 || statusCode >= 300) throw new IOException("Slasher staging server error");
             try (InputStream input = connection.getInputStream()) {
-                int limit = route.equals("/v1/library/sync") ? HostedLibrary.MAX_RESPONSE : 4096;
+                int limit = route.equals("/v1/library/sync") ? HostedLibrary.MAX_RESPONSE
+                        : socialRoute ? 1024 * 1024 : 4096;
                 byte[] bytes = new byte[4096];
                 ByteArrayOutputStream response = new ByteArrayOutputStream();
                 int count;

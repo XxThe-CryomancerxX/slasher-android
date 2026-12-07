@@ -44,6 +44,22 @@ public final class ListeningStore {
   return weights;
  }
 
+ Map<String,Double> onlineListeningTotals() {
+  Map<String,Double> totals = new HashMap<>();
+  for (ListenBucketRow row : dao.listenBuckets()) {
+   JSONObject songs = Jsons.object(row.payload).optJSONObject("songsByKey");
+   if (songs == null) continue;
+   for (Iterator<String> keys = songs.keys(); keys.hasNext();) {
+    String key = keys.next();
+    JSONObject song = songs.optJSONObject(key);
+    if (song == null || !key.startsWith("youtube:")) continue;
+    long listened = song.optLong("listenedMs");
+    if (listened > 0) totals.merge(key, (double) listened, Double::sum);
+   }
+  }
+  return totals;
+ }
+
  JSONObject recap(String period){
   YearMonth current=YearMonth.now(ZoneId.of(operations.setting("reportingTimezone",ZoneId.systemDefault().getId())));
   if(period.isEmpty()){

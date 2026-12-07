@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.json.JSONArray;
 import org.schabi.newpipe.extractor.Image;
 import org.schabi.newpipe.extractor.MediaFormat;
 import org.schabi.newpipe.extractor.NewPipe;
@@ -23,12 +24,20 @@ public final class OnlineAudioResolver {
 
     public static final class Result {
         public final String uri, url, mime, title, artist, album, artworkUrl;
+        final JSONArray genreTags;
+        final String uploaderUrl;
         public final long durationMs;
         public final int bitrate;
         public final Map<String, String> headers;
         private Result(String source, StreamInfo info, AudioStream audio) throws IOException {
             uri = source; url = checkedStreamUrl(audio.getContent()); mime = audio.getFormat().getMimeType();
             title = OnlineTrack.text(info.getName(), 300); artist = OnlineTrack.text(info.getUploaderName(), 160);
+            uploaderUrl = OnlineTrack.text(info.getUploaderUrl(), 512);
+            genreTags = new JSONArray();
+            List<String> tags = info.getTags();
+            if (tags != null) {
+                for (int i = 0; i < Math.min(tags.size(), 64); i++) genreTags.put(tags.get(i));
+            }
             album = ""; durationMs = Math.max(0, Math.min(Integer.MAX_VALUE / 1000L, info.getDuration())) * 1000;
             bitrate = bitrate(audio);
             String picture = ""; int width = -1;

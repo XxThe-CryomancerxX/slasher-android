@@ -27,9 +27,29 @@ public final class MediaFileStore {
    boolean sameRecording=existing!=null&&(existing.sha256.equals(hash)||(existing.sha256.isEmpty()&&existing.trackKey.startsWith("youtube:")));
    String key=sameRecording?existing.trackKey:matching.isEmpty()?"file:"+hash:matching.get(0).trackKey;
    JSONObject meta=existing==null?new JSONObject():Jsons.object(existing.payload);Jsons.put(meta,"sha256",hash);Jsons.put(meta,"size",bytes);Jsons.put(meta,"trackKey",key);if(!meta.has("title"))Jsons.put(meta,"title",uri.getLastPathSegment());boolean offline=provenLocalUri(context,uri);Jsons.put(meta,"availableOffline",offline);Jsons.put(meta,"availability",offline?"offline":"requiresNetwork");if(existing!=null)Jsons.put(meta,"owned",existing.owned);
-   try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(context,uri);String title=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),artist=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),album=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM),duration=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);if(title!=null)Jsons.put(meta,"title",title);if(artist!=null)Jsons.put(meta,"artist",artist);if(album!=null)Jsons.put(meta,"album",album);if(duration!=null)Jsons.put(meta,"durationMs",Long.parseLong(duration));}catch(Exception invalidMedia){/* An unreadable metadata header never prevents byte-safe indexing. */}
+   try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(context,uri);String title=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),artist=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),album=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM),duration=r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);if(title!=null)Jsons.put(meta,"title",title);if(artist!=null)Jsons.put(meta,"artist",artist);if(album!=null)Jsons.put(meta,"album",album);if(duration!=null)Jsons.put(meta,"durationMs",Long.parseLong(duration));String genre=OnlineTrack.text(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE),120);if(!genre.isEmpty())Jsons.put(meta,"genre",genre);else meta.remove("genre");Jsons.put(meta,"genreScanned",true);}catch(Exception invalidMedia){/* An unreadable metadata header never prevents byte-safe indexing. */}
    publish(key,uri,meta);return Jsons.put(meta,"uri",uri.toString());
   }catch(Exception e){throw new IllegalStateException("Não foi possível ler este arquivo.",e);}
+ }
+ /** Reuse the indexed tag, or read an older local file once without rescanning its bytes. */
+ String indexedGenre(JSONObject track, boolean scan) {
+  String key=track.optString("trackKey"), source=track.optString("localUri",track.optString("uri"));
+  if(!source.startsWith("content://")&&!source.startsWith("file://"))return "";
+  MediaFileRow row=dao.mediaByUri(source);
+  JSONObject indexed=row==null?new JSONObject():Jsons.object(row.payload);
+  String genre=OnlineTrack.text(indexed.optString("genre"),120);
+  if(indexed.optBoolean("genreScanned")||!genre.isEmpty())return genre;
+  if(!track.optBoolean("downloaded"))return "";
+  android.content.SharedPreferences cached=context.getSharedPreferences("slasher_file_genres_v1",Context.MODE_PRIVATE);
+  String cacheKey=key+":"+Jsons.digest(source)+":"+(row==null?0:row.verifiedAt);
+  if(cached.contains(cacheKey))return cached.getString(cacheKey,"");
+  if(!scan)return null;
+  try(MediaMetadataRetriever reader=new MediaMetadataRetriever()){
+   reader.setDataSource(context,Uri.parse(source));
+   genre=OnlineTrack.text(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE),120);
+   cached.edit().putString(cacheKey,genre).apply();
+   return genre;
+  }catch(Exception unavailable){return "";}
  }
  public void publish(String trackKey,Uri uri,JSONObject metadata){
   TrackKeys.canonical(Jsons.of("trackKey",trackKey));MediaFileRow r=new MediaFileRow();r.id=Jsons.digest(uri.toString());r.trackKey=trackKey;r.uri=uri.toString();r.sha256=metadata.optString("sha256");r.bytes=Math.max(0,metadata.optLong("size"));r.verifiedAt=System.currentTimeMillis();r.availableOffline=metadata.optBoolean("availableOffline",true);r.owned=metadata.optBoolean("owned");r.payload=Jsons.copy(metadata).toString();dao.putMedia(r);

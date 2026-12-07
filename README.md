@@ -6,9 +6,16 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 ## Installation and usage
 
-1. In Slasher 3.5.0, open **Ajustes → Atualizações → Verificar** and install the available update. On a new device with Android 8.0 or later and an updated Android System WebView, download **Slasher-4.0.apk**. [Official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest)
+1. In an installed public version of Slasher, open **Ajustes → Atualizações → Verificar** and install the available update. On a new device with Android 8.0 or later and an updated Android System WebView, download the APK from the public release channel. [Official release channel](https://github.com/XxThe-CryomancerxX/slasher-updates/releases/latest)
 2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
 3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
+
+### Slasher 4.1
+
+- Open **Música → Descobrir → Mixes por estilo** to play or save collections based on your recent listening. Style mixes appear once the library has enough matching tracks.
+- Tap your avatar to open **Perfil**. Add friends by exact username and enable incoming requests in your profile if you want people to be able to invite you.
+- Accepted friends can choose to share their most-listened public tracks. Open **Mais ouvidas → Montar mix em dupla** to preview and save a playlist based on both profiles.
+- Use **Ajustes → Aparência → Reduzir transparência** for opaque surfaces. The social profile requires a Slasher server reporting `accountApi: 4`.
 
 ### What’s new in 3.5.0
 

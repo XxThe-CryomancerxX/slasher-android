@@ -69,7 +69,7 @@ class HostedTests(unittest.TestCase):
             config.chmod(0o600)
             app = make_application(config)
             credentials = {"username": "listener", "password": "another disposable passphrase"}
-            self.assertEqual(3, self.call(app, "/healthz")[1]["accountApi"])
+            self.assertEqual(4, self.call(app, "/healthz")[1]["accountApi"])
             status, owner = self.call(app, "/v1/auth/username/register", credentials)
             self.assertEqual(201, status)
             self.assertEqual("listener", owner["profile"]["username"])

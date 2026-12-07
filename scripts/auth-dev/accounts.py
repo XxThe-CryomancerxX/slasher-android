@@ -9,6 +9,8 @@ import secrets
 import sqlite3
 import time
 
+from social import initialize_social
+
 
 @dataclass(repr=False, frozen=True)
 class Message:
@@ -90,6 +92,7 @@ class Accounts:
             db.execute("""CREATE TABLE IF NOT EXISTS throttles (
                 identity TEXT NOT NULL, action TEXT NOT NULL, slot INTEGER NOT NULL, used INTEGER NOT NULL,
                 PRIMARY KEY(identity, action, slot))""")
+            initialize_social(db)
 
     @contextmanager
     def _transaction(self):

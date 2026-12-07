@@ -67,6 +67,7 @@ public final class OnlineTrack {
             if("https".equals(channel.getScheme())&&channel.getRawUserInfo()==null&&("www.youtube.com".equals(host)||"youtube.com".equals(host))&&channel.getPath().matches("/channel/UC[A-Za-z0-9_-]{22}/?"))artistId="youtube:channel:"+channel.getPath().substring(9).replace("/","");
         }catch(Exception invalidChannel){}
         if(artistId.matches("youtube:channel:UC[A-Za-z0-9_-]{22}"))put(track,"artistId",artistId);
+        GenreMetadata.copy(input, track);
         put(track, "mime", "audio/*"); put(track, "source", "youtube");
         put(track, "remote", true); put(track, "requiresNetwork", true);
         long duration = input.optLong("durationMs", -1);

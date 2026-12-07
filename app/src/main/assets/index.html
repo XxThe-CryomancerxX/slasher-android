@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#10100f">
+  <meta name="theme-color" content="#15131c">
   <meta name="color-scheme" content="dark light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: content: https://slasher.local; media-src 'self' content:; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Slasher — Sua biblioteca de mídia</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="recap.css">
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="social.css">
   <script defer src="app.js"></script>
   <script defer src="music.js"></script>
   <script defer src="journey.js"></script>
+  <script defer src="social.js"></script>
   <script defer src="recap.js"></script>
   <script defer src="archive.js"></script>
   <script defer src="updates.js"></script>
@@ -166,7 +169,7 @@
   <div class="setting-intro"><h2 id="appearance-title">Aparência</h2><p>Personalize a biblioteca e os reprodutores.</p></div>
   <div class="setting-panel panel appearance-panel">
     <div class="theme-preview" aria-hidden="true"><svg class="preview-slash" viewBox="0 0 28 32"><path d="M12 2h6L7 30H1zM23 2h4L16 30h-4z" fill="currentColor" stroke="none"/></svg><span>Slasher<span>Prévia do tema</span></span><span class="preview-line"></span></div>
-    <label class="setting-row" for="theme-select"><span><strong>Tema</strong><span>Use o modo claro, escuro ou do aparelho.</span></span><select id="theme-select"><option value="dark">Escuro</option><option value="light">Claro</option><option value="system">Do aparelho</option></select></label>
+    <label class="setting-row" for="theme-select"><span><strong>Tema</strong><span>Use o modo claro, escuro ou do aparelho.</span></span><select id="theme-select"><option value="dark">Escuro</option><option value="light">Claro</option><option value="system">Do aparelho</option></select></label><label class="setting-row" for="reduce-transparency"><span><strong>Reduzir transparência</strong><span>Substitui o blur por superfícies opacas.</span></span><input class="switch" type="checkbox" id="reduce-transparency"></label>
     <fieldset class="accent-settings"><legend>Cor de destaque</legend>
       <div class="accent-options">
         <button class="accent-swatch accent-original" type="button" data-accent="" aria-label="Cor original" aria-pressed="true"></button>
@@ -177,7 +180,78 @@
       </div>
     </fieldset>
   </div>
-</section><section class="setting-section" aria-labelledby="archive-title"><div class="setting-intro"><h2 id="archive-title">Backup portátil</h2><p>Leve suas playlists, letras pessoais e histórico para outra instalação.</p></div><div class="setting-controls archive-controls"><label class="setting-row" for="archive-include-media"><span>Incluir músicas e vídeos</span><input type="checkbox" id="archive-include-media"></label><p id="archive-help" class="meta">ZIP sem senha. Até 10 mil arquivos, 4 GB por arquivo e 16 GB no total; metadados até 256 MB. Arquivos originais não são alterados.</p><div class="archive-actions"><button id="archive-export" class="text-button" type="button">Exportar backup</button><button id="archive-import" class="text-button" type="button">Importar backup</button></div><p id="archive-status" class="meta" role="status" aria-live="polite"></p><div id="archive-preview" class="archive-preview" hidden><h3 id="archive-owner">Backup deste espaço</h3><p id="archive-counts"></p><p id="archive-space" class="meta"></p><p id="archive-conflicts" class="meta"></p><label id="archive-other-choice" class="setting-row" for="archive-other-owner" hidden><span>Importar os dados deste outro espaço para minha conta atual</span><input type="checkbox" id="archive-other-owner"></label><button id="archive-confirm" class="primary-button" type="button" disabled>Mesclar e restaurar</button></div></div></section><section class="setting-section" aria-labelledby="download-settings-title"><div class="setting-intro"><h2 id="download-settings-title">Downloads</h2><p>Controle a conexão e a sua fila.</p></div><div class="setting-panel panel"><label class="setting-row" for="wifi-only"><span><strong>Somente por Wi-Fi</strong><span>Novos downloads aguardam uma conexão Wi-Fi.</span></span><input class="switch" type="checkbox" id="wifi-only"></label><label class="setting-row" for="notifications"><span><strong>Avisos de conclusão</strong><span>Receba um aviso ao terminar de baixar.</span></span><input class="switch" type="checkbox" id="notifications"></label><label class="setting-row" for="max-downloads"><span><strong>Downloads simultâneos</strong><span>Vale para os próximos arquivos da fila.</span></span><select id="max-downloads"><option value="1">1 arquivo</option><option value="2">2 arquivos</option><option value="3">3 arquivos</option><option value="4">4 arquivos</option><option value="5">5 arquivos</option></select></label><div class="setting-row"><span><strong>Pasta de destino</strong><span id="output-folder-label" role="status">Música e vídeo · Slasher</span></span><button id="choose-output-folder" type="button" class="text-button">Mudar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Pastas padrão</strong><span>Áudio em Music/Slasher e vídeo em Movies/Slasher.</span></span><button id="default-output-folder" type="button" class="text-button">Restaurar</button></div></div></section><section class="setting-section" aria-labelledby="lyrics-settings-title"><div class="setting-intro"><h2 id="lyrics-settings-title">Letras</h2><p>Acompanhe a música no reprodutor.</p></div><div class="setting-panel panel"><label class="setting-row" for="automatic-lyrics"><span><strong>Buscar letras automaticamente</strong><span>Busca letras incorporadas e consulta LRCLIB e lyrics.ovh ao ouvir ou baixar uma música. Letras sincronizadas acompanham a faixa quando a versão corresponde.</span></span><input class="switch" type="checkbox" id="automatic-lyrics"></label><label class="setting-row" for="lyrics-text-scale"><span><strong>Tamanho do texto</strong><span>Ajuste as letras e mantenha a escala de fonte do Android.</span></span><select id="lyrics-text-scale"><option value="0.8">80%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></label><label class="setting-row" for="lyrics-expanded"><span><strong>Leitura expandida</strong><span>Mais espaço para a letra, com menos controles na tela.</span></span><input class="switch" type="checkbox" id="lyrics-expanded"></label></div></section><section class="setting-section" aria-labelledby="files-settings-title"><div class="setting-intro"><h2 id="files-settings-title">Arquivos</h2><p>Abra seus vídeos e áudios no Slasher.</p></div><div class="setting-panel panel"><div class="setting-row"><span><strong>Mídias do aparelho</strong><span>Permita acesso para incluir arquivos locais.</span></span><button class="text-button" data-action="scan">Permitir<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Escolher um arquivo</strong><span>Adicione sem liberar toda a biblioteca.</span></span><button class="text-button" data-action="import">Escolher<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><section class="setting-section" aria-labelledby="about-title"><div class="setting-intro"><h2 id="about-title">Sobre o Slasher</h2><p>Uma biblioteca pessoal, feita do zero.</p></div><div class="about-panel"><span>Versão <span data-version>—</span></span><p>Downloads de links públicos compatíveis e arquivos diretos. A disponibilidade de formatos depende da origem.</p><p>Seus arquivos e preferências ficam neste aparelho. Tipografia Inter, licenciada sob SIL Open Font License.</p></div></section></div></section>
+</section><section class="setting-section" aria-labelledby="archive-title"><div class="setting-intro"><h2 id="archive-title">Backup portátil</h2><p>Leve suas playlists, letras pessoais e histórico para outra instalação.</p></div><div class="setting-controls archive-controls"><label class="setting-row" for="archive-include-media"><span>Incluir músicas e vídeos</span><input type="checkbox" id="archive-include-media"></label><p id="archive-help" class="meta">ZIP sem senha. Até 10 mil arquivos, 4 GB por arquivo e 16 GB no total; metadados até 256 MB. Arquivos originais não são alterados.</p><div class="archive-actions"><button id="archive-export" class="text-button" type="button">Exportar backup</button><button id="archive-import" class="text-button" type="button">Importar backup</button></div><p id="archive-status" class="meta" role="status" aria-live="polite"></p><div id="archive-preview" class="archive-preview" hidden><h3 id="archive-owner">Backup deste espaço</h3><p id="archive-counts"></p><p id="archive-space" class="meta"></p><p id="archive-conflicts" class="meta"></p><label id="archive-other-choice" class="setting-row" for="archive-other-owner" hidden><span>Importar os dados deste outro espaço para minha conta atual</span><input type="checkbox" id="archive-other-owner"></label><button id="archive-confirm" class="primary-button" type="button" disabled>Mesclar e restaurar</button></div></div></section><section class="setting-section" aria-labelledby="download-settings-title"><div class="setting-intro"><h2 id="download-settings-title">Downloads</h2><p>Controle a conexão e a sua fila.</p></div><div class="setting-panel panel"><label class="setting-row" for="wifi-only"><span><strong>Somente por Wi-Fi</strong><span>Novos downloads aguardam uma conexão Wi-Fi.</span></span><input class="switch" type="checkbox" id="wifi-only"></label><label class="setting-row" for="notifications"><span><strong>Avisos de conclusão</strong><span>Receba um aviso ao terminar de baixar.</span></span><input class="switch" type="checkbox" id="notifications"></label><label class="setting-row" for="max-downloads"><span><strong>Downloads simultâneos</strong><span>Vale para os próximos arquivos da fila.</span></span><select id="max-downloads"><option value="1">1 arquivo</option><option value="2">2 arquivos</option><option value="3">3 arquivos</option><option value="4">4 arquivos</option><option value="5">5 arquivos</option></select></label><div class="setting-row"><span><strong>Pasta de destino</strong><span id="output-folder-label" role="status">Música e vídeo · Slasher</span></span><button id="choose-output-folder" type="button" class="text-button">Mudar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Pastas padrão</strong><span>Áudio em Music/Slasher e vídeo em Movies/Slasher.</span></span><button id="default-output-folder" type="button" class="text-button">Restaurar</button></div></div></section><section class="setting-section" aria-labelledby="lyrics-settings-title"><div class="setting-intro"><h2 id="lyrics-settings-title">Letras</h2><p>Acompanhe a música no reprodutor.</p></div><div class="setting-panel panel"><label class="setting-row" for="automatic-lyrics"><span><strong>Buscar letras automaticamente</strong><span>Busca letras incorporadas e consulta LRCLIB e lyrics.ovh ao ouvir ou baixar uma música. Letras sincronizadas acompanham a faixa quando a versão corresponde.</span></span><input class="switch" type="checkbox" id="automatic-lyrics"></label><label class="setting-row" for="lyrics-text-scale"><span><strong>Tamanho do texto</strong><span>Ajuste as letras e mantenha a escala de fonte do Android.</span></span><select id="lyrics-text-scale"><option value="0.8">80%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></label><label class="setting-row" for="lyrics-expanded"><span><strong>Leitura expandida</strong><span>Mais espaço para a letra, com menos controles na tela.</span></span><input class="switch" type="checkbox" id="lyrics-expanded"></label></div></section><section class="setting-section" aria-labelledby="files-settings-title"><div class="setting-intro"><h2 id="files-settings-title">Arquivos</h2><p>Abra seus vídeos e áudios no Slasher.</p></div><div class="setting-panel panel"><div class="setting-row"><span><strong>Mídias do aparelho</strong><span>Permita acesso para incluir arquivos locais.</span></span><button class="text-button" data-action="scan">Permitir<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="setting-row"><span><strong>Escolher um arquivo</strong><span>Adicione sem liberar toda a biblioteca.</span></span><button class="text-button" data-action="import">Escolher<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><section class="setting-section" aria-labelledby="about-title"><div class="setting-intro"><h2 id="about-title">Sobre o Slasher</h2><p>Uma biblioteca pessoal, feita do zero.</p></div><div class="about-panel"><span>Versão <span data-version>—</span></span><p>Downloads de links públicos compatíveis e arquivos diretos. A disponibilidade de formatos depende da origem.</p><p>Seus arquivos e preferências ficam neste aparelho. Tipografia Inter e Bricolage Grotesque, licenciada sob SIL Open Font License.</p></div></section></div></section>
+      <section id="screen-perfil" class="screen" hidden aria-labelledby="title-perfil">
+        <div class="page-heading"><h1 id="title-perfil">Perfil</h1>
+          <button id="social-account" class="text-button" type="button">Gerenciar conta</button>
+        </div>
+        <div class="social-hero">
+          <span id="social-avatar" class="social-avatar social-avatar-large" aria-hidden="true"></span>
+          <div class="social-identity"><h2 id="social-name"></h2><p class="meta" id="social-handle"></p>
+            <button id="social-copy" type="button" class="text-button" hidden>Copiar meu @</button>
+          </div>
+        </div>
+        <p id="social-status" class="social-status" role="status" aria-live="polite" hidden></p>
+        <div id="social-unavailable" class="social-panel" hidden>
+          <button id="social-retry" class="secondary-button" type="button">Tentar novamente</button>
+        </div>
+        <div id="social-content" hidden>
+          <div class="social-columns">
+            <section class="social-panel" aria-labelledby="social-edit-title">
+              <h2 id="social-edit-title">Meu perfil</h2>
+              <form id="social-profile-form" class="social-form">
+                <label for="social-display-name">Nome de exibição</label>
+                <input id="social-display-name" maxlength="40" autocomplete="off">
+                <label for="social-preset">Imagem de perfil</label>
+                <div class="social-row-actions">
+                  <select id="social-preset">
+                    <option value="">Manter imagem atual</option>
+                    <option value="preset:default">Inicial do nome</option>
+                    <option value="preset:bolt">Raio</option>
+                    <option value="preset:wave">Onda</option>
+                    <option value="preset:star">Estrela</option>
+                    <option value="preset:headphones">Fone</option>
+                    <option value="preset:moon">Lua</option>
+                  </select>
+                  <button type="button" class="text-button" id="social-photo">Usar foto</button>
+                </div>
+                <label class="social-switch"><span>Aceitar convites pelo meu @</span><input id="social-requests" type="checkbox" class="switch"></label>
+                <label class="social-switch"><span>Mostrar minhas mais ouvidas aos amigos</span><input id="social-sharing" type="checkbox" class="switch"></label>
+                <button class="primary-button" type="submit">Salvar perfil</button>
+              </form>
+            </section>
+            <section class="social-panel" aria-labelledby="social-friends-title">
+              <div class="section-top">
+                <h2 id="social-friends-title">Amigos</h2>
+                <button id="social-refresh" class="text-button" type="button">Atualizar</button>
+              </div>
+              <form id="social-invite-form" class="social-form">
+                <label for="social-invite-user">Nome de usuário do amigo</label>
+                <div class="social-row-actions">
+                  <input id="social-invite-user" maxlength="33" placeholder="@usuário" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                  <button class="secondary-button" type="submit">Convidar</button>
+                </div>
+              </form>
+              <ul class="social-list" id="social-friends"></ul>
+              <details id="social-incoming-panel"><summary>Convites recebidos <span id="social-incoming-count"></span></summary><ul class="social-list" id="social-incoming"></ul></details>
+              <details><summary>Convites enviados</summary><ul class="social-list" id="social-outgoing"></ul></details>
+              <details><summary>Perfis bloqueados</summary><ul class="social-list" id="social-blocked"></ul></details>
+            </section>
+          </div>
+          <section class="social-panel social-listening" id="social-listening" hidden aria-labelledby="social-listening-title">
+            <div class="section-top">
+              <h2 id="social-listening-title"></h2>
+              <button id="social-close-taste" class="text-button" type="button">Fechar</button>
+            </div>
+            <div class="social-row-actions" id="social-taste-controls">
+              <button id="social-preview-mix" class="secondary-button" type="button">Montar mix em dupla</button>
+              <button id="social-save-mix" class="primary-button" type="button" hidden>Salvar playlist</button>
+            </div>
+            <p class="meta" id="social-listening-status" aria-live="polite"></p>
+            <ol class="social-list" id="social-top-tracks"></ol>
+          </section>
+        </div>
+      </section>
     </main>
   </div>
   <section id="music-now-playing" class="music-now-playing playback-dock" aria-label="Reprodução atual" hidden>

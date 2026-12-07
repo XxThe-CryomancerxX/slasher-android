@@ -62,7 +62,7 @@ public final class PlayerUi {
     private final Activity activity;
     private final Listener listener;
     private final boolean audio, landscape;
-    private final int ink, muted, panel, raised, accent, onAccent;
+    private final int ink, muted, panel, raised, accent, onAccent, outline, videoChrome;
     private final Typeface normal, strong;
     private final TextView title, artist, detail, state, elapsed, duration;
     private final SeekBar seek;
@@ -94,9 +94,9 @@ public final class PlayerUi {
         landscape=configuration.orientation==Configuration.ORIENTATION_LANDSCAPE;
         Appearance controls=Appearance.get(activity,!audio);
         ink=controls.text;muted=controls.muted;panel=controls.surface;raised=controls.raised;
-        accent=controls.accent;onAccent=controls.onAccent;
-        Typeface loaded;try{loaded=Typeface.createFromAsset(activity.getAssets(),"fonts/Inter.ttf");}catch(Exception ignored){loaded=Typeface.create("sans-serif",Typeface.NORMAL);}
-        normal=loaded;strong=Typeface.create(loaded,Typeface.BOLD);
+        accent=controls.accent;onAccent=controls.onAccent;outline=controls.outline;
+        videoChrome=controls.reducedTransparency?panel:(panel&0x00ffffff)|0xf5000000;
+        normal=Appearance.interfaceTypeface(activity);strong=Typeface.create(normal,Typeface.BOLD);
         gestureDetector = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
             @Override public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
@@ -133,6 +133,8 @@ public final class PlayerUi {
         root=new FrameLayout(activity);root.setId(R.id.player_root);root.setBackgroundColor(audio?controls.background:Color.BLACK);
         surface=new SurfaceView(activity);surface.setId(R.id.player_surface);surface.setFocusable(false);surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         title=text(R.id.player_title,"Arquivo sem título",audio?24:17,ink,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setTypeface(Appearance.displayTypeface(activity));
+        title.setLetterSpacing(-.025f);
         artist=text(R.id.player_artist,"Artista desconhecido",14,muted,false);artist.setMaxLines(1);artist.setEllipsize(TextUtils.TruncateAt.END);
         detail=text(R.id.player_detail,audio?"Áudio local":"Vídeo local",12,muted,false);detail.setMaxLines(1);detail.setEllipsize(TextUtils.TruncateAt.END);
         state=text(R.id.player_state,"Preparando…",12,muted,false);state.setMaxLines(1);state.setEllipsize(TextUtils.TruncateAt.END);state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -163,7 +165,7 @@ public final class PlayerUi {
         LinearLayout times=new LinearLayout(activity);times.setGravity(Gravity.CENTER_VERTICAL);times.setPadding(dp(8),0,dp(8),0);
         times.addView(elapsed,new LinearLayout.LayoutParams(0,dp(18),1));times.addView(duration,new LinearLayout.LayoutParams(0,dp(18),1));
         if(audio){
-            // The visual track and readout are compact; the seek target still spans48dp.
+            // The visual track and readout are compact. The seek target spans 48dp.
             seek.setPadding(dp(8),0,dp(8),dp(16));timeline.addView(seek,new FrameLayout.LayoutParams(-1,dp(48)));FrameLayout.LayoutParams timeLp=new FrameLayout.LayoutParams(-1,dp(18));timeLp.topMargin=dp(32);timeline.addView(times,timeLp);
         }else{((LinearLayout)timeline).setOrientation(LinearLayout.VERTICAL);timeline.addView(seek,new LinearLayout.LayoutParams(-1,dp(48)));timeline.addView(times,new LinearLayout.LayoutParams(-1,dp(18)));}
         LinearLayout transport=new LinearLayout(activity);transport.setGravity(Gravity.CENTER);transport.setOrientation(LinearLayout.HORIZONTAL);
@@ -196,8 +198,9 @@ public final class PlayerUi {
         LinearLayout header=new LinearLayout(activity);header.setGravity(Gravity.CENTER_VERTICAL);header.setPadding(dp(8),0,dp(8),0);
         header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));
         if(audio){
+            header.setBackgroundColor(panel);
             LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);heading.setGravity(Gravity.CENTER);heading.setId(R.id.player_sleep_timer);heading.setMinimumHeight(dp(48));heading.setOnClickListener(v->listener.sleepTimer());heading.setClickable(false);heading.setBackground(ripple(Color.TRANSPARENT,false));timerTouch=heading;
-            TextView context=text(landscape?R.id.player_route:View.NO_ID,landscape?"Reprodução local":"Sua música",13,ink,false);context.setGravity(Gravity.CENTER);context.setMaxLines(1);context.setEllipsize(TextUtils.TruncateAt.END);headerContext=context;if(landscape)outputRoute=context;heading.addView(context,new LinearLayout.LayoutParams(-1,-2));state.setTextSize(11);state.setTextColor(ink);state.setGravity(Gravity.CENTER);heading.addView(state,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+            TextView context=text(landscape?R.id.player_route:View.NO_ID,landscape?"Reprodução local":"Sua música",13,ink,true);context.setGravity(Gravity.CENTER);context.setMaxLines(1);context.setEllipsize(TextUtils.TruncateAt.END);headerContext=context;if(landscape)outputRoute=context;heading.addView(context,new LinearLayout.LayoutParams(-1,-2));state.setTextSize(11);state.setTextColor(muted);state.setGravity(Gravity.CENTER);heading.addView(state,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
             IconButton more=icon(R.id.player_more,"more","Mais opções de reprodução",listener::more,false);
             LinearLayout column=new LinearLayout(activity);column.setOrientation(LinearLayout.VERTICAL);column.addView(header,new LinearLayout.LayoutParams(-1,dp(56)));
             ScrollView scroll=new ScrollView(activity);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -213,7 +216,7 @@ public final class PlayerUi {
             AudioContent content=new AudioContent(activity,metadata,timeline,transport,landscape?null:route);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(column,new FrameLayout.LayoutParams(-1,-1));root.post(content::requestLayout);
             surface.setVisibility(View.GONE);root.addView(surface,new FrameLayout.LayoutParams(1,1));videoCanvas=null;chrome=null;videoTouch=null;
         } else {
-            LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);heading.setPadding(dp(8),0,dp(8),0);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));heading.addView(detail,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));header.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setBackground(round(0xed10100f,dp(12)));
+            LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);heading.setPadding(dp(8),0,dp(8),0);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));heading.addView(detail,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));header.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setBackground(chromePanel(18));
             videoCanvas=new AspectFrame(activity);videoCanvas.addView(surface);subtitles=new androidx.media3.ui.SubtitleView(activity);subtitles.setId(R.id.player_subtitles);subtitles.setApplyEmbeddedFontSizes(false);subtitles.setStyle(new androidx.media3.ui.CaptionStyleCompat(Color.WHITE,0x99000000,Color.TRANSPARENT,androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,Color.BLACK,normal));subtitles.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);videoCanvas.addView(subtitles);root.addView(videoCanvas,new FrameLayout.LayoutParams(-1,-1));
             videoTouch=new View(activity);videoTouch.setContentDescription("Controles de vídeo: toque para mostrar/ocultar, arraste horizontalmente para buscar, verticalmente na direita para volume, na esquerda para brilho");videoTouch.setFocusable(true);
             videoTouch.setOnTouchListener((v, event) -> {
@@ -222,11 +225,11 @@ public final class PlayerUi {
                 return true;
             });
             root.addView(videoTouch,new FrameLayout.LayoutParams(-1,-1));
-            LinearLayout lower=new LinearLayout(activity);lower.setOrientation(LinearLayout.VERTICAL);lower.setPadding(dp(8),dp(8),dp(8),dp(6));lower.setBackground(round(0xed10100f,dp(12)));state.setPadding(dp(8),0,dp(8),0);lower.addView(state,new LinearLayout.LayoutParams(-1,dp(20)));lower.addView(timeline,new LinearLayout.LayoutParams(-1,dp(66)));lower.addView(tools,new LinearLayout.LayoutParams(-1,dp(toolsHeight)));
+            LinearLayout lower=new LinearLayout(activity);lower.setOrientation(LinearLayout.VERTICAL);lower.setPadding(dp(8),dp(8),dp(8),dp(6));lower.setBackground(chromePanel(20));state.setPadding(dp(8),0,dp(8),0);lower.addView(state,new LinearLayout.LayoutParams(-1,dp(20)));lower.addView(timeline,new LinearLayout.LayoutParams(-1,dp(66)));lower.addView(tools,new LinearLayout.LayoutParams(-1,dp(toolsHeight)));
             chrome=new VideoChrome(activity,header,transport,lower);chrome.setId(R.id.player_controls);root.addView(chrome,new FrameLayout.LayoutParams(-1,-1));
         }
-        errorLayer=new FrameLayout(activity);errorLayer.setId(R.id.player_error);errorLayer.setBackgroundColor(audio?0xf2000000:0xe6000000);errorLayer.setVisibility(View.GONE);errorLayer.setClickable(true);errorLayer.setFocusable(true);
-        LinearLayout errorCard=new LinearLayout(activity);errorCard.setOrientation(LinearLayout.VERTICAL);errorCard.setPadding(dp(24),dp(24),dp(24),dp(24));errorCard.setBackground(round(panel,dp(16)));
+        errorLayer=new FrameLayout(activity);errorLayer.setId(R.id.player_error);errorLayer.setBackgroundColor(controls.reducedTransparency?0xff181320:0xe6181320);errorLayer.setVisibility(View.GONE);errorLayer.setClickable(true);errorLayer.setFocusable(true);
+        LinearLayout errorCard=new LinearLayout(activity);errorCard.setOrientation(LinearLayout.VERTICAL);errorCard.setPadding(dp(24),dp(24),dp(24),dp(24));errorCard.setBackground(round(panel,dp(24)));
         TextView errorTitle=text(View.NO_ID,"Não foi possível reproduzir",18,ink,true);errorTitle.setMaxLines(2);errorCard.addView(errorTitle,new LinearLayout.LayoutParams(-1,-2));
         errorText=text(View.NO_ID,"",14,muted,false);LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(10);errorCard.addView(errorText,ep);
         LinearLayout errorActions=new LinearLayout(activity);errorActions.setGravity(Gravity.END);Button leave=label(View.NO_ID,"Fechar","Fechar reprodução",listener::close,false);retry=label(R.id.player_retry,"Tentar de novo","Tentar reproduzir novamente",()->{},true);LinearLayout.LayoutParams ea=new LinearLayout.LayoutParams(-2,dp(48));ea.setMargins(0,dp(20),dp(10),0);errorActions.addView(leave,ea);LinearLayout.LayoutParams er=new LinearLayout.LayoutParams(-2,dp(48));er.topMargin=dp(20);errorActions.addView(retry,er);errorCard.addView(errorActions,new LinearLayout.LayoutParams(-1,-2));FrameLayout.LayoutParams ec=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);ec.setMargins(dp(20),dp(16),dp(20),dp(16));ScrollView errorScroll=new ScrollView(activity);errorScroll.setFillViewport(false);errorScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);errorScroll.addView(errorCard,new ScrollView.LayoutParams(-1,-2));errorLayer.addView(errorScroll,ec);root.addView(errorLayer,new FrameLayout.LayoutParams(-1,-1));
@@ -330,8 +333,31 @@ public final class PlayerUi {
     private int dp(float value){return Math.round(value*activity.getResources().getDisplayMetrics().density);}
     private TextView text(int id,String value,int size,int color,boolean bold){TextView view=new TextView(activity);if(id!=View.NO_ID)view.setId(id);view.setText(value);view.setTextColor(color);view.setTextSize(size);view.setTypeface(bold?strong:normal);view.setIncludeFontPadding(false);view.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);return view;}
     private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
-    private RippleDrawable ripple(int color,boolean circle){GradientDrawable fill=round(color,dp(circle?100:24));GradientDrawable mask=round(Color.WHITE,dp(circle?100:24));return new RippleDrawable(ColorStateList.valueOf((ink&0x00ffffff)|0x25000000),fill,mask);}
-    private IconButton icon(int id,String symbol,String description,Runnable callback,boolean prominent){IconButton button=new IconButton(activity,symbol,prominent);button.setId(id);button.setContentDescription(description);button.setFocusable(true);button.setOnClickListener(v->callback.run());button.setBackground(ripple(prominent?accent:!audio&&("back10".equals(symbol)||"forward10".equals(symbol))?0xdd10100f:Color.TRANSPARENT,true));return button;}
+    private GradientDrawable chromePanel(int radius) {
+        // Video uses SurfaceView. The tint and edge stay readable over bright video frames.
+        GradientDrawable shape=round(videoChrome,dp(radius));
+        shape.setStroke(dp(1),outline);
+        return shape;
+    }
+    private RippleDrawable ripple(int color,boolean circle) {
+        int radius=dp(circle?100:12);
+        return ripple(round(color,radius),radius,color==accent?onAccent:ink);
+    }
+    private RippleDrawable ripple(GradientDrawable fill,int radius,int foreground) {
+        return new RippleDrawable(ColorStateList.valueOf((foreground&0x00ffffff)|0x25000000),
+                fill,round(Color.WHITE,radius));
+    }
+    private IconButton icon(int id,String symbol,String description,Runnable callback,boolean prominent) {
+        IconButton button=new IconButton(activity,symbol,prominent);
+        button.setId(id);button.setContentDescription(description);button.setFocusable(true);
+        button.setOnClickListener(v->callback.run());
+        if (!audio && ("back10".equals(symbol) || "forward10".equals(symbol))) {
+            button.setBackground(ripple(chromePanel(100),dp(100),ink));
+        } else {
+            button.setBackground(ripple(prominent?accent:Color.TRANSPARENT,true));
+        }
+        return button;
+    }
     private Button label(int id,String value,String description,Runnable callback,boolean primary){Button button=new Button(activity,null,0);button.setAllCaps(false);if(id!=View.NO_ID)button.setId(id);button.setText(value);button.setTextColor(primary?onAccent:ink);button.setTextSize(13);button.setTypeface(normal);button.setGravity(Gravity.CENTER);button.setMinHeight(dp(48));button.setMinWidth(dp(48));button.setPadding(dp(16),0,dp(16),0);button.setMaxLines(1);button.setEllipsize(TextUtils.TruncateAt.END);button.setContentDescription(description);button.setFocusable(true);button.setOnClickListener(v->callback.run());button.setBackground(ripple(primary?accent:raised,false));return button;}
     private void weighted(LinearLayout row,View button){row.addView(button,new LinearLayout.LayoutParams(0,dp(48),1));}
 
@@ -373,10 +399,39 @@ public final class PlayerUi {
         Bitmap bitmap;boolean contain;final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);final Path clip=new Path();final Path slash=new Path();final RectF bounds=new RectF();
         Artwork(Context context){super(context);}
         @Override public CharSequence getAccessibilityClassName(){return android.widget.ImageView.class.getName();}
-        @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);bounds.set(0,0,getWidth(),getHeight());clip.reset();clip.addRoundRect(bounds,dp(12),dp(12),Path.Direction.CW);canvas.save();canvas.clipPath(clip);paint.setStyle(Paint.Style.FILL);paint.setColor(panel);canvas.drawRect(bounds,paint);
+        @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);bounds.set(0,0,getWidth(),getHeight());clip.reset();float radius=dp(contain?22:10);clip.addRoundRect(bounds,radius,radius,Path.Direction.CW);canvas.save();canvas.clipPath(clip);paint.setStyle(Paint.Style.FILL);paint.setColor(panel);canvas.drawRect(bounds,paint);
             if(bitmap!=null&&!bitmap.isRecycled()) {float sx=getWidth()/(float)bitmap.getWidth(),sy=getHeight()/(float)bitmap.getHeight();float scale=contain?Math.min(sx,sy):Math.max(sx,sy);float w=bitmap.getWidth()*scale,h=bitmap.getHeight()*scale;bounds.set((getWidth()-w)/2,(getHeight()-h)/2,(getWidth()+w)/2,(getHeight()+h)/2);canvas.drawBitmap(bitmap,null,bounds,paint);}
-            else {float cx=getWidth()/2f,cy=getHeight()/2f,r=Math.min(cx,cy)*.8f;paint.setColor(0xff080808);canvas.drawCircle(cx,cy,r,paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1));paint.setColor(0xff252525);canvas.drawCircle(cx,cy,r*.8f,paint);canvas.drawCircle(cx,cy,r*.67f,paint);paint.setStyle(Paint.Style.FILL);paint.setColor(raised);canvas.drawCircle(cx,cy,r*.32f,paint);paint.setColor(ink);slash.reset();float unit=r*.09f;slash.moveTo(cx-2*unit,cy-1.8f*unit);slash.lineTo(cx-.8f*unit,cy-1.8f*unit);slash.lineTo(cx-2.2f*unit,cy+1.8f*unit);slash.lineTo(cx-3.4f*unit,cy+1.8f*unit);slash.close();slash.moveTo(cx+.7f*unit,cy-1.8f*unit);slash.lineTo(cx+1.7f*unit,cy-1.8f*unit);slash.lineTo(cx+.3f*unit,cy+1.8f*unit);slash.lineTo(cx-.7f*unit,cy+1.8f*unit);slash.close();canvas.drawPath(slash,paint);}
+            else drawRecord(canvas);
             canvas.restore();
+        }
+
+        private void drawRecord(Canvas canvas) {
+            float centerX=getWidth()/2f,centerY=getHeight()/2f;
+            float radius=Math.min(centerX,centerY)*.82f;
+            paint.setColor(raised);
+            canvas.drawCircle(centerX,centerY,radius,paint);
+            if (contain) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(1));
+                paint.setColor((outline&0x00ffffff)|0x80000000);
+                for (int groove=0;groove<5;groove++) {
+                    canvas.drawCircle(centerX,centerY,radius*(.92f-groove*.10f),paint);
+                }
+            }
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(panel);
+            canvas.drawCircle(centerX,centerY,radius*.38f,paint);
+            paint.setColor(accent);
+            slash.reset();
+            // Match the two slashes in the Web library wordmark.
+            slash.moveTo(12,2);slash.lineTo(18,2);slash.lineTo(7,30);slash.lineTo(1,30);slash.close();
+            slash.moveTo(23,2);slash.lineTo(27,2);slash.lineTo(16,30);slash.lineTo(12,30);slash.close();
+            float scale=radius*.45f/32f;
+            int saved=canvas.save();
+            canvas.translate(centerX-14f*scale,centerY-16f*scale);
+            canvas.scale(scale,scale);
+            canvas.drawPath(slash,paint);
+            canvas.restoreToCount(saved);
         }
     }
     private final class AspectFrame extends FrameLayout {

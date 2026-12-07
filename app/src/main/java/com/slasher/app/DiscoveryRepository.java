@@ -2,6 +2,8 @@
 package com.slasher.app;
 
 import android.content.Context;
+import com.slasher.app.data.CollectionRow;
+import com.slasher.app.data.MemberRow;
 import com.slasher.app.data.SettingRow;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -21,12 +23,14 @@ public final class DiscoveryRepository {
     private static final String TRACK_EXCLUSION = "exclusion:track:";
     private static final String ARTIST_EXCLUSION = "exclusion:artist:";
     private final LibraryStore library;
+    private final MediaFileStore files;
     private final ListeningStore listening;
     private final OperationStore operations;
     private final SuggestionRanker ranker = new SuggestionRanker();
 
     public DiscoveryRepository(Context context, String scope) {
         library = new LibraryStore(context, scope);
+        files = new MediaFileStore(context);
         listening = new ListeningStore(context, scope);
         operations = library.operations;
     }
@@ -35,6 +39,112 @@ public final class DiscoveryRepository {
         String day = LocalDate.parse(date).toString();
         JSONArray items = new JSONArray(recommend(null, day, SuggestionRanker.DAILY_MIX_SIZE));
         return Jsons.of("items", items, "count", items.length(), "date", day);
+    }
+
+    public JSONObject genreMixes(String date) {
+        String day = LocalDate.parse(date).toString();
+        Map<String, Double> history = listening.tasteWeights();
+        Map<String, JSONObject> pool = new LinkedHashMap<>();
+
+        JSONObject favorites = library.page("favorites", "", "recent", 0, 100);
+        List<String> mostHeard = new ArrayList<>(history.keySet());
+        mostHeard.sort(Comparator.<String>comparingDouble(history::get).reversed().thenComparing(key -> key));
+        for (String key : mostHeard.subList(0, Math.min(100, mostHeard.size()))) add(pool, library.track(key));
+        addPage(pool, favorites);
+        for (int offset = 0; offset >= 0 && offset < 400;) {
+            JSONObject page = library.page("tracks", "", "recent", offset, 200);
+            addPage(pool, page);
+            offset = page.optInt("nextOffset", -1);
+        }
+
+        Set<String> hiddenTracks = hidden(TRACK_EXCLUSION), hiddenArtists = hidden(ARTIST_EXCLUSION);
+        Set<String> artists = new HashSet<>();
+        for (String key : mostHeard) {
+            JSONObject track = pool.get(key);
+            if (!GenreMixes.visible(track, hiddenTracks, hiddenArtists)) continue;
+            String artist = SuggestionRanker.artist(track);
+            if (!artist.isEmpty() && artists.add(artist)) {
+                addPage(pool, library.page("artist:" + artist, "", "title", 0, 20));
+                if (artists.size() == 6) break;
+            }
+        }
+
+        int olderFiles = 0;
+        for (JSONObject track : pool.values()) {
+            if (GenreMixes.visible(track, hiddenTracks, hiddenArtists)
+                    && track.optString("genre").isEmpty() && track.optBoolean("downloaded")) {
+                String genre = files.indexedGenre(track, false);
+                if (genre == null && olderFiles < 50) {
+                    olderFiles++;
+                    genre = files.indexedGenre(track, true);
+                }
+                if (genre != null && !genre.isEmpty()) Jsons.put(track, "genre", genre);
+            }
+        }
+        JSONArray groups = GenreMixes.build(new ArrayList<>(pool.values()), history, hiddenTracks, hiddenArtists, day);
+        return Jsons.of("date", day, "groups", groups);
+    }
+
+    JSONArray genreQueue(JSONObject mix, String startKey) {
+        JSONArray tracks = currentMixTracks(mix);
+        if (startKey.isEmpty()) return tracks;
+        for (int i = 0; i < tracks.length(); i++) {
+            if (!startKey.equals(tracks.optJSONObject(i).optString("trackKey"))) continue;
+            JSONArray queue = new JSONArray();
+            for (int j = 0; j < tracks.length(); j++) queue.put(tracks.optJSONObject((i + j) % tracks.length()));
+            return queue;
+        }
+        throw new IllegalArgumentException("Esta faixa já não está neste mix.");
+    }
+
+    JSONObject saveGenreMix(JSONObject mix) {
+        return library.db.runInTransaction(() -> {
+            JSONArray tracks = currentMixTracks(mix);
+            String title = mix.optString("name");
+            List<String> keys = new ArrayList<>();
+            for (int i = 0; i < tracks.length(); i++) keys.add(tracks.optJSONObject(i).optString("trackKey"));
+            String id = "playlist-style-" + Jsons.digest(mix.optString("id") + ':' + String.join(",", keys));
+            CollectionRow existing = library.dao.collection(id);
+            if (existing != null) {
+                if (!existing.deleted && matchesPlaylist(id, keys)) return Jsons.of("ok", true, "id", id);
+                id = "playlist-" + java.util.UUID.randomUUID();
+            }
+            requireSaved(library.mutate("collection.create", Jsons.of("id", id, "type", "playlist", "name", title)));
+            for (String key : keys) {
+                requireSaved(library.mutate("member.add", Jsons.of("collectionId", id, "trackKey", key)));
+            }
+            return Jsons.of("ok", true, "id", id);
+        });
+    }
+
+    private boolean matchesPlaylist(String id, List<String> keys) {
+        List<MemberRow> saved = library.dao.memberPage(id, 0, keys.size() + 1);
+        if (saved.size() != keys.size()) return false;
+        for (int i = 0; i < keys.size(); i++) {
+            if (!keys.get(i).equals(saved.get(i).trackKey)) return false;
+        }
+        return true;
+    }
+
+    private JSONArray currentMixTracks(JSONObject mix) {
+        JSONArray saved = mix == null ? null : mix.optJSONArray("items");
+        if (saved == null || saved.length() < GenreMixes.MIN_TRACKS || saved.length() > GenreMixes.MAX_TRACKS) {
+            throw new IllegalArgumentException("Atualize os mixes e tente novamente.");
+        }
+        Set<String> hiddenTracks = hidden(TRACK_EXCLUSION), hiddenArtists = hidden(ARTIST_EXCLUSION);
+        JSONArray tracks = new JSONArray();
+        for (int i = 0; i < saved.length(); i++) {
+            JSONObject track = library.track(saved.optJSONObject(i).optString("trackKey"));
+            if (!GenreMixes.visible(track, hiddenTracks, hiddenArtists)) {
+                throw new IllegalArgumentException("Uma faixa mudou. Atualize os mixes e tente novamente.");
+            }
+            tracks.put(track);
+        }
+        return tracks;
+    }
+
+    private static void requireSaved(JSONObject result) {
+        if (!result.optBoolean("ok")) throw new IllegalArgumentException(result.optString("error"));
     }
 
     public JSONObject similar(String trackKey) {

@@ -12,6 +12,11 @@
   let pageScope = 'guest';
   const knownCollections=new Map();
   let dailyMix = { status: 'idle', date: '', requestId: '', items: [], error: '' };
+  let genreMixes = { status: 'idle', date: '', requestId: '', groups: [], selected: '', error: '' };
+  let genreTimer;
+  const genreSaves = new Map();
+  const savedGenreMixes = new Map();
+  const expandedGenreMixes = new Set();
   let exclusions = { tracks: [], artists: [], error: '' };
   function localDay() {
     const date = new Date();
@@ -34,7 +39,12 @@
         && ['playlist','album'].includes(tab) && paged.status === 'ready'
         && (paged.kind.startsWith('collection:') || ['playlists','albums'].includes(paged.kind))) requestPage(paged.kind);
     if (method === 'libraryAction' && JSON.parse(args[0]).action === 'favorite') {
-    dailyMix.status = 'idle'; if (tab === 'suggestions' && location.hash.startsWith('#musica')) loadDailyMix();
+    dailyMix.status = 'idle';
+    genreMixes.status = 'idle';
+    if (tab === 'suggestions' && location.hash.startsWith('#musica')) {
+      loadDailyMix();
+      loadGenreMixes();
+    }
   } return answer; } catch (_) { mutationError = 'Não foi possível confirmar a alteração. Atualize a lista.'; ui.toast(mutationError); return null; } }
   function empty(title, description, actionText, action) { const box = n('div', 'empty-state music-empty'); const copy = n('div'); copy.append(n('h3', '', title), n('p', '', description)); box.append(copy); if (actionText) box.append(button(actionText, action)); return box; }
   const text = (value, fallback = '') => String(value == null ? fallback : value).slice(0, 500);
@@ -305,7 +315,10 @@
     $$('[data-music-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.musicTab === tab)));
     $('#music-suggestions').hidden = tab !== 'suggestions'; $('#music-downloaded').hidden = tab !== 'downloaded'; $('#music-collections').hidden = !['album', 'playlist'].includes(tab); $('#music-capsule').hidden = tab !== 'capsule'; render();
     if (tab === 'downloaded') requestPage();
-    if (tab === 'suggestions' && dailyMix.status === 'idle' && location.hash.startsWith('#musica')) loadDailyMix();
+    if (tab === 'suggestions' && location.hash.startsWith('#musica')) {
+      if (dailyMix.status === 'idle') loadDailyMix();
+      loadGenreMixes();
+    }
     if (tab === 'capsule') {
       window.dispatchEvent(new CustomEvent('slasher-capsule-open'));
       loadAvailableMonths();
@@ -462,7 +475,7 @@
   $('#music-filter').addEventListener('input', () => { clearTimeout(pageTimer); pageTimer=setTimeout(()=>requestPage(),160); });
   $('#music-library-kind')?.addEventListener('change',()=>requestPage());
   $('#music-library-sort')?.addEventListener('change',()=>requestPage());
-  $('#music-refresh').addEventListener('click', () => { read(true); if(tab==='downloaded')requestPage(); if (tab === 'suggestions') { loadDailyMix(); if (discovery.query) search(discovery.query); } });
+  $('#music-refresh').addEventListener('click', () => { read(true); if(tab==='downloaded')requestPage(); if (tab === 'suggestions') { loadDailyMix(); loadGenreMixes(); if (discovery.query) search(discovery.query); } });
   $('#music-search-form').addEventListener('submit', event => { event.preventDefault(); search($('#music-query').value); }); $('#music-query').addEventListener('input', () => { $('#music-search-error').hidden = true; }); $('#music-search-cancel').addEventListener('click', cancelDiscovery);
   $$('[data-music-query]').forEach(b => b.addEventListener('click', () => search(b.dataset.musicQuery)));
   $('#music-create').addEventListener('click', () => collectionName(tab === 'playlist' ? 'playlist' : 'album'));
@@ -516,7 +529,8 @@
     if (!mutate(method, id, hide)) return;
     loadExclusions();
     dailyMix.status = 'idle';
-    if (tab === 'suggestions') loadDailyMix();
+    genreMixes.status = 'idle';
+    if (tab === 'suggestions') { loadDailyMix(); loadGenreMixes(); }
   }
 
   function addPreferenceActions(content, track) {
@@ -554,27 +568,219 @@
         button('Buscar música', () => $('#music-query').focus()));
     } else {
       const rows = n('ol', 'mix-rows');
-      for (const track of dailyMix.items.slice(0, 4)) {
-        const row = n('li');
-        const start = button('', () => playMix('', track.trackKey), 'mix-track');
-        start.setAttribute('aria-label', 'Tocar mix a partir de ' + text(track.title, 'música'));
-        const copy = n('span', 'mix-track-copy');
-        copy.append(n('strong', '', text(track.title, 'Música sem título')),
-          n('span', 'meta', text(track.artist, 'Artista não informado')));
-        start.append(cover(track), copy, n('span', 'meta', track.durationMs ? clock(track.durationMs) : ''));
-        row.append(start, button('Opções de ' + text(track.title, 'música'), () => savedOptions(track),
-          'icon-button', 'more'));
-        rows.append(row);
-      }
+      for (const track of dailyMix.items.slice(0, 4)) rows.append(mixTrackRow(track, () => playMix('', track.trackKey)));
       container.replaceChildren(n('p', 'meta', count(dailyMix.items.length, 'faixa na fila', 'faixas na fila')), rows);
     }
+  }
+
+  function mixTrackRow(track, play) {
+    const row = n('li');
+    const start = button('', play, 'mix-track');
+    start.setAttribute('aria-label', 'Tocar mix a partir de ' + text(track.title, 'música'));
+    const copy = n('span', 'mix-track-copy');
+    copy.append(n('strong', '', text(track.title, 'Música sem título')),
+      n('span', 'meta', text(track.artist, 'Artista não informado')));
+    start.append(cover(track), copy, n('span', 'meta', track.durationMs ? clock(track.durationMs) : ''));
+    row.append(start, button('Opções de ' + text(track.title, 'música'), () => savedOptions(track),
+      'icon-button', 'more'));
+    return row;
+  }
+
+  function initializeGenreMixes() {
+    const style = n('link');
+    style.rel = 'stylesheet';
+    style.href = 'genre-mixes.css';
+    document.head.append(style);
+    const section = n('section', 'genre-mixes');
+    section.setAttribute('aria-labelledby', 'genre-mixes-title');
+    const heading = n('h3', '', 'Mixes por estilo');
+    heading.id = 'genre-mixes-title';
+    const content = n('div');
+    content.id = 'genre-mixes-content';
+    const status = n('p', 'mix-status');
+    status.id = 'genre-mixes-status';
+    status.setAttribute('role', 'status');
+    section.append(heading, status, content);
+    $('#music-daily-mix').after(section);
+  }
+
+  function loadGenreMixes() {
+    const date = localDay();
+    if (genreMixes.status === 'loading' && date === genreMixes.date) return;
+    clearTimeout(genreTimer);
+    const requestId = 'genres_' + ++sequence;
+    genreMixes = { ...genreMixes, status: 'loading', date, requestId, groups: [], error: '' };
+    if (typeof bridge?.requestGenreMixes !== 'function') genreMixes.status = 'unsupported';
+    savedGenreMixes.clear();
+    expandedGenreMixes.clear();
+    renderGenreMixes();
+    if (genreMixes.status !== 'loading') return;
+    call('requestGenreMixes', pageScope, requestId, date);
+    genreTimer = setTimeout(() => {
+      if (genreMixes.status !== 'loading' || genreMixes.requestId !== requestId) return;
+      genreMixes = { ...genreMixes, status: 'error', error: 'Os mixes demoraram para carregar.' };
+      renderGenreMixes();
+    }, 25000);
+  }
+
+  function genreMixesReply(result) {
+    if (genreMixes.status !== 'loading' || result.requestId !== genreMixes.requestId || result.scope !== pageScope) return;
+    clearTimeout(genreTimer);
+    const groups = [];
+    for (const group of (Array.isArray(result.groups) ? result.groups : []).slice(0, 8)) {
+      if (!group || !/^[a-z-]{1,40}$/.test(group.id) || !Array.isArray(group.mixes)) continue;
+      const mixes = [];
+      for (const mix of group.mixes.slice(0, 2)) {
+        if (!mix || !/^[a-z-]{1,70}$/.test(mix.id) || !Array.isArray(mix.items)) continue;
+        const items = mix.items.slice(0, 12).filter(track => isTrack(track) && typeof track.trackKey === 'string');
+        if (items.length === mix.items.length && items.length >= 3) mixes.push({ ...mix, items });
+      }
+      if (mixes.length) groups.push({ id: group.id, label: text(group.label), mixes });
+    }
+    const selected = groups.find(group => group.id === genreMixes.selected)?.id || groups[0]?.id || '';
+    genreMixes = { ...genreMixes, status: result.error ? 'error' : 'ready',
+      groups, selected, error: text(result.error) };
+    renderGenreMixes();
+  }
+
+  function saveGenrePlaylist(mix, previewId, control) {
+    const key = previewId + ':' + mix.id;
+    const id = savedGenreMixes.get(key);
+    if (id) {
+      if (!knownCollections.has(id)) knownCollections.set(id, {
+        id, type: 'playlist', name: mix.name, trackCount: mix.items.length, firstTrack: mix.items[0], paged: true
+      });
+      showTab('playlist');
+      selected = id;
+      renderCollections();
+      return;
+    }
+    if (genreSaves.has(key)) return;
+    const timeout = setTimeout(() => {
+      genreSaves.delete(key);
+      renderGenreMixes();
+      ui.toast('A confirmação demorou. Confira suas playlists antes de tentar novamente.');
+    }, 20000);
+    genreSaves.set(key, timeout);
+    control.disabled = true;
+    control.textContent = 'Salvando…';
+    call('saveGenreMix', pageScope, previewId, mix.id);
+  }
+
+  function genreMixSaved(result) {
+    if (result.scope !== pageScope) return;
+    const key = result.previewId + ':' + result.mixId;
+    if (!genreSaves.has(key)) return;
+    clearTimeout(genreSaves.get(key));
+    genreSaves.delete(key);
+    if (result.ok && typeof result.id === 'string') {
+      if (result.previewId === genreMixes.requestId) savedGenreMixes.set(key, result.id);
+      ui.toast('Playlist salva.');
+    } else {
+      ui.toast(text(result.error, 'Não foi possível salvar a playlist.'));
+    }
+    renderGenreMixes();
+  }
+
+  function genrePlaylist(mix, previewId) {
+    const card = n('article', 'genre-playlist');
+    const lead = n('div', 'genre-playlist-lead');
+    const heading = n('div');
+    heading.append(n('h4', '', text(mix.variant || mix.name)),
+      n('p', 'meta', count(mix.items.length, 'faixa') + ' · ' +
+        (mix.basis === 'history' ? 'Do seu histórico recente' : 'Da sua biblioteca')));
+    lead.append(cover(mix.items[0]), heading);
+
+    const play = start => call('playGenreMix', pageScope, previewId, mix.id, start || '');
+    const actions = n('div', 'genre-playlist-actions');
+    const key = previewId + ':' + mix.id;
+    const save = button(savedGenreMixes.has(key) ? 'Ver playlist' : genreSaves.has(key) ? 'Salvando…' : 'Salvar playlist',
+      () => saveGenrePlaylist(mix, previewId, save));
+    save.disabled = genreSaves.has(key);
+    const rows = n('ol', 'mix-rows');
+    rows.id = 'genre-tracks-' + mix.id;
+    rows.hidden = !expandedGenreMixes.has(key);
+    for (const track of mix.items) rows.append(mixTrackRow(track, () => play(track.trackKey)));
+    const toggle = button(rows.hidden ? 'Ver faixas' : 'Ocultar faixas', () => {
+      rows.hidden = !rows.hidden;
+      if (rows.hidden) expandedGenreMixes.delete(key);
+      else expandedGenreMixes.add(key);
+      toggle.textContent = rows.hidden ? 'Ver faixas' : 'Ocultar faixas';
+      toggle.setAttribute('aria-expanded', String(!rows.hidden));
+    });
+    toggle.setAttribute('aria-controls', rows.id);
+    toggle.setAttribute('aria-expanded', String(!rows.hidden));
+    actions.append(button('Tocar', () => play(''), 'text-button genre-playlist-play'), save, toggle);
+
+    card.append(lead);
+    if (mix.approximate) card.append(n('p', 'meta genre-evidence', 'Algumas faixas têm estilo estimado.'));
+    card.append(actions, rows);
+    return card;
+  }
+
+  function renderGenreMixes(refocus = false) {
+    const content = $('#genre-mixes-content');
+    const status = $('#genre-mixes-status');
+    content.replaceChildren();
+    status.textContent = '';
+    content.setAttribute('aria-busy', String(genreMixes.status === 'loading'));
+    if (genreMixes.status === 'unsupported') {
+      status.textContent = 'Atualize o app para carregar seus mixes por estilo.';
+    } else if (genreMixes.status === 'loading' || genreMixes.status === 'idle') {
+      status.textContent = 'Preparando seus mixes…';
+    } else if (genreMixes.status === 'error') {
+      status.textContent = genreMixes.error;
+      content.append(button('Tentar novamente', loadGenreMixes));
+    } else if (!genreMixes.groups.length) {
+      status.textContent = 'Ouça ou salve mais músicas para montar playlists por estilo.';
+    } else {
+      const group = genreMixes.groups.find(item => item.id === genreMixes.selected);
+      const previewId = genreMixes.requestId;
+      if (group.id === 'library') {
+        status.textContent = 'Sua biblioteca ainda tem poucas faixas com estilo identificado.';
+      } else {
+        const buttons = n('div', 'genre-mix-styles');
+        buttons.setAttribute('role', 'group');
+        buttons.setAttribute('aria-label', 'Escolher um estilo musical');
+        let active;
+        for (const style of genreMixes.groups) {
+          const control = button(style.label, () => {
+            if (genreMixes.selected === style.id) return;
+            genreMixes.selected = style.id;
+            renderGenreMixes(true);
+          });
+          const pressed = style.id === group.id;
+          control.setAttribute('aria-pressed', String(pressed));
+          if (pressed) active = control;
+          buttons.append(control);
+        }
+        content.append(buttons);
+        if (refocus) active?.focus({ preventScroll: true });
+      }
+      const rows = n('div', 'genre-playlists');
+      rows.setAttribute('role', 'group');
+      rows.setAttribute('aria-label', group.label);
+      for (const mix of group.mixes) rows.append(genrePlaylist(mix, previewId));
+      content.append(rows);
+    }
+    status.hidden = !status.textContent;
+  }
+
+  function resetGenreMixes() {
+    clearTimeout(genreTimer);
+    for (const timeout of genreSaves.values()) clearTimeout(timeout);
+    genreSaves.clear();
+    savedGenreMixes.clear();
+    expandedGenreMixes.clear();
+    genreMixes = { status: 'idle', date: '', requestId: '', groups: [], selected: '', error: '' };
+    renderGenreMixes();
   }
 
   function renderExclusions() {
     const status = $('#exclusions-status');
     status.textContent = exclusions.error;
     status.hidden = !exclusions.error;
-    const known = [...tracks().values(), ...dailyMix.items];
+    const known = [...tracks().values(), ...dailyMix.items, ...genreMixes.groups.flatMap(group => group.mixes.flatMap(mix => mix.items))];
     for (const [kind, ids, method] of [
       ['tracks', exclusions.tracks, 'hideTrack'], ['artists', exclusions.artists, 'hideArtist']
     ]) {
@@ -1020,7 +1226,10 @@
     const editor = $('.playlist-editor');
     if (item && editor?.dataset.playlistId === item.id) editor.dispatchEvent(new CustomEvent('playlist-cover', {detail: item}));
     if (value.message) ui.toast(value.message);
-  } if(value.type==='offline'&&value.scope===pageScope&&value.collectionId===selected)renderOffline(); if (value.type === 'playback' || value.type === 'state') readPlayback(); if (value.type === 'musicMix') dailyMixReply(value); if (value.type === 'availableMonths') availableMonthsReply(value); if (value.type === 'capsule') capsuleReply(value); if (value.type === 'currentCapsule') currentCapsuleReply(value); if (value.type === 'account') { if (value.scopeChanged !== false) { if ($(".playlist-editor") && !$("#music-dialog").hidden) ui.closeModal("#music-dialog"); clearTimeout(pageTimer);knownCollections.clear();paged={kind:'',items:[],status:'idle',requestId:'',scope:value.scope||''};pageScope=value.scope||'';$('#music-track-list').replaceChildren();cancelDiscovery(); clearTimeout(timer); discovery = { status: 'idle', query: '', requestId: '', items: [], error: '' }; $('#music-query').value = ''; renderDiscovery(); dailyMix = { status: 'idle', date: '', requestId: '', items: [], error: '' }; renderDailyMix(); $('#music-exclusions').open = false; exclusions = { tracks: [], artists: [], error: '' }; capsules = { availableMonths: [], currentMonth: null, detail: null, status: 'idle', error: '' }; selected = null; rawState = ''; renderNowPlaying(null); } read(true); if (location.hash.startsWith('#musica') && tab === 'suggestions' && dailyMix.status === 'idle') loadDailyMix(); } else if (value.type === 'music') {
+  } if(value.type==='offline'&&value.scope===pageScope&&value.collectionId===selected)renderOffline(); if (value.type === 'playback' || value.type === 'state') readPlayback(); if (value.type === 'musicMix') dailyMixReply(value); if (value.type === 'genreMixes') genreMixesReply(value); if (value.type === 'genreMixSaved') genreMixSaved(value); if (value.type === 'availableMonths') availableMonthsReply(value); if (value.type === 'capsule') capsuleReply(value); if (value.type === 'currentCapsule') currentCapsuleReply(value); if (value.type === 'account') { if (value.scopeChanged !== false) { if ($(".playlist-editor") && !$("#music-dialog").hidden) ui.closeModal("#music-dialog"); clearTimeout(pageTimer);knownCollections.clear();paged={kind:'',items:[],status:'idle',requestId:'',scope:value.scope||''};pageScope=value.scope||'';$('#music-track-list').replaceChildren();cancelDiscovery(); clearTimeout(timer); discovery = { status: 'idle', query: '', requestId: '', items: [], error: '' }; $('#music-query').value = ''; renderDiscovery(); dailyMix = { status: 'idle', date: '', requestId: '', items: [], error: '' }; renderDailyMix(); resetGenreMixes(); $('#music-exclusions').open = false; exclusions = { tracks: [], artists: [], error: '' }; capsules = { availableMonths: [], currentMonth: null, detail: null, status: 'idle', error: '' }; selected = null; rawState = ''; renderNowPlaying(null); } read(true); if (location.hash.startsWith('#musica') && tab === 'suggestions') {
+    if (dailyMix.status === 'idle') loadDailyMix();
+    if (genreMixes.status === 'idle') loadGenreMixes();
+  } } else if (value.type === 'music') {
     if (location.hash.split('?')[0] === '#musica') read();
     else readPlayback();
   } };
@@ -1030,10 +1239,17 @@
     if (tab === 'downloaded') requestPage();
   });
   window.addEventListener('slasher-play-capsule-track', event => { const track = event.detail; if (!isTrack(track)) return; if (isOnlineTrack(track)) playResult({ url: track.uri, title: track.title, uploader: track.artist, durationSeconds: (Number(track.durationMs) || 0) / 1000, thumbnailPath: track.thumbnailPath }); else playTrack(track); });
-  function routeChanged() { if (location.hash.split('?')[0] === '#musica') { const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('tab'); if (requested && requested !== tab) showTab(requested); read(); if (tab === 'suggestions' && (dailyMix.status === 'idle' || dailyMix.date !== localDay())) loadDailyMix(); } else cancelDiscovery(); }
+  function routeChanged() { if (location.hash.split('?')[0] === '#musica') { const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('tab'); if (requested && requested !== tab) showTab(requested); read(); if (tab === 'suggestions') {
+    if (dailyMix.status === 'idle' || dailyMix.date !== localDay()) loadDailyMix();
+    if (genreMixes.status === 'idle' || genreMixes.date !== localDay()) loadGenreMixes();
+  } } else cancelDiscovery(); }
   window.addEventListener('hashchange', routeChanged); document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash.split('?')[0] === '#musica') {
     read();
-    if (tab === 'suggestions' && typeof bridge?.requestMusicMix === 'function') loadDailyMix();
+    if (tab === 'suggestions') {
+      if (typeof bridge?.requestMusicMix === 'function') loadDailyMix();
+      if (typeof bridge?.requestGenreMixes === 'function') loadGenreMixes();
+    }
   } });
+  initializeGenreMixes();
   render(); renderDiscovery(); routeChanged(); readPlayback();
 })();

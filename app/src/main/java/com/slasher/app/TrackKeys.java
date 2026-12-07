@@ -22,6 +22,7 @@ public final class TrackKeys {
   String key=canonical(input);JSONObject out=Jsons.of("id",key,"trackKey",key);
   for(String field:new String[]{"title","artist","artistId","album","mime","durationMs","addedAt","source","artworkUrl","thumbnailPath","missing","sha256"})
    if(input.has(field))Jsons.put(out,field,input.opt(field));
+  GenreMetadata.copy(input,out);
   String artistId=input.optString("artistId");if(!artistId.matches("youtube:channel:UC[A-Za-z0-9_-]{22}"))out.remove("artistId");
   if(key.startsWith("youtube:")){Jsons.put(out,"uri","https://www.youtube.com/watch?v="+key.substring(8));Jsons.put(out,"source","youtube");Jsons.put(out,"remote",true);}
   return out;
