@@ -58,7 +58,7 @@ final class ArtworkBackdrop extends View {
         return thumbnail;
     }
 
-    private static void blur(int[] input,int[] output,int size,int radius,boolean vertical){
+    static void blur(int[] input,int[] output,int size,int radius,boolean vertical){
         int samples=2*radius+1;
         int stride=vertical?size:1;
         for(int row=0;row<size;row++){

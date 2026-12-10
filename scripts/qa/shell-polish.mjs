@@ -52,7 +52,7 @@ try {
   assert.deepEqual(await view.evaluate('window.controls'), ['toggle', 'next']);
   await view.evaluate('location.hash="biblioteca"');
   await until(() => view.evaluate('document.querySelectorAll("#library-list article").length === 25'), 'library shown');
-  await view.evaluate('window.scrollTo(0,500)');
+  await view.evaluate('new Promise(requestAnimationFrame).then(() => window.scrollTo(0,500))');
   const scroll = await view.evaluate('window.scrollY');
   assert.ok(scroll >= 480);
   await view.evaluate('location.hash="downloads"');
@@ -73,6 +73,15 @@ try {
       }
     }
   }
+  const glass = () => view.evaluate('getComputedStyle(document.querySelector(".topbar")).backdropFilter');
+  assert.match(await glass(), /blur\(26px\)/, 'navigation uses real backdrop blur');
+  await view.evaluate('document.documentElement.dataset.transparency = "reduced"');
+  assert.equal(await glass(), 'none', 'reduced transparency disables blur');
+  assert.equal(await view.evaluate('getComputedStyle(document.querySelector(".playback-dock-art")).display'), 'none');
+  await view.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await view.evaluate('window.SlasherUI.openModal("#confirm-modal")');
+  assert.equal(await view.evaluate('getComputedStyle(document.querySelector("#confirm-modal .modal")).animationName'), 'none');
+  await view.evaluate('window.SlasherUI.closeModal("#confirm-modal")');
   await view.evaluate('window.scope="google_other";window.onNativeEvent({type:"account",scope:window.scope,scopeChanged:true})');
   assert.equal(await view.evaluate('document.querySelector(".playback-dock").hidden'), true);
   await view.evaluate('location.hash="musica"');

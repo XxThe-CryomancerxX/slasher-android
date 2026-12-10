@@ -38,6 +38,7 @@ public final class PlaybackEngine {
  public enum State { IDLE,LOADING,PLAYING,PAUSED,ENDED,ERROR }
  public interface Listener {
   void onPrepared(int duration,int width,int height);void onStateChanged(State state);void onError(String message);void onCompletion();
+  default void onVideoFrameRendered(){}
   default void onPlaybackIntentCanceled(){}default void onFocusSuspended(){}default void onAudibleStateChanged(){}
  }
  private final Context context;private final Listener listener;private final Handler main=new Handler(Looper.getMainLooper());
@@ -60,6 +61,7 @@ public final class PlaybackEngine {
    sample();
   }
   @Override public void onIsPlayingChanged(boolean playing){sample();listener.onAudibleStateChanged();}
+  @Override public void onRenderedFirstFrame(){if(!released)listener.onVideoFrameRendered();}
   @Override public void onVideoSizeChanged(VideoSize size){width=size.width;height=size.height;sample();}
   @Override public void onPlayerError(PlaybackException error){fail(error.errorCode==PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND?"Este arquivo não está mais disponível. Vincule outra cópia ou ouça a versão online.":"Não foi possível reproduzir. Verifique a conexão ou escolha outra cópia do arquivo.");}
   @Override public void onPositionDiscontinuity(Player.PositionInfo oldPosition,Player.PositionInfo newPosition,int reason){position=clamp(newPosition.positionMs);seeking=false;listener.onAudibleStateChanged();sample();}

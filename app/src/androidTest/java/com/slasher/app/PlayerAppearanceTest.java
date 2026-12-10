@@ -79,6 +79,62 @@ public class PlayerAppearanceTest {
         }
     }
 
+    @Test public void videoGlassSamplesOnlyWhileControlsAreShowing() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig(false)) {
+            DownloadRepository settings = new DownloadRepository(rig.context);
+            JSONObject original = settings.settings();
+            settings.saveSettings("{\"theme\":\"dark\",\"reducedTransparency\":false}");
+            try (ActivityScenario<PlayerActivity> player = openVideo(rig)) {
+                PlaybackTestRig.until(() -> {
+                    AtomicBoolean ready = new AtomicBoolean();
+                    player.onActivity(activity -> {
+                        Object frost = videoFrost(activity);
+                        ready.set((Boolean) field(frost, "ready") || field(frost, "poster") != null);
+                    });
+                    return ready.get();
+                }, "video frame sampled for the control panels");
+                capture(rig, "slasher-42-video-glass.png");
+                player.onActivity(activity -> {
+                    PlayerUi ui = (PlayerUi) field(activity, "ui");
+                    ui.setControlsVisible(false);
+                    assertFalse((Boolean) field(videoFrost(activity), "ready"));
+                    assertFalse((Boolean) field(videoFrost(activity), "active"));
+                    ui.setControlsVisible(true);
+                    assertTrue((Boolean) field(videoFrost(activity), "active"));
+                });
+            } finally {
+                settings.saveSettings(original.toString());
+            }
+        }
+    }
+
+    @Test public void reducedTransparencyDisablesFrameSampling() throws Exception {
+        try (PlaybackTestRig rig = new PlaybackTestRig(false)) {
+            DownloadRepository settings = new DownloadRepository(rig.context);
+            JSONObject original = settings.settings();
+            settings.saveSettings("{\"reducedTransparency\":true}");
+            try (ActivityScenario<PlayerActivity> player = openVideo(rig)) {
+                player.onActivity(activity -> assertNull(videoFrost(activity)));
+            } finally {
+                settings.saveSettings(original.toString());
+            }
+        }
+    }
+
+    private static Object videoFrost(PlayerActivity player) {
+        return field(player.findViewById(R.id.player_controls), "frost");
+    }
+
+    private static Object field(Object owner, String name) {
+        try {
+            java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private static ActivityScenario<PlayerActivity> openVideo(PlaybackTestRig rig) throws Exception {
         String scope = rig.profile("appearance-video");
         Intent launch = new Intent(rig.context, PlayerActivity.class).setData(rig.uri(rig.video()))
@@ -91,7 +147,8 @@ public class PlayerAppearanceTest {
     private static void assertVisible(View view) {
         Rect bounds = new Rect();
         assertTrue(view.getGlobalVisibleRect(bounds));
-        assertEquals(view.getHeight(), bounds.height());
+        // Global visible bounds may round a translated edge by one physical pixel.
+        assertTrue("Control is clipped", bounds.height() >= view.getHeight() - 1);
     }
 
     private static void capture(PlaybackTestRig rig, String name) throws Exception {

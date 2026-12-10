@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#15131c">
+  <meta name="theme-color" content="#080808">
   <meta name="color-scheme" content="dark light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: content: https://slasher.local; media-src 'self' content:; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Slasher — Sua biblioteca de mídia</title>
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="recap.css">
   <link rel="stylesheet" href="glass.css">
   <link rel="stylesheet" href="social.css">
+  <link rel="stylesheet" href="studio.css">
   <script defer src="app.js"></script>
   <script defer src="music.js"></script>
   <script defer src="journey.js"></script>
@@ -83,7 +84,8 @@
         <div id="music-suggestions" class="music-pane">
           <section class="music-mix" aria-labelledby="music-daily-mix-title">
             <div class="mix-heading">
-              <div><h2 id="music-daily-mix-title">Para você</h2><p>Um mix das suas músicas, guiado pelo que você ouve e favorita.</p></div>
+              <div id="music-mix-art" class="mix-art" aria-hidden="true" hidden></div>
+              <div class="mix-heading-copy"><h2 id="music-daily-mix-title">Para você</h2><p>Um mix das suas músicas, guiado pelo que você ouve e favorita.</p></div>
               <button class="primary-button" id="music-mix-play" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20z" fill="currentColor" stroke="none"/></svg>Tocar mix</button>
             </div>
             <div id="music-daily-mix" aria-live="polite"></div>
@@ -255,6 +257,7 @@
     </main>
   </div>
   <section id="music-now-playing" class="music-now-playing playback-dock" aria-label="Reprodução atual" hidden>
+    <div class="playback-dock-art" aria-hidden="true"></div>
     <div class="playback-dock-controls"></div>
     <progress class="playback-progress" aria-label="Progresso da música" max="1" value="0" hidden></progress>
   </section>

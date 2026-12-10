@@ -1,5 +1,13 @@
 # Slasher changelog
 
+## 4.2
+
+- Remodela Início, biblioteca, navegação, ajustes e janelas com uma base preta, novas proporções e vidro fosco.
+- Usa capas da biblioteca nos mixes e como fundo desfocado do miniplayer quando há capa disponível.
+- Reorganiza o player de música com capa em destaque e um painel translúcido para a faixa, a linha do tempo e os comandos.
+- Adiciona painéis de vídeo com desfoque do próprio quadro quando o Android disponibiliza a imagem. Os controles ficam transparentes e mostram o vídeo ao redor.
+- Respeita a opção de reduzir transparência do Slasher e a preferência de movimento do sistema.
+
 ## 4.1.1
 
 - Restaura a capa desfocada como fundo do player, com a capa principal nítida e contraste nos controles.

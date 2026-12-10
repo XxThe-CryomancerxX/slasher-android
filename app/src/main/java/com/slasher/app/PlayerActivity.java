@@ -276,6 +276,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     }
     private void fetchMetadata(Item item,int generation){
         final boolean music=audio;
+        final boolean useVideoPoster=!music&&ui.showsVideoFrost();
         if(metadataTask!=null)metadataTask.cancel(true);
         metadataTask=metadataWorker.submit(()->{
             if(destroyed||generation!=metadataGeneration||Thread.currentThread().isInterrupted())return;
@@ -291,6 +292,9 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
                     BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
                     if(options.outWidth>0&&options.outHeight>0&&options.outWidth<=16384&&options.outHeight<=16384){options.inSampleSize=1;while(options.outWidth/options.inSampleSize>640||options.outHeight/options.inSampleSize>640)options.inSampleSize*=2;options.inJustDecodeBounds=false;image=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);}
                 }}
+                if(useVideoPoster&&android.os.Build.VERSION.SDK_INT>=27&&!Thread.currentThread().isInterrupted()){
+                    image=reader.getScaledFrameAtTime(0,MediaMetadataRetriever.OPTION_CLOSEST_SYNC,64,64);
+                }
             }catch(Exception ignored){}finally{try{reader.release();}catch(Exception ignored){}}
             if(destroyed||generation!=metadataGeneration||Thread.currentThread().isInterrupted())return;
             final String finalTitle=title,finalCreator=creator,finalDescription=description;final Bitmap finalImage=image;
@@ -337,6 +341,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         }
         updatePlayback();
     }
+    @Override public void onVideoFrameRendered(){if(!destroyed&&ui!=null)ui.requestVideoFrost();}
     @Override public void onStateChanged(PlaybackEngine.State state){if(!destroyed)updatePlayback();}
     @Override public void onError(String message){
         if(destroyed||ui==null)return;if(engine.getState()==PlaybackEngine.State.ERROR){playbackError=message;controlsVisible=true;ui.setControlsVisible(true);ui.setError(message,()->load(0,foreground));}else Toast.makeText(this,message,Toast.LENGTH_LONG).show();updatePlayback();

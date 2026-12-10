@@ -33,6 +33,7 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#music-mix-play").disabled'), true);
   await view.evaluate('window.onNativeEvent({...window.requests[0],type:"musicMix",items:window.mixItems})');
   await until(() => view.evaluate('document.querySelectorAll(".mix-track").length === 3'), 'queue preview');
+  assert.equal(await view.evaluate('document.querySelectorAll("#music-mix-art .music-art").length'), 3);
   await view.evaluate('document.querySelector("#music-mix-play").click();document.querySelectorAll(".mix-track")[1].click()');
   assert.deepEqual(await view.evaluate('window.plays.map(call => [call[0], call[2], call[3]])'),
     [['guest', '', ''], ['guest', '', 'youtube:bbbbbbbbbbb']]);
@@ -54,6 +55,7 @@ try {
   await until(() => view.evaluate('window.requests.length === 2'), 'new profile recommendation request');
   await view.evaluate('window.onNativeEvent({...window.requests[0],type:"musicMix",items:window.mixItems})');
   assert.equal(await view.evaluate('document.querySelectorAll(".mix-track").length'), 0);
+  assert.equal(await view.evaluate('document.querySelector("#music-mix-art").hidden'), true);
   await view.evaluate('window.onNativeEvent({...window.requests[1],type:"musicMix",items:[]})');
   assert.match(await view.evaluate('document.querySelector("#music-daily-mix").textContent'), /Ouça ou salve/);
   console.log('PASS guest mix, seed and preview playback, account isolation, layout at four widths');

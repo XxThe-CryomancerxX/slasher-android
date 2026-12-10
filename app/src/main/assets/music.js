@@ -109,6 +109,7 @@
     nowPlaying = current;
     const strip = $('#music-now-playing');
     const controls = $('.playback-dock-controls', strip);
+    const dockArt = $('.playback-dock-art', strip);
     const progress = $('.playback-progress', strip);
     const duration = Number(current?.duration || current?.durationMs) || 0;
     progress.hidden = duration <= 0;
@@ -128,6 +129,7 @@
     const focused = strip.contains(document.activeElement) ? document.activeElement.dataset.nowAction : '';
     if (!current) {
       controls.replaceChildren();
+      dockArt.replaceChildren();
       updateListeningRows();
       return;
     }
@@ -140,7 +142,18 @@
     const copy = n('span', 'music-now-copy');
     copy.append(n('strong', '', text(current.title, 'Música sem título')),
       n('span', 'meta', failed ? 'Falha na reprodução' : preparing ? 'Carregando áudio…' : text(current.artist || 'Áudio')));
-    open.append(cover(current), copy);
+    const albumArt = cover(current);
+    open.append(albumArt, copy);
+    const image = albumArt.querySelector('img');
+    dockArt.replaceChildren();
+    if (image) {
+      const ambient = n('img');
+      ambient.alt = '';
+      ambient.decoding = 'async';
+      ambient.src = image.src;
+      ambient.addEventListener('error', () => ambient.remove(), { once: true });
+      dockArt.append(ambient);
+    }
     const toggle = button(current.playing ? 'Pausar música' : 'Reproduzir música',
       () => playbackCommand('toggle'), 'icon-button music-now-toggle', current.playing ? 'pause' : 'play');
     toggle.dataset.nowAction = 'toggle';
@@ -556,6 +569,9 @@
   function renderDailyMix() {
     const container = $('#music-daily-mix');
     const play = $('#music-mix-play');
+    const artwork = $('#music-mix-art');
+    artwork.hidden = !dailyMix.items.length;
+    artwork.replaceChildren(...dailyMix.items.slice(0, 3).map(track => cover(track)));
     play.disabled = !dailyMix.items.length;
     if (dailyMix.status === 'unsupported') {
       container.replaceChildren(n('p', 'mix-status', 'Atualize o app para tocar seu mix.'));
