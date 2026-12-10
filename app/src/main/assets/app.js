@@ -15,7 +15,7 @@
   let downloadFilter = 'all', downloadOffset = 0, downloadScope = '';
   let libraryFilter = 'all';
   let siteFilter = 'all';
-  let videoFilter = 'all';
+  let videoFilter = 'discover';
   let resolving = false;
   let resolveTimer;
   let activeResolveUrl = null;
@@ -332,6 +332,9 @@
     $$('[data-library-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.libraryFilter === libraryFilter)));
   }
   function renderVideos() {
+    const discovering = videoFilter === 'discover';
+    $('#video-discovery').hidden = !discovering;
+    $('#saved-videos').hidden = discovering;
     const query = $('#video-search').value.trim().toLocaleLowerCase('pt-BR');
     const files = [...state.library, ...state.recoveryMedia].filter(f => (videoFilter === 'all' || (videoFilter === 'downloaded' ? f.local === true : videoFilter === 'online' ? f.local !== true : true)) && mediaKind(f) === 'video' && (!query || (f.title || '').toLocaleLowerCase('pt-BR').includes(query)));
     $('#videos-count').textContent = plural(files.length, 'vídeo');
@@ -380,7 +383,10 @@
     if (route === renderedRoute) return;
     if (renderedRoute) routeScroll.set(renderedRoute, window.scrollY);
     renderedRoute = route;
-    if (route !== 'busca' && search.status === 'loading') cancelSearch();
+    const searchPanel = $('#video-search-panel');
+    if (route === 'videos') $('#video-discovery').append(searchPanel);
+    if (route === 'busca') $('#screen-busca').append(searchPanel);
+    if (route !== 'busca' && route !== 'videos' && search.status === 'loading') cancelSearch();
     $$('.screen').forEach(el => {
       const current = el.id === `screen-${route}`;
       el.hidden = !current;
@@ -486,7 +492,7 @@
     const query = String(rawQuery || '').trim();
     const error = !query ? 'Digite o que quer encontrar.' : ([...query].length > 200 || /[\x00-\x1f\x7f]/.test(query) ? 'Use uma busca de até 200 caracteres, sem quebras de linha.' : '');
     if (error) {
-      const onSearch = route === 'busca';
+      const onSearch = route === 'busca' || route === 'videos';
       const field = onSearch ? '#search-query' : '#media-url';
       const message = onSearch ? '#search-error' : '#link-error';
       $(message).textContent = error; $(message).hidden = false; $(field).focus(); return;
@@ -499,7 +505,7 @@
     search = { query, requestId, status: 'loading', items: [], hasMore: false, error: '' };
     $('#search-query').value = query;
     $('#search-error').hidden = true;
-    location.hash = 'busca';
+    if (route !== 'videos') location.hash = 'busca';
     renderSearch();
     if (!native || typeof native.searchYoutube !== 'function') {
       search = { ...search, requestId: '', status: 'error', error: 'Abra o APK atualizado do Slasher para pesquisar no YouTube.' }; renderSearch(); return;
@@ -534,6 +540,11 @@
       toast(answer.ok ? 'Link copiado.' : (answer.error || 'Não foi possível copiar o link. Tente de novo.'));
     } catch (_) { toast('Não foi possível confirmar a cópia. Tente de novo.'); }
   }
+  function playVideo(url, title) {
+    if (!validUrl(url)) return;
+    if (typeof native?.playVideo !== 'function') { toast('Abra o Slasher atualizado para assistir.'); return; }
+    invoke('playVideo', url, String(title || '').slice(0, 300));
+  }
   function searchRow(item) {
     const row = node('article', 'search-result');
     row.setAttribute('role', 'listitem'); row.dataset.url = item.url; row.setAttribute('aria-label', String(item.title || 'Vídeo sem título').slice(0, 300));
@@ -554,7 +565,9 @@
     if (item.uploaded) meta.push(String(item.uploaded).slice(0, 100));
     if (meta.length) body.append(node('p', 'search-video-meta', meta.join(' · ')));
     const actions = node('div', 'search-result-actions');
-    actions.append(button('Copiar link', () => copySearchLink(item), 'secondary-button'), button('Baixar', () => beginResolve(item.url), 'primary-button'));
+    actions.append(button('Assistir', () => playVideo(item.url, item.title), 'primary-button watch-video'),
+      button('Copiar link', () => copySearchLink(item), 'secondary-button copy-video-link'),
+      button('Baixar', () => beginResolve(item.url), 'secondary-button download-video'));
     row.append(visual, body, actions); return row;
   }
   function renderSearch() {
@@ -563,16 +576,19 @@
     $('#search-results').setAttribute('aria-busy', String(loading));
     $('#search-results').replaceChildren(...(search.status === 'ready' ? search.items.map(searchRow) : []));
     $('#search-summary').textContent = loading ? 'Pesquisando no YouTube…' : search.status === 'ready' ? plural(search.items.length, 'vídeo') : '';
-    $('#search-subtitle').textContent = search.query ? `Resultados para “${search.query}”` : 'Encontre um vídeo para salvar.';
+    $('#search-subtitle').textContent = search.query ? `Resultados para “${search.query}”` : 'Pesquise vídeos para assistir ou baixar.';
     $('#search-limit-note').hidden = search.status !== 'ready' || !search.items.length;
-    $('#search-limit-note').textContent = search.hasMore ? 'Mostrando até 20 vídeos. Refine sua busca para encontrar outros resultados.' : 'Copie o link ou escolha MP3/MP4, sem abrir o vídeo.';
+    $('#search-limit-note').textContent = search.hasMore ? 'Mostrando até 20 vídeos. Refine sua busca para encontrar outros resultados.' : 'Assista online ou escolha um formato para baixar.';
     const status = $('#search-status');
     if (loading) {
       const progress = node('div', 'loading-row'); progress.append(node('span', 'loader'), node('span', '', 'Buscando vídeos…')); status.replaceChildren(progress);
-    } else if (search.status === 'error') status.replaceChildren(emptyState('A busca não foi concluída', search.error || 'Verifique sua conexão e tente de novo.', 'Tentar novamente', () => startSearch(search.query)));
+    } else if (search.status === 'error') {
+      status.replaceChildren(emptyState('A busca não foi concluída', search.error || 'Verifique sua conexão e tente de novo.', 'Tentar novamente', () => startSearch(search.query)),
+        button('Buscar no site do YouTube', () => invoke('openBrowser', searchUrls.youtube(search.query)), 'secondary-button'));
+    }
     else if (search.status === 'canceled') status.replaceChildren(emptyState('Busca cancelada', 'Você pode tentar novamente ou pesquisar por outro nome.', 'Tentar novamente', () => startSearch(search.query)));
     else if (search.status === 'ready' && !search.items.length) status.replaceChildren(emptyState('Nenhum vídeo encontrado', 'Tente outro nome ou use palavras mais específicas.', 'Editar busca', () => { $('#search-query').focus(); $('#search-query').select(); }));
-    else if (search.status === 'idle') status.replaceChildren(emptyState('O que você quer salvar?', 'Pesquise no YouTube para copiar um link ou escolher o formato de download.'));
+    else if (search.status === 'idle') status.replaceChildren(emptyState('Encontre um vídeo', 'Pesquise no YouTube para assistir ou baixar.'));
     else status.replaceChildren();
     status.hidden = !status.childElementCount;
   }
@@ -626,7 +642,11 @@
       $('#format-list').replaceChildren(message); return;
     }
     const bestVideo = formats.find(f => f.mime === 'video/mp4');
-    $('#format-list').replaceChildren(...formats.map(f => {
+    const source = result.sourceUrl || activeResolveUrl;
+    const watch = formats.some(f => f.mime.startsWith('video/')) && validUrl(source)
+      ? [button('Assistir online', () => { closeModal('#format-modal'); playVideo(source, result.title); }, 'primary-button')]
+      : [];
+    $('#format-list').replaceChildren(...watch, ...formats.map(f => {
       const b = node('button', 'format-option'); b.type = 'button';
       const details = [];
       if (f === bestVideo && formatHeight(f) > 0) details.push('Melhor MP4 disponível');
@@ -731,7 +751,7 @@
   $$('[data-library-filter]').forEach(el => el.addEventListener('click', () => { libraryFilter = el.dataset.libraryFilter; renderLibrary(); }));
   $('#library-search').addEventListener('input', renderLibrary);
   $('#library-sort').addEventListener('change', renderLibrary);
-  $$('[data-video-filter]').forEach(el => el.addEventListener('click', () => { videoFilter = el.dataset.videoFilter; renderVideos(); }));
+  $$('[data-video-filter]').forEach(el => el.addEventListener('click', () => { videoFilter = el.dataset.videoFilter; if (videoFilter !== 'discover') cancelSearch(); renderVideos(); }));
   $('#video-search').addEventListener('input', renderVideos);
   $('#choose-output-folder').addEventListener('click', () => { if (native) invoke('chooseOutputFolder'); else toast('Escolha a pasta no aplicativo Android.'); });
   $('#default-output-folder').addEventListener('click', () => { if (!native) return; try { const answer = JSON.parse(invoke('useDefaultOutputFolder') || '{}'); if (answer.ok === false) toast(answer.error || 'Escolha uma pasta.'); readState(true); } catch (_) { toast('Não foi possível restaurar a pasta.'); } });

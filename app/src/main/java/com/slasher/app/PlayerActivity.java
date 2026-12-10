@@ -48,6 +48,8 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     private static final float[] SPEEDS={.5f,.75f,1f,1.25f,1.5f,2f};
     private final Handler handler=new Handler(Looper.getMainLooper());
     private static final ExecutorService VIDEO_RECOVERY=Executors.newSingleThreadExecutor();
+    private final ExecutorService videoResolver = Executors.newSingleThreadExecutor();
+    private java.util.concurrent.Future<?> videoResolution;
     private final ExecutorService metadataWorker=Executors.newSingleThreadExecutor();
     private final ArrayList<Item> items=new ArrayList<>();
     private final ArrayList<Integer> order=new ArrayList<>();
@@ -80,7 +82,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     private static final class Item {
         final Uri uri;final String title,mime;final JSONObject metadata;
         Item(String uri,String title,String mime){this(itemJson(uri,title,mime));}
-        Item(JSONObject data){metadata=OnlineTrack.isOnlineUri(data.optString("uri"))?OnlineTrack.clean(data):data;for(String key:new String[]{"entryId","trackKey","sourceCollectionMemberId"})if(data.has(key))Jsons.put(metadata,key,data.opt(key));this.uri=Uri.parse(metadata.optString("uri"));this.title=clean(metadata.optString("title"),300);this.mime=metadata.optString("mime");}
+        Item(JSONObject data){metadata=!data.optString("mime").startsWith("video/")&&OnlineTrack.isOnlineUri(data.optString("uri"))?OnlineTrack.clean(data):data;for(String key:new String[]{"entryId","trackKey","sourceCollectionMemberId"})if(data.has(key))Jsons.put(metadata,key,data.opt(key));this.uri=Uri.parse(metadata.optString("uri"));this.title=clean(metadata.optString("title"),300);this.mime=metadata.optString("mime");}
         private static JSONObject itemJson(String uri,String title,String mime){JSONObject row=new JSONObject();DownloadRepository.put(row,"uri",uri);DownloadRepository.put(row,"title",title);DownloadRepository.put(row,"mime",mime);return row;}
     }
     private final Runnable tick=new Runnable(){@Override public void run(){
@@ -162,10 +164,15 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         if(order.size()!=items.size()){order.clear();for(int i=0;i<items.size();i++)order.add(i);}cursor=order.indexOf(selectedIndex);
     }
     private Item current(){return items.get(order.get(cursor));}
-    private static boolean validItemUri(String raw,String mime){if(raw==null||raw.isEmpty()||raw.length()>4096||raw.chars().anyMatch(c->c<=32||c==127))return false;return "content".equals(Uri.parse(raw).getScheme())||OnlineTrack.isOnlineUri(raw)&&(mime==null||!mime.startsWith("video/"));}
+    private static boolean validItemUri(String raw,String mime){if(raw==null||raw.isEmpty()||raw.length()>4096||raw.chars().anyMatch(c->c<=32||c==127))return false;return "content".equals(Uri.parse(raw).getScheme())
+            || (mime != null && mime.startsWith("video/") ? isOnlineVideo(Uri.parse(raw)) : OnlineTrack.isOnlineUri(raw));}
+    private static boolean isOnlineVideo(Uri uri) {
+        return ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))
+                && uri.getHost() != null && uri.getUserInfo() == null;
+    }
     private boolean kindIsAudio(Item item){
-        if(OnlineTrack.isOnlineUri(item.uri.toString()))return true;
-        if(item.mime.startsWith("audio/"))return true;if(item.mime.startsWith("video/"))return false;
+        if(item.mime.startsWith("video/"))return false;
+        if(OnlineTrack.isOnlineUri(item.uri.toString())||item.mime.startsWith("audio/"))return true;
         try{String mime=getContentResolver().getType(item.uri);if(mime!=null)return mime.startsWith("audio/");}catch(Exception ignored){}
         return item.title.toLowerCase(Locale.ROOT).matches(".*\\.(mp3|m4a|aac|wav|opus|ogg|flac)$");
     }
@@ -180,13 +187,20 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         ui.setTitle(displayTitle,artist,detail);ui.setArtwork(artwork);ui.setDuration(engine==null?0:engine.getDuration());ui.setProgress(engine==null?0:engine.getPosition(),engine==null?0:engine.getBufferedPercent());if(engine!=null)ui.setVideoSize(engine.getWidth(),engine.getHeight());
         if(audio)ui.setOutputRoute(engine==null?"Reprodução local":engine.getOutputRouteLabel());
         if(musicMode&&musicClient!=null)ui.setRepeatMode(musicClient.snapshot().optString("repeatMode","off"));else ui.setRepeat(repeat);ui.setShuffle(shuffle);ui.setSpeed(speed);ui.setFit(fill);ui.setFullscreen(fullscreen);ui.setQueueCount(items.size());updateNavigation();ui.setControlsVisible(controlsVisible);if(videoSubtitles!=null)videoSubtitles.bind(ui);if(!musicMode)ui.setPictureInPicture(isInPictureInPictureMode());updatePlayback();applySystemBars();
-        if(playbackError!=null&&(engine==null||engine.getState()==PlaybackEngine.State.ERROR))ui.setError(playbackError,()->{if(musicMode){if(musicClient!=null)music("retry",new JSONObject());else startMusic(0,true,false);}else load(0,foreground);});
+        if(playbackError!=null&&(engine==null||engine.getState()==PlaybackEngine.State.ERROR))ui.setError(playbackError,()->{if(musicMode){if(musicClient!=null)music("retry",new JSONObject());else startMusic(0,true,false);}else load(0,foreground);}, !musicMode && isOnlineVideo(current().uri) ? this::openVideoSource : null);
     }
     private void load(int position,boolean autoplay){
         metadataGeneration++;playbackError=null;artwork=null;displayTitle=current().title.isEmpty()?"Mídia":current().title;artist="";detail=audio?"Áudio local":"Vídeo local";
         boolean music=kindIsAudio(current());if(music!=audio){audio=music;if(audio){fullscreen=false;setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);}buildUi();detail=audio?"Áudio local":"Vídeo local";}
         ui.clearError();ui.setTitle(displayTitle,artist,detail);ui.setArtwork(null);ui.setDuration(0);ui.setProgress(0,0);controlsVisible=true;ui.setControlsVisible(true);updateNavigation();
+        if (videoResolution != null) videoResolution.cancel(true);
         if(videoSubtitles!=null)videoSubtitles.source(current().uri);
+        if (isOnlineVideo(current().uri)) {
+            detail = "Vídeo online";
+            ui.setTitle(displayTitle, artist, detail);
+            loadOnlineVideo(current().uri, metadataGeneration, position, autoplay);
+            return;
+        }
         Uri sourceUri = resolveLocalUri(current());
         if (sourceUri == null) {
             playbackError = "Este arquivo não está mais disponível. O download pode ter sido movido ou excluído.";
@@ -197,6 +211,39 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         engine.setSource(sourceUri, position, autoplay);
         fetchMetadata(current(), metadataGeneration);
         scheduleHide();
+    }
+
+    private void openVideoSource() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, current().uri).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (android.content.ActivityNotFoundException unavailable) {
+            Toast.makeText(this, "Nenhum aplicativo disponível para abrir o link.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void loadOnlineVideo(Uri page, int generation, int position, boolean autoplay) {
+        engine.beginResolving(position, autoplay);
+        videoResolution = videoResolver.submit(() -> {
+            try {
+                JSONObject info = MediaResolver.resolve(page.toString());
+                JSONObject format = MediaResolver.playbackVideo(info);
+                handler.post(() -> {
+                    if (destroyed || generation != metadataGeneration) return;
+                    if (current().title.isEmpty()) displayTitle = clean(info.optString("title"), 300);
+                    artist = clean(info.optString("artist"), 160);
+                    ui.setTitle(displayTitle, artist, detail);
+                    updateVideoSession();
+                    engine.setResolvedVideoSource(format.optString("url"), format.optString("audioUrl"));
+                });
+            } catch (Exception failure) {
+                if (Thread.currentThread().isInterrupted()) return;
+                handler.post(() -> {
+                    if (!destroyed && generation == metadataGeneration) {
+                        engine.resolutionFailed(MediaResolver.explainFailure(failure).getMessage());
+                    }
+                });
+            }
+        });
     }
 
     /** Validate local URI and attempt to resolve an accessible alternative. */
@@ -344,7 +391,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     @Override public void onVideoFrameRendered(){if(!destroyed&&ui!=null)ui.requestVideoFrost();}
     @Override public void onStateChanged(PlaybackEngine.State state){if(!destroyed)updatePlayback();}
     @Override public void onError(String message){
-        if(destroyed||ui==null)return;if(engine.getState()==PlaybackEngine.State.ERROR){playbackError=message;controlsVisible=true;ui.setControlsVisible(true);ui.setError(message,()->load(0,foreground));}else Toast.makeText(this,message,Toast.LENGTH_LONG).show();updatePlayback();
+        if(destroyed||ui==null)return;if(engine.getState()==PlaybackEngine.State.ERROR){playbackError=message;controlsVisible=true;ui.setControlsVisible(true);ui.setError(message,()->load(0,foreground),isOnlineVideo(current().uri)?this::openVideoSource:null);}else Toast.makeText(this,message,Toast.LENGTH_LONG).show();updatePlayback();
     }
     @Override public void onCompletion(){if(destroyed)return;clearBookmark();if((foreground||isInPictureInPictureMode())&&!repeat&&cursor<order.size()-1){cursor++;load(0,true);}else updatePlayback();}
     @Override public void onPlaybackIntentCanceled(){resumeWhenForeground=false;}
@@ -404,7 +451,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     @Override public void fit(){fill=!fill;ui.setFit(fill);reveal();}
     @Override public void toggleControls(){if(audio)return;controlsVisible=!controlsVisible;ui.setControlsVisible(controlsVisible);scheduleHide();}
     @Override public void share(){
-        reveal();try{Uri uri=current().uri;Intent intent=new Intent(Intent.ACTION_SEND);if(OnlineTrack.isOnlineUri(uri.toString())){intent.setType("text/plain");intent.putExtra(Intent.EXTRA_TEXT,uri.toString());}else{intent.setType(current().mime.isEmpty()?"application/octet-stream":current().mime);intent.putExtra(Intent.EXTRA_STREAM,uri);intent.setClipData(ClipData.newRawUri(displayTitle,uri));intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);}startActivity(Intent.createChooser(intent,OnlineTrack.isOnlineUri(uri.toString())?"Compartilhar música":"Compartilhar arquivo"));}
+        reveal();try{Uri uri=current().uri;Intent intent=new Intent(Intent.ACTION_SEND);if(isOnlineVideo(uri)||OnlineTrack.isOnlineUri(uri.toString())){intent.setType("text/plain");intent.putExtra(Intent.EXTRA_TEXT,uri.toString());}else{intent.setType(current().mime.isEmpty()?"application/octet-stream":current().mime);intent.putExtra(Intent.EXTRA_STREAM,uri);intent.setClipData(ClipData.newRawUri(displayTitle,uri));intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);}startActivity(Intent.createChooser(intent,!audio&&isOnlineVideo(uri)?"Compartilhar link":OnlineTrack.isOnlineUri(uri.toString())?"Compartilhar música":"Compartilhar arquivo"));}
         catch(Exception unavailable){Toast.makeText(this,"Não foi possível compartilhar esse arquivo.",Toast.LENGTH_LONG).show();}
     }
     @Override public void setVideoQuality(int rendererIndex, int groupIndex, int trackIndex) {
@@ -553,8 +600,13 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
             state.putBoolean("repeat",repeat);state.putBoolean("shuffle",shuffle);state.putFloat("speed",speed);state.putBoolean("fullscreen",fullscreen);state.putBoolean("fill",fill);
         }super.onSaveInstanceState(state);
     }
-    @Override protected void onDestroy(){destroyed=true;metadataGeneration++;if(videoSubtitles!=null)videoSubtitles.close();if(lyricsPanel!=null)lyricsPanel.close();if(queuePanel!=null)queuePanel.close();handler.removeCallbacksAndMessages(null);metadataWorker.shutdownNow();if(dialog!=null)dialog.dismiss();if(musicMode)unbindMusic();else if(engine!=null)engine.release();if(videoSession!=null){videoSession.setActive(false);videoSession.release();}if(ui!=null)ui.release();super.onDestroy();}
-    private String bookmarkKey(){return "video_"+android.util.Base64.encodeToString(current().uri.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);}
+    @Override protected void onDestroy(){destroyed=true;metadataGeneration++;if(videoSubtitles!=null)videoSubtitles.close();if(lyricsPanel!=null)lyricsPanel.close();if(queuePanel!=null)queuePanel.close();handler.removeCallbacksAndMessages(null);metadataWorker.shutdownNow();videoResolver.shutdownNow();if(dialog!=null)dialog.dismiss();if(musicMode)unbindMusic();else if(engine!=null)engine.release();if(videoSession!=null){videoSession.setActive(false);videoSession.release();}if(ui!=null)ui.release();super.onDestroy();}
+    private String bookmarkKey(){
+        String identity = current().uri.toString();
+        if (isOnlineVideo(current().uri)) identity = videoScope + ":" + identity;
+        return "video_" + android.util.Base64.encodeToString(
+                identity.getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP);
+    }
     private SharedPreferences bookmarks(){return getSharedPreferences("slasher_player_v1",MODE_PRIVATE);}
     private int readBookmark(){return audio?0:Math.max(0,bookmarks().getInt(bookmarkKey(),getIntent().getIntExtra("recoveredPositionMs",0)));}
     private void saveBookmark(){
@@ -570,6 +622,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         String scope=videoScope;
         if(scope==null||"guest".equals(scope)||!scope.equals(AccountStore.scope(this)))return;
         Item track=current();
+        if (isOnlineVideo(track.uri)) return;
         android.content.Context context=getApplicationContext();
         VIDEO_RECOVERY.execute(()->{
             try{

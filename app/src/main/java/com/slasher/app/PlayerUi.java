@@ -80,7 +80,7 @@ public final class PlayerUi {
     private final View videoTouch;
     private final FrameLayout errorLayer;
     private final TextView errorText;
-    private final Button retry;
+    private final Button retry, openSource;
     private final GestureDetector gestureDetector;
     private final ScaleGestureDetector scaleGestureDetector;
     private int durationMs;
@@ -243,7 +243,11 @@ public final class PlayerUi {
         LinearLayout errorCard=new LinearLayout(activity);errorCard.setOrientation(LinearLayout.VERTICAL);errorCard.setPadding(dp(24),dp(24),dp(24),dp(24));errorCard.setBackground(round(panel,dp(24)));
         TextView errorTitle=text(View.NO_ID,"Não foi possível reproduzir",18,ink,true);errorTitle.setMaxLines(2);errorCard.addView(errorTitle,new LinearLayout.LayoutParams(-1,-2));
         errorText=text(View.NO_ID,"",14,muted,false);LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(10);errorCard.addView(errorText,ep);
-        LinearLayout errorActions=new LinearLayout(activity);errorActions.setGravity(Gravity.END);Button leave=label(View.NO_ID,"Fechar","Fechar reprodução",listener::close,false);retry=label(R.id.player_retry,"Tentar de novo","Tentar reproduzir novamente",()->{},true);LinearLayout.LayoutParams ea=new LinearLayout.LayoutParams(-2,dp(48));ea.setMargins(0,dp(20),dp(10),0);errorActions.addView(leave,ea);LinearLayout.LayoutParams er=new LinearLayout.LayoutParams(-2,dp(48));er.topMargin=dp(20);errorActions.addView(retry,er);errorCard.addView(errorActions,new LinearLayout.LayoutParams(-1,-2));FrameLayout.LayoutParams ec=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);ec.setMargins(dp(20),dp(16),dp(20),dp(16));ScrollView errorScroll=new ScrollView(activity);errorScroll.setFillViewport(false);errorScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);errorScroll.addView(errorCard,new ScrollView.LayoutParams(-1,-2));errorLayer.addView(errorScroll,ec);root.addView(errorLayer,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout errorActions=new LinearLayout(activity);errorActions.setGravity(Gravity.END);Button leave=label(View.NO_ID,"Fechar","Fechar reprodução",listener::close,false);retry=label(R.id.player_retry,"Tentar de novo","Tentar reproduzir novamente",()->{},true);LinearLayout.LayoutParams ea=new LinearLayout.LayoutParams(-2,dp(48));ea.setMargins(0,dp(20),dp(10),0);errorActions.addView(leave,ea);LinearLayout.LayoutParams er=new LinearLayout.LayoutParams(-2,dp(48));er.topMargin=dp(20);errorActions.addView(retry,er);errorCard.addView(errorActions,new LinearLayout.LayoutParams(-1,-2));
+        openSource=label(View.NO_ID,"Abrir na origem","Abrir vídeo na origem",()->{},false);
+        openSource.setVisibility(View.GONE);
+        errorCard.addView(openSource,new LinearLayout.LayoutParams(-1,dp(48)));
+        FrameLayout.LayoutParams ec=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);ec.setMargins(dp(20),dp(16),dp(20),dp(16));ScrollView errorScroll=new ScrollView(activity);errorScroll.setFillViewport(false);errorScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);errorScroll.addView(errorCard,new ScrollView.LayoutParams(-1,-2));errorLayer.addView(errorScroll,ec);root.addView(errorLayer,new FrameLayout.LayoutParams(-1,-1));
         activity.setContentView(root);setPlayback("Preparando…",false,false);setNavigation(false,false);
     }
 
@@ -312,7 +316,11 @@ public final class PlayerUi {
     boolean showsVideoFrost(){return !audio&&translucent;}
     void requestVideoFrost(){if(chrome!=null)chrome.requestFrame();}
     public void setVideoSize(int width,int height){if(videoCanvas!=null&&width>0&&height>0&&(videoCanvas.videoWidth!=width||videoCanvas.videoHeight!=height)){videoCanvas.videoWidth=width;videoCanvas.videoHeight=height;videoCanvas.requestLayout();}}
-    public void setError(String message,Runnable action){errorText.setText(clean(message,"O arquivo está indisponível ou usa um formato incompatível com este aparelho.",600));retry.setVisibility(action==null?View.GONE:View.VISIBLE);retry.setOnClickListener(v->{if(action!=null)action.run();});for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i)!=errorLayer)root.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);errorLayer.setVisibility(View.VISIBLE);setControlsVisible(true);errorLayer.requestFocus();errorText.announceForAccessibility(errorText.getText());}
+    public void setError(String message,Runnable action){setError(message,action,null);}
+    public void setError(String message,Runnable action,Runnable source){
+        openSource.setVisibility(source==null?View.GONE:View.VISIBLE);
+        openSource.setOnClickListener(v->{if(source!=null)source.run();});
+        errorText.setText(clean(message,"O arquivo está indisponível ou usa um formato incompatível com este aparelho.",600));retry.setVisibility(action==null?View.GONE:View.VISIBLE);retry.setOnClickListener(v->{if(action!=null)action.run();});for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i)!=errorLayer)root.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);errorLayer.setVisibility(View.VISIBLE);setControlsVisible(true);errorLayer.requestFocus();errorText.announceForAccessibility(errorText.getText());}
     public void clearError(){errorLayer.setVisibility(View.GONE);for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i)!=errorLayer&&root.getChildAt(i)!=surface)root.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);}
     public void release(){if(chrome!=null)chrome.release();if(heroArtwork!=null)heroArtwork.animate().cancel();if(artworkBackdrop!=null)artworkBackdrop.release();if(artwork!=null){artwork.bitmap=null;artwork.invalidate();}if(heroArtwork!=null){heroArtwork.bitmap=null;heroArtwork.invalidate();}}
 

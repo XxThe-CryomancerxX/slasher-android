@@ -10,6 +10,12 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
 3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
 
+### Slasher 4.2.1
+
+- Instale pelo menu **Ajustes → Atualizações → Verificar** ou use o APK da release oficial sobre a versão pública anterior.
+- Abra **Vídeos → Descobrir**, pesquise no YouTube e toque em **Assistir**. **Baixar** fica separado, e **Salvos** mostra sua biblioteca de vídeos.
+- Para um endereço compatível, cole o link no **Início** e escolha **Assistir online** no seletor de formatos. A reprodução usa internet.
+
 ### Slasher 4.2
 
 - Em **Ajustes → Atualizações → Verificar**, instale sobre sua versão pública. O APK também está disponível nas releases do GitHub.

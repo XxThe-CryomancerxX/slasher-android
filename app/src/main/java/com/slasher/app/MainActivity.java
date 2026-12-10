@@ -1003,6 +1003,17 @@ public final class MainActivity extends ComponentActivity {
                 }catch(Exception unavailable){error("Não foi possível abrir o serviço neste aparelho.");}
             });
         }
+        @JavascriptInterface public void playVideo(String rawUrl, String title) {
+            String scope = AccountStore.scope(MainActivity.this);
+            try {
+                String url = MediaResolver.normalizeSourceUrl(rawUrl);
+                if (url.length() > 4096) throw new IllegalArgumentException();
+                launchPlayer(Jsons.of("mime", "video/mp4", "title", title == null ? "" :
+                        title.substring(0, Math.min(300, title.length()))), url, scope);
+            } catch (Exception invalid) {
+                error("Use um link válido de vídeo.");
+            }
+        }
         @JavascriptInterface public void open(String rawUri){
             if(OnlineTrack.isOnlineUri(rawUri)){playMusic(rawUri);return;}
             final JSONObject context;

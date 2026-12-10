@@ -96,6 +96,24 @@ public final class MediaResolver {
         return resolveDirect(source).put("sourceUrl", original);
     }
 
+    /** Use the same public media sources as downloads, without creating a file or job. */
+    static JSONObject playbackVideo(JSONObject result) throws IOException {
+        JSONArray formats = result.optJSONArray("formats");
+        if (formats != null) for (int i = 0; i < formats.length(); i++) {
+            JSONObject format = formats.optJSONObject(i);
+            if (format == null || !format.optString("mime").startsWith("video/")) continue;
+            String conversion = format.optString("conversion");
+            String audio = format.optString("audioUrl");
+            if ((!conversion.isEmpty() || !audio.isEmpty())
+                    && !("mp4".equals(conversion) && !audio.isEmpty())) continue;
+            checkedUrl(format.optString("url"));
+            if (!audio.isEmpty()) checkedUrl(audio);
+            return format;
+        }
+        throw new ResolutionException("NO_PLAYABLE_VIDEO",
+                "Este link não oferece um vídeo compatível para assistir online.", null);
+    }
+
     /** Normalize documented YouTube video link forms without guessing a video ID or another host. */
     public static String normalizeSourceUrl(String input) throws IOException {
         URL url = checkedUrl(input);

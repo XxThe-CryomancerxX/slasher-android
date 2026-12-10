@@ -120,13 +120,27 @@ public final class PlaybackEngine {
  public void setResolvedAudioSource(String url,Map<String,String> headers){dispatch(()->{if(!resolving)return;Uri uri=Uri.parse(url);if(!Arrays.asList("http","https").contains(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null){fail("O link desta música é inválido.");return;}open(uri,position,playWhenReady,headers,false);});}
  public void resolutionFailed(String message){dispatch(()->fail(message));}
  private void reset(int at,boolean autoplay){generation++;prepared=false;preparedGeneration=-1;resolving=seeking=false;position=Math.max(0,at);duration=width=height=bufferedPercent=0;playWhenReady=autoplay;if(ownsPlayer){player.stop();player.clearMediaItems();}abandonFocus();}
+ void setResolvedVideoSource(String videoUrl, String audioUrl) {
+  dispatch(() -> {
+   if (resolving) open(Uri.parse(videoUrl), position, playWhenReady, Collections.emptyMap(), false, audioUrl);
+  });
+ }
  private void open(Uri uri,int at,boolean autoplay,Map<String,String> headers,boolean reset){
+  open(uri,at,autoplay,headers,reset,"");
+ }
+ private void open(Uri uri,int at,boolean autoplay,Map<String,String> headers,boolean reset,String audioUrl){
   if(!ownsPlayer||uri==null)return;
   if(reset)reset(at,autoplay);else{prepared=false;resolving=false;position=Math.max(0,at);}
   if(logical.optString("trackKey").isEmpty())try{logical=TrackKeys.portable(Jsons.of("uri",uri.toString()));}catch(Exception noIdentity){}
   registerNoisy();change(State.LOADING);
   DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory().setConnectTimeoutMs(15000).setReadTimeoutMs(15000).setAllowCrossProtocolRedirects(false).setDefaultRequestProperties(new HashMap<>(headers));
-  androidx.media3.exoplayer.source.MediaSource source=new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,http)).createMediaSource(displayItem().buildUpon().setUri(uri).build());
+  if ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) http.setUserAgent(MediaResolver.userAgent());
+  DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,http));
+  androidx.media3.exoplayer.source.MediaSource source = factory.createMediaSource(displayItem().buildUpon().setUri(uri).build());
+  if (!audioUrl.isEmpty()) {
+   source = new androidx.media3.exoplayer.source.MergingMediaSource(true, true, source,
+           factory.createMediaSource(MediaItem.fromUri(audioUrl)));
+  }
   ((ExoPlayer)player).setMediaSource(source,position);if(surface!=null)player.setVideoSurface(surface);player.setPlaybackSpeed(speed);player.setRepeatMode(looping?Player.REPEAT_MODE_ONE:Player.REPEAT_MODE_OFF);player.setPlayWhenReady(false);player.prepare();
  }
  /** A new decoder for the same logical listen. Position and the latest play intent are captured on main. */

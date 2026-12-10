@@ -65,6 +65,18 @@ public class VideoPlayer11Test {
         PlaybackTestRig.until(() -> engine.getDuration() > 0 && engine.isPlaying(), "video ready");
     }
 
+    @Test
+    public void streamsVideoWithoutImportingIt() throws Exception {
+        try (PlaybackTestRig.AudioServer source = new PlaybackTestRig.AudioServer(
+                rig.video(), "video/mp4", "fixture.mp4")) {
+            videoUri = Uri.parse(source.url());
+            launchVideo(true);
+            PlaybackTestRig.until(() -> engine.getWidth() > 0 && engine.getPosition() > 350,
+                    "online video advances without a local content URI");
+            assertTrue(engine.getDuration() > 0);
+        }
+    }
+
     private void launchVideo(boolean autoplay) {
         Intent intent = new Intent(rig.context, PlayerActivity.class)
                 .setData(videoUri)

@@ -65,8 +65,8 @@
         <section class="sources-section" aria-labelledby="sources-title"><div class="section-top"><h2 id="sources-title">Sites</h2><a class="text-link" href="#sites">Ver todos<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div class="source-list" id="quick-sites"></div></section>
       </section>
       <section id="screen-busca" class="screen" hidden aria-labelledby="title-busca">
-        <div class="page-heading"><div><h1 id="title-busca">YouTube</h1><p id="search-subtitle">Encontre um vídeo para salvar.</p></div><button class="text-button" id="search-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Voltar</button></div>
-        <form id="search-form" class="youtube-search-form" novalidate>
+        <div class="page-heading"><div><h1 id="title-busca">YouTube</h1><p id="search-subtitle">Pesquise vídeos para assistir ou baixar.</p></div><button class="text-button" id="search-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Voltar</button></div>
+        <div id="video-search-panel"><form id="search-form" class="youtube-search-form" novalidate>
           <label class="sr-only" for="search-query">Pesquisar vídeos no YouTube</label>
           <div class="url-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="search-query" type="search" inputmode="search" enterkeyhint="search" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pesquisar no YouTube" aria-describedby="search-error"><button type="submit" class="primary-button" id="search-submit"><span class="submit-label">Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
           <p id="search-error" class="field-error" role="alert" hidden></p>
@@ -74,7 +74,7 @@
         <div class="search-results-toolbar"><p id="search-summary" class="meta num" role="status" aria-live="polite"></p><button id="search-cancel" class="text-button" type="button" hidden>Cancelar busca</button></div>
         <div id="search-status" class="search-state" role="status" aria-live="polite"></div>
         <div id="search-results" class="search-results" role="list" aria-label="Vídeos encontrados"></div>
-        <p id="search-limit-note" class="search-limit-note meta" hidden></p>
+        <p id="search-limit-note" class="search-limit-note meta" hidden></p></div>
       </section>
       <section id="screen-musica" class="screen" hidden aria-labelledby="title-musica">
         <div class="page-heading"><div><h1 id="title-musica">Música</h1></div><button class="text-button" id="music-refresh" type="button">Atualizar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg></button></div>
@@ -133,9 +133,11 @@
       </section>
       <section id="screen-videos" class="screen" hidden aria-labelledby="title-videos">
         <div class="page-heading"><div><h1 id="title-videos">Vídeos</h1><p>Seus vídeos, online e no aparelho.</p></div><button class="primary-button" data-action="new">Adicionar link<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <div class="tabs" aria-label="Filtrar vídeos"><button data-video-filter="all" aria-pressed="true">Todos</button><button data-video-filter="downloaded" aria-pressed="false">No aparelho</button><button data-video-filter="online" aria-pressed="false">Online</button></div>
+        <div class="tabs" aria-label="Filtrar vídeos"><button data-video-filter="discover" aria-pressed="true">Descobrir</button><button data-video-filter="all" aria-pressed="false">Salvos</button><button data-video-filter="downloaded" aria-pressed="false">No aparelho</button><button data-video-filter="online" aria-pressed="false">Links salvos</button></div>
+        <div id="video-discovery"></div>
+        <div id="saved-videos" hidden>
         <div class="list-toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="video-search">Buscar vídeos</label><input type="search" id="video-search" placeholder="Buscar vídeos" autocomplete="off"></div><span class="meta num" id="videos-count"></span></div>
-        <div id="videos-list" class="media-list"></div>
+        <div id="videos-list" class="media-list"></div></div>
       </section>
       <section id="screen-sites" class="screen" hidden aria-labelledby="title-sites">
         <div class="page-heading"><div><h1 id="title-sites">Sites</h1><p>Escolha onde explorar sua próxima mídia.</p></div><button class="primary-button" data-action="browser">Abrir navegador<svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>

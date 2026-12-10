@@ -94,7 +94,7 @@ try {
   screenshot('search-results');
   pass('Real Android WebView renders native-proxied thumbnails with general network loads disabled in the source');
 
-  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .secondary-button')}).click()`);
+  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .copy-video-link')}).click()`);
   assert.equal(await invoke('paste'), videoUrl, 'Clipboard contains the exact canonical result URL');
   await queueUnchanged(queueIds);
   assert.equal(await evaluate('location.hash'), '#busca');
@@ -103,7 +103,7 @@ try {
   await assertMainOnly();
   pass('Copiar link writes the canonical clipboard URL without navigation, stream resolution or a new task');
 
-  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .primary-button')}).click()`);
+  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .download-video')}).click()`);
   const resolution = await until(async () => {
     const event = await evaluate(`window.__searchSmokeEvents.find(e => e.type === 'resolved' && e.sourceUrl === ${JSON.stringify(videoUrl)})`);
     if (event?.error) throw new Error(event.errorCode + ': ' + event.error);
@@ -127,7 +127,7 @@ try {
   assert.equal(await evaluate(`Boolean(document.querySelector(${JSON.stringify(rowSelector)}))`), true);
   await queueUnchanged(queueIds);
   pass('Closing the picker retains search results and does not start a download');
-  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .primary-button')}).click()`);
+  await evaluate(`document.querySelector(${JSON.stringify(rowSelector + ' .download-video')}).click()`);
   await until(() => evaluate(`!document.querySelector('#format-modal').hidden && Array.from(document.querySelectorAll('#format-list .format-option')).some(button => button.querySelector('strong')?.textContent === 'MP3 · 320 kbps')`), 'Reopened MP3 picker', 90000);
   await evaluate(`Array.from(document.querySelectorAll('#format-list .format-option')).find(button => button.querySelector('strong')?.textContent === 'MP3 · 320 kbps').click()`);
   const enqueued = await until(async () => (await state()).downloads.find(row => !queueIds.includes(row.id)), 'UI starts actual download');

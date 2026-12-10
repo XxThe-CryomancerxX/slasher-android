@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 4.2.1
+
+- A aba **Vídeos → Descobrir** pesquisa vídeos públicos do YouTube e mostra os resultados na própria tela.
+- **Assistir** reproduz vídeos compatíveis no player sem criar um download. **Baixar** continua disponível como ação separada.
+- Links de vídeo compatíveis podem ser assistidos no seletor de formatos. Quando a reprodução não está disponível, o player oferece a opção de abrir a origem.
+
 ## 4.2
 
 - Remodela Início, biblioteca, navegação, ajustes e janelas com uma base preta, novas proporções e vidro fosco.
