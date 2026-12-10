@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.slasher.app;
 
+import com.slasher.app.GenreMetadata.Style;
+
 import org.json.JSONObject;
 import java.util.*;
 
@@ -41,45 +43,102 @@ public final class SuggestionRanker {
     List<JSONObject> sequence(List<JSONObject> candidates, JSONObject seed, String day,
                                Set<String> hiddenTracks, Set<String> hiddenArtists, Set<String> favorites,
                                Map<String, Double> history, Map<String, Double> affinity, int limit) {
-        List<ScoredTrack> pending = new ArrayList<>();
+        List<ScoredTrack> pool = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        String seedArtist = seed == null ? "" : artist(seed);
-        String seedAlbum = seed == null ? "" : Jsons.folded(seed.optString("album"));
         for (JSONObject track : candidates) {
-            String id = track.optString("id");
+            String id = key(track);
+            String performer = GenreMetadata.performer(track);
             String artist = artist(track);
             if (id.isEmpty() || hiddenTracks.contains(id) || hiddenArtists.contains(artist)
-                    || hiddenArtists.contains(track.optString("artistId", artist)) || !seen.add(id)) continue;
-            boolean sameArtist = !seedArtist.isEmpty() && seedArtist.equals(artist);
-            boolean sameAlbum = !seedAlbum.isEmpty() && seedAlbum.equals(Jsons.folded(track.optString("album")));
-            if (seed != null && !sameArtist && !sameAlbum) continue;
-            double score = (track.optBoolean("favorite") || favorites.contains(id)) ? 8d : 0d;
-            score += Math.min(7d, history.getOrDefault(id, 0d));
-            score += Math.min(5d, Math.log1p(affinity.getOrDefault(artist, 0d)) * 2);
-            if (sameArtist) score += 15;
-            if (sameAlbum) score += 5;
-            if (!day.isEmpty()) score += Math.floorMod((day + ':' + id).hashCode() * 1103515245, 1024) / 1024d;
-            pending.add(new ScoredTrack(track, artist, score));
+                    || hiddenArtists.contains(track.optString("artistId", artist))
+                    || hiddenArtists.contains("name:" + Jsons.folded(track.optString("artist")))
+                    || hiddenArtists.contains("name:" + performer) || !seen.add(id)) continue;
+            pool.add(new ScoredTrack(track, id, performer, artist));
         }
-        pending.sort(Comparator.comparing(t -> t.track.optString("id")));
+
+        ScoredTrack reference = seed == null ? null : new ScoredTrack(seed, key(seed),
+                GenreMetadata.performer(seed), artist(seed));
+        Map<String, Set<Style>> artistGenres = new HashMap<>();
+        Map<String, Set<String>> genreEvidence = new HashMap<>();
+        for (ScoredTrack item : pool) {
+            if (item.performer.isEmpty() || item.metadata.isEmpty()) continue;
+            genreEvidence.computeIfAbsent(item.performer, name -> new HashSet<>()).add(item.recording);
+            artistGenres.computeIfAbsent(item.performer, name -> EnumSet.noneOf(Style.class)).addAll(item.metadata);
+        }
+        artistGenres.entrySet().removeIf(entry -> entry.getValue().size() != 1
+                || genreEvidence.get(entry.getKey()).size() < 2);
+        Set<Style> seedStyles = reference == null ? Set.of() : reference.styles(artistGenres);
+
+        Map<Style, Map<String, Double>> tasteByRecording = new EnumMap<>(Style.class);
+        for (ScoredTrack item : pool) {
+            double weight = Math.min(8, history.getOrDefault(item.id, 0d))
+                    + (item.track.optBoolean("favorite") || favorites.contains(item.id) ? 4d : 0d);
+            if (weight <= 0) continue;
+            for (Style style : item.styles(artistGenres)) {
+                tasteByRecording.computeIfAbsent(style, ignored -> new HashMap<>())
+                        .merge(item.recording, item.metadata.isEmpty() ? weight * .35 : weight, Math::max);
+            }
+        }
+        Map<Style, Double> genreTaste = new EnumMap<>(Style.class);
+        tasteByRecording.forEach((style, weights) ->
+                genreTaste.put(style, weights.values().stream().mapToDouble(Double::doubleValue).sum()));
+
+        Map<String, ScoredTrack> recordings = new LinkedHashMap<>();
+        for (ScoredTrack item : pool) {
+            if (reference != null && reference.recording.equals(item.recording)) continue;
+            Set<Style> styles = item.styles(artistGenres);
+            boolean sameArtist = reference != null && item.sameArtist(reference);
+            boolean sameAlbum = sameArtist && !item.album.isEmpty() && item.album.equals(reference.album);
+            boolean sameStyle = !Collections.disjoint(seedStyles, styles);
+            if (reference != null && !sameArtist && !sameStyle) continue;
+
+            boolean favorite = item.track.optBoolean("favorite") || favorites.contains(item.id);
+            double heard = history.getOrDefault(item.id, 0d);
+            double genreAffinity = styles.stream().mapToDouble(style -> genreTaste.getOrDefault(style, 0d)).max().orElse(0d);
+            double artistAffinity = affinity.getOrDefault(item.artist, 0d);
+            boolean fitsTaste = favorite || heard > 0 || artistAffinity > 0 || genreAffinity > 0;
+            item.score = (fitsTaste ? 8d : 0d) + (favorite ? 8d : 0d) + Math.min(5, heard)
+                    + Math.min(5, Math.log1p(artistAffinity) * 2)
+                    + Math.min(7, Math.log1p(genreAffinity) * 2)
+                    + (sameArtist ? 8 : 0) + (sameAlbum ? 2 : 0) + (sameStyle ? 7 : 0);
+            if (heard == 0 && genreAffinity > 0) item.score += 2;
+            if (item.track.optBoolean("downloaded")) item.score += .25;
+            if (!day.isEmpty()) item.score += Math.floorMod((day + ':' + item.id).hashCode() * 1103515245, 1024) / 1024d;
+            recordings.merge(item.recording, item, (first, second) ->
+                    first.score > second.score || first.score == second.score && first.id.compareTo(second.id) < 0
+                            ? first : second);
+        }
+
+        List<ScoredTrack> pending = new ArrayList<>(recordings.values());
+        pending.sort(Comparator.comparing(item -> item.id));
         List<JSONObject> result = new ArrayList<>();
-        String previousArtist = seedArtist;
+        Map<String, Integer> artistCount = new HashMap<>();
+        String previous = reference == null ? "" : reference.performer;
         while (!pending.isEmpty() && result.size() < limit) {
             double bestScore = Double.NEGATIVE_INFINITY;
             int best = 0;
             for (int i = 0; i < pending.size(); i++) {
-                ScoredTrack track = pending.get(i);
-                double score = track.score - (!previousArtist.isEmpty() && previousArtist.equals(track.artist) ? 2d : 0d);
+                ScoredTrack item = pending.get(i);
+                double score = item.score;
+                if (!item.performer.isEmpty()) {
+                    score -= 3 * artistCount.getOrDefault(item.performer, 0);
+                    if (previous.equals(item.performer)) score -= 7;
+                }
                 if (score > bestScore) {
                     best = i;
                     bestScore = score;
                 }
             }
-            ScoredTrack track = pending.remove(best);
-            result.add(track.track);
-            previousArtist = track.artist;
+            ScoredTrack item = pending.remove(best);
+            result.add(item.track);
+            previous = item.performer;
+            artistCount.merge(item.performer, 1, Integer::sum);
         }
         return result;
+    }
+
+    private static String key(JSONObject track) {
+        return track.optString("trackKey", track.optString("id"));
     }
 
     static String artist(JSONObject track) {
@@ -123,13 +182,32 @@ public final class SuggestionRanker {
 
     private static final class ScoredTrack {
         final JSONObject track;
-        final String artist;
-        final double score;
+        final String id, performer, artist, album, recording;
+        final Set<Style> metadata;
+        double score;
 
-        ScoredTrack(JSONObject track, String artist, double score) {
+        ScoredTrack(JSONObject track, String id, String performer, String artist) {
             this.track = track;
+            this.id = id;
+            this.performer = performer;
             this.artist = artist;
-            this.score = score;
+            album = GenreMetadata.fold(track.optString("album"));
+            recording = GenreMetadata.recording(track, id, performer);
+            metadata = GenreMetadata.metadata(track);
+        }
+
+        boolean sameArtist(ScoredTrack other) {
+            if (!artist.isEmpty() && artist.equals(other.artist)) return true;
+            return !performer.isEmpty() && performer.equals(other.performer)
+                    && (artist.startsWith("name:") || other.artist.startsWith("name:"));
+        }
+
+        Set<Style> styles(Map<String, Set<Style>> artistGenres) {
+            if (!metadata.isEmpty()) return metadata;
+            Set<Style> hints = GenreMetadata.titleHints(track.optString("title"));
+            Set<Style> inferred = artistGenres.getOrDefault(performer, Set.of());
+            if (hints.isEmpty()) return inferred;
+            return inferred.isEmpty() || inferred.equals(hints) ? hints : Set.of();
         }
     }
 }

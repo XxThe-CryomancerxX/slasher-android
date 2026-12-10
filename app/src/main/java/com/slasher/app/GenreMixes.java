@@ -199,16 +199,11 @@ final class GenreMixes {
         Track(JSONObject json, Map<String, Double> history) {
             this.json = json;
             key = json.optString("trackKey");
-            String name = GenreMetadata.fold(json.optString("artist").replaceFirst("(?i) - Topic$", ""));
-            boolean unknown = name.isEmpty() || name.equals("various artists") || name.equals("varios artistas")
-                    || name.equals("artista desconhecido") || name.equals("unknown artist") || name.equals("artista nao informado");
-            performer = unknown ? "" : name;
-            artist = unknown ? "" : TrackKeys.artistKey(json);
+            performer = GenreMetadata.performer(json);
+            artist = performer.isEmpty() ? "" : TrackKeys.artistKey(json);
             String release = GenreMetadata.fold(json.optString("album"));
             album = performer.isEmpty() || release.isEmpty() ? "" : performer + ':' + release;
-            String title = GenreMetadata.fold(json.optString("title"));
-            recording = performer.isEmpty() || title.isEmpty() || title.equals("musica") || title.equals("musica sem titulo")
-                    ? key : performer + ':' + title;
+            recording = GenreMetadata.recording(json, key, performer);
             originalMetadata = GenreMetadata.metadata(json);
             metadata.addAll(originalMetadata);
             originalHeard = history.getOrDefault(key, 0d);

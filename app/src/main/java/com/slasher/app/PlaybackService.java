@@ -260,6 +260,14 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         tracks.clear();order.clear();cursor=0;for(int i=0;i<window.length();i++){JSONObject row=window.optJSONObject(i);if(row.optString("uri").isEmpty())continue;try{Track item=new Track(row);tracks.add(item);order.add(tracks.size()-1);if(saved.currentEntryId.equals(row.optString("entryId")))cursor=tracks.size()-1;}catch(Exception invalid){}}
         repeat=!"off".equals(saved.repeatMode);shuffle=saved.shuffle;sessionPlayer.queue(saved,window);engine.setLooping(false);engine.setSpeed(saved.speed);
         if(keep&&!force){publish(true);return;}
+        if(keep&&autoplay&&saved.positionMs==0&&engine.getState()==PlaybackEngine.State.ENDED&&engine.prepared()){
+            beginListen(current());
+            engine.seekTo(0);
+            engine.play();
+            sessionPlayer.notifyTrackRestart();
+            publish(true);
+            return;
+        }
         Track track=current();if(track==null)return;engine.setLogicalTrack(Jsons.put(track.json(),"trackKey",saved.currentTrackKey));
         if(autoplay)load((int)Math.min(Integer.MAX_VALUE,saved.positionMs),true);
         else{flushListening();listeningClock=null;title=track.title;artist=track.artist;album=track.album;playbackUri=track.uri;engine.restorePaused((int)Math.min(Integer.MAX_VALUE,saved.positionMs));publish(true);}
@@ -278,7 +286,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         playbackIntentRevision++;
         cancelFade();
         final String scope=queueScope,id=fullQueueId,entry=activeEntryId;final int token=++queueEditGeneration,at=engine.getPosition();
-        libraryWork.execute(()->{try{QueueStore queues=new QueueStore(this,scope);QueueSnapshot before=queues.current();if(!id.isEmpty()&&!id.equals(before.queueId))return;if(entry.equals(before.currentEntryId))queues.edit(Jsons.of("action","position","positionMs",at));QueueSnapshot saved=queues.edit(command);if("select".equals(command.optString("action"))&&command.has("positionMs")){queues.edit(Jsons.of("action","position","positionMs",command.optLong("positionMs")));saved=queues.current();}postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,force||engine.getState()==PlaybackEngine.State.ENDED&&saved.positionMs==0);}catch(Exception failed){queueFailure(scope,token,"Não foi possível atualizar a fila.");}});
+        libraryWork.execute(()->{try{QueueStore queues=new QueueStore(this,scope);QueueSnapshot before=queues.current();if(!id.isEmpty()&&!id.equals(before.queueId))return;if(entry.equals(before.currentEntryId))queues.edit(Jsons.of("action","position","positionMs",at));QueueSnapshot saved=queues.edit(command);if("select".equals(command.optString("action"))&&command.has("positionMs")){queues.edit(Jsons.of("action","position","positionMs",command.optLong("positionMs")));saved=queues.current();}postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,force||"advance".equals(command.optString("action"))&&saved.positionMs==0);}catch(Exception failed){queueFailure(scope,token,"Não foi possível atualizar a fila.");}});
     }
     private static boolean validUri(String uri){return uri!=null&&uri.length()<=4096&&(OnlineTrack.isOnlineUri(uri)||("content".equals(Uri.parse(uri).getScheme())&&uri.startsWith("content://")&&uri.chars().noneMatch(c->c<=32||c==127)));}
     private Track current(){return tracks.isEmpty()||order.isEmpty()||cursor<0||cursor>=order.size()?null:tracks.get(order.get(cursor));}
@@ -528,7 +536,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     public void setSpeed(float speed){engine.setSpeed(speed);queueCommand(Jsons.of("action","speed","speed",speed),engine.wantsPlayback(),false);}
     void setRepeatMode(int mode){queueCommand(Jsons.of("action","repeat","repeatMode",mode==Player.REPEAT_MODE_ONE?"one":mode==Player.REPEAT_MODE_ALL?"all":"off"),engine.wantsPlayback(),false);}
     void setShuffleEnabled(boolean enabled){queueCommand(Jsons.of("action","shuffle","enabled",enabled),engine.wantsPlayback(),false);}
-    public void toggleRepeat(){setRepeatMode("off".equals(savedQueue.repeatMode)?Player.REPEAT_MODE_ALL:"all".equals(savedQueue.repeatMode)?Player.REPEAT_MODE_ONE:Player.REPEAT_MODE_OFF);}
+    public void toggleRepeat(){queueCommand(Jsons.of("action","cycleRepeat"),engine.wantsPlayback(),false);}
     public void toggleShuffle(){setShuffleEnabled(!savedQueue.shuffle);}
     public void retry(){if(current()!=null)load(0,true);}
     public void stopMusic(){if(sleepTimer!=null)sleepTimer.cancel();cancelFade();
@@ -593,7 +601,8 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private void updateMetadata(){if(session==null||current()==null)return;JSONObject display=current().json();put(display,"title",title);put(display,"artist",artist);put(display,"album",album);put(display,"trackKey",savedQueue.currentTrackKey);engine.setLogicalTrack(display);engine.setArtwork(notificationArtwork);session.setSessionActivity(openPendingIntent());updateButtons();updateSessionExtras();}
     private void updateButtons(){
         if(session==null)return;String key=savedQueue.repeatMode+":"+savedQueue.shuffle;if(key.equals(buttonState))return;buttonState=key;
-        int repeatMode="off".equals(savedQueue.repeatMode)?Player.REPEAT_MODE_ALL:"all".equals(savedQueue.repeatMode)?Player.REPEAT_MODE_ONE:Player.REPEAT_MODE_OFF;
+        String nextRepeat=QueueStore.nextRepeatMode(savedQueue.repeatMode);
+        int repeatMode="one".equals(nextRepeat)?Player.REPEAT_MODE_ONE:"all".equals(nextRepeat)?Player.REPEAT_MODE_ALL:Player.REPEAT_MODE_OFF;
         java.util.List<androidx.media3.session.CommandButton> buttons=java.util.Arrays.asList(
             new androidx.media3.session.CommandButton.Builder(savedQueue.shuffle?androidx.media3.session.CommandButton.ICON_SHUFFLE_ON:androidx.media3.session.CommandButton.ICON_SHUFFLE_OFF).setDisplayName(savedQueue.shuffle?"Desativar aleatório":"Ativar aleatório").setPlayerCommand(Player.COMMAND_SET_SHUFFLE_MODE,!savedQueue.shuffle).setSlots(androidx.media3.session.CommandButton.SLOT_BACK_SECONDARY,androidx.media3.session.CommandButton.SLOT_OVERFLOW).build(),
             new androidx.media3.session.CommandButton.Builder("one".equals(savedQueue.repeatMode)?androidx.media3.session.CommandButton.ICON_REPEAT_ONE:"all".equals(savedQueue.repeatMode)?androidx.media3.session.CommandButton.ICON_REPEAT_ALL:androidx.media3.session.CommandButton.ICON_REPEAT_OFF).setDisplayName("one".equals(savedQueue.repeatMode)?"Repetir faixa":"all".equals(savedQueue.repeatMode)?"Repetir fila":"Ativar repetição").setPlayerCommand(Player.COMMAND_SET_REPEAT_MODE,repeatMode).setSlots(androidx.media3.session.CommandButton.SLOT_FORWARD_SECONDARY,androidx.media3.session.CommandButton.SLOT_OVERFLOW).build());
@@ -611,7 +620,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         builder.addAction(new Notification.Action.Builder(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?"Pausar":"Reproduzir",action(ACTION_TOGGLE,2)).build());
         builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next,"Próxima",action(ACTION_NEXT,3)).build());
         builder.addAction(new Notification.Action.Builder(shuffle?R.drawable.ic_media_shuffle_on:R.drawable.ic_media_shuffle,shuffle?"Desativar aleatório":"Ativar aleatório",action(ACTION_SHUFFLE,5)).build());
-        builder.addAction(new Notification.Action.Builder(repeat?R.drawable.ic_media_repeat_one:R.drawable.ic_media_repeat,repeat?"Desativar repetição":"Repetir faixa",action(ACTION_REPEAT,6)).build());
+        builder.addAction(new Notification.Action.Builder("one".equals(savedQueue.repeatMode)?R.drawable.ic_media_repeat_one:R.drawable.ic_media_repeat,"one".equals(savedQueue.repeatMode)?"Repetir fila":repeat?"Desativar repetição":"Repetir faixa",action(ACTION_REPEAT,6)).build());
         return builder.setStyle(new Notification.MediaStyle().setMediaSession(session.getPlatformToken()).setShowActionsInCompactView(0,1,2)).build();
     }
     private void promote(){if(destroyed||stopping)return;if(Build.VERSION.SDK_INT>=29)startForeground(NOTIFICATION_ID,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NOTIFICATION_ID,notification());foreground=true;}

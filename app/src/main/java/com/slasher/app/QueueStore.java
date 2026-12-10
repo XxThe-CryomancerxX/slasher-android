@@ -31,11 +31,16 @@ public final class QueueStore {
   if(!current().queueId.equals(queueId))return new JSONArray();JSONArray out=new JSONArray();LibraryStore library=new LibraryStore(context,scope);
   for(QueueRow row:dao.queuePage(queueId,Math.max(0,offset),Math.max(1,Math.min(200,limit)))){JSONObject value=Jsons.object(row.payload),track=library.track(row.trackKey);if(track!=null)for(String field:new String[]{"uri","localUri","downloaded","missing","requiresNetwork","title","artist","artworkPath","artworkUrl","thumbnailPath","durationMs","mime"})if(track.has(field))Jsons.put(value,field,track.opt(field));out.put(value);}return out;
  }
+ static String nextRepeatMode(String mode){
+  if("off".equals(mode))return "one";
+  return "one".equals(mode)?"all":"off";
+ }
  public QueueSnapshot edit(JSONObject command){return store.db.runInTransaction(()->{
   QueueSnapshot before=current();JSONObject state=before.json();String action=command.optString("action");if(before.queueId.isEmpty()&&!"clear".equals(action))throw new IllegalArgumentException("A fila está vazia.");
   switch(action){
    case "position":Jsons.put(state,"positionMs",Math.max(0,command.optLong("positionMs")));break;
    case "speed":{double speed=command.optDouble("speed",1);if(!Double.isFinite(speed)||speed<0.25||speed>3)throw new IllegalArgumentException("Velocidade inválida.");Jsons.put(state,"speed",speed);break;}
+   case "cycleRepeat":Jsons.put(state,"repeatMode",nextRepeatMode(before.repeatMode));break;
    case "repeat":{String repeat=command.optString("repeatMode","off");if(!Arrays.asList("off","one","all").contains(repeat))throw new IllegalArgumentException("Repetição inválida.");Jsons.put(state,"repeatMode",repeat);break;}
    case "next":case "previous":case "advance":{
     if(before.total==0)return before;int at=before.globalIndex;

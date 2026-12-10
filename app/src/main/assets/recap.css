@@ -52,13 +52,13 @@
   background: rgb(0 0 0 / 82%);
 }
 .recap-story {
-  --recap-frame: #211e2b;
-  --recap-ink: #f8f4fb;
-  --recap-muted: #c9c0d2;
+  --recap-frame: #171717;
+  --recap-ink: #f8f8f8;
+  --recap-muted: #c6c6c6;
   --recap-coral: #fa8765;
-  --recap-deep: #321e2c;
-  --recap-surface: #2e293b;
-  --recap-rule: #665875;
+  --recap-deep: #292929;
+  --recap-surface: #262626;
+  --recap-rule: #626262;
   width: min(100%, 460px);
   height: min(740px, calc(100dvh - 24px));
   display: flex;
@@ -162,7 +162,7 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.recap-tracks, .recap-summary.recap-card { background: #f3eaf5; color: var(--recap-deep); color-scheme: light; }
+.recap-tracks, .recap-summary.recap-card { background: #f0eeee; color: var(--recap-deep); color-scheme: light; }
 .recap-artists { background: var(--recap-deep); }
 .recap-tracks h3, .recap-artists h3, .recap-summary h3 {
   font-size: clamp(26px, 7vw, 39px);
@@ -212,7 +212,7 @@
   font-weight: 650;
 }
 .recap-quiet .recap-action { background: var(--recap-ink); color: var(--recap-deep); }
-.recap-export-card { align-items: center; gap: 16px; background: #15131c; }
+.recap-export-card { align-items: center; gap: 16px; background: #080808; }
 .recap-export-image {
   display: block;
   width: auto;

@@ -1,5 +1,13 @@
 # Slasher changelog
 
+## 4.1.1
+
+- Restaura a capa desfocada como fundo do player, com a capa principal nítida e contraste nos controles.
+- Corrige o botão de repetição para alternar entre desligada, faixa atual e fila. O número 1 aparece ao repetir a faixa.
+- Traz de volta o tema preto, com barras e janelas translúcidas sobre conteúdo desfocado e opção de reduzir transparência.
+- Usa gênero, artista e histórico para recomendar faixas da biblioteca, alternar artistas e reunir cópias da mesma gravação sob títulos de vídeo diferentes.
+- Usa a API 4 já implantada para perfil e amizades.
+
 ## 4.1
 
 - Mixes por estilo usam o histórico recente e dados de gênero para montar seleções independentes em **Música → Descobrir**. Cada mix pode ser reproduzido a partir de uma faixa e salvo em Playlists.

@@ -147,6 +147,44 @@ public class SuggestionRankerTest {
         assertTrue("Hidden track can still be in collections", true);
     }
 
+    @Test
+    public void similarTracksCrossArtistsWhenGenreMatchesAndSkipDuplicateSeed() throws Exception {
+        JSONObject seed = track("seed", "Noite", "Estúdio Azul").put("genre", "MPB");
+        JSONObject duplicate = track("video", "Estúdio Azul - Noite (Vídeo Oficial)", "Estúdio Azul - Topic");
+        JSONObject similar = track("similar", "Sol", "Outro Artista").put("genre", "Bossa Nova");
+        JSONObject irrelevant = track("irrelevant", "Dia", "Banda").put("genre", "Heavy Metal").put("favorite", true);
+        List<JSONObject> ranked = new SuggestionRanker().sequence(
+                List.of(seed, duplicate, similar, irrelevant), seed, "", Set.of(), Set.of(),
+                Set.of(), Map.of(), Map.of(), 20);
+        assertEquals(List.of(similar), ranked);
+    }
+
+    @Test
+    public void dailyMixExploresLikedGenresAndDistinguishesLiveRecording() throws Exception {
+        JSONObject favorite = track("fav", "Canção", "Grupo A").put("genre", "MPB");
+        JSONObject copy = track("copy", "Grupo A - Canção - Official Audio", "Grupo A - Topic").put("genre", "MPB");
+        JSONObject live = track("live", "Canção (Ao vivo)", "Grupo A").put("genre", "MPB");
+        JSONObject sameGenre = track("explore", "Outra", "Grupo B").put("genre", "MPB");
+        JSONObject different = track("different", "Outra", "Grupo C").put("genre", "Techno");
+        List<JSONObject> mix = new SuggestionRanker().dailyMix(List.of(favorite, copy, live, sameGenre, different),
+                "2026-12-10", Set.of(), Set.of(), Set.of("fav"), Set.of("fav"));
+        assertEquals(favorite, mix.get(0));
+        assertEquals(sameGenre, mix.get(1));
+        assertTrue(mix.contains(live));
+        assertFalse(mix.contains(copy));
+    }
+
+    @Test
+    public void anotherSongByFavoriteArtistOutranksUnrelatedFiles() throws Exception {
+        JSONObject favorite = track("fav", "Clara", "Estúdio Azul");
+        JSONObject related = track("related", "Noite", "Estúdio Azul");
+        JSONObject unrelated = track("other", "Ruído", "Outro Artista").put("downloaded", true);
+        List<JSONObject> mix = new SuggestionRanker().sequence(List.of(favorite, unrelated, related),
+                null, "2026-12-10", Set.of(), Set.of(), Set.of("fav"), Map.of(),
+                Map.of("name:estudio azul", 4d), 3);
+        assertEquals(List.of(favorite, related, unrelated), mix);
+    }
+
     private JSONObject track(String id, String title, String artist, String artistId) throws JSONException {
         JSONObject obj = new JSONObject()
             .put("id", id)

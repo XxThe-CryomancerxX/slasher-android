@@ -132,7 +132,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         speed=engine.getSpeed();displayTitle=snapshot.title;artist=snapshot.artist;detail=snapshot.album;updateMusicArtwork(snapshot);
         if(ui==null)buildUi();
         ui.setTitle(displayTitle,artist,detail);ui.setArtwork(artwork);ui.setSleepTimer(musicClient.snapshot().optJSONObject("sleepTimer"));ui.setDuration(engine.getDuration());ui.setProgress(engine.getPosition(),engine.getBufferedPercent());
-        ui.setRepeat(repeat);ui.setShuffle(shuffle);ui.setSpeed(speed);updateNavigation();updatePlayback();
+        ui.setRepeatMode(musicClient.snapshot().optString("repeatMode","off"));ui.setShuffle(shuffle);ui.setSpeed(speed);updateNavigation();updatePlayback();
         if(engine.getState()==PlaybackEngine.State.ERROR&&snapshot.error!=null){playbackError=snapshot.error;ui.setError(playbackError,()->{music("retry",new JSONObject());});}
         else{
             ui.clearError();if(snapshot.error!=null&&!snapshot.error.equals(playbackError))Toast.makeText(this,snapshot.error,Toast.LENGTH_LONG).show();playbackError=snapshot.error;
@@ -179,7 +179,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         });
         ui.setTitle(displayTitle,artist,detail);ui.setArtwork(artwork);ui.setDuration(engine==null?0:engine.getDuration());ui.setProgress(engine==null?0:engine.getPosition(),engine==null?0:engine.getBufferedPercent());if(engine!=null)ui.setVideoSize(engine.getWidth(),engine.getHeight());
         if(audio)ui.setOutputRoute(engine==null?"Reprodução local":engine.getOutputRouteLabel());
-        ui.setRepeat(repeat);ui.setShuffle(shuffle);ui.setSpeed(speed);ui.setFit(fill);ui.setFullscreen(fullscreen);ui.setQueueCount(items.size());updateNavigation();ui.setControlsVisible(controlsVisible);if(videoSubtitles!=null)videoSubtitles.bind(ui);if(!musicMode)ui.setPictureInPicture(isInPictureInPictureMode());updatePlayback();applySystemBars();
+        if(musicMode&&musicClient!=null)ui.setRepeatMode(musicClient.snapshot().optString("repeatMode","off"));else ui.setRepeat(repeat);ui.setShuffle(shuffle);ui.setSpeed(speed);ui.setFit(fill);ui.setFullscreen(fullscreen);ui.setQueueCount(items.size());updateNavigation();ui.setControlsVisible(controlsVisible);if(videoSubtitles!=null)videoSubtitles.bind(ui);if(!musicMode)ui.setPictureInPicture(isInPictureInPictureMode());updatePlayback();applySystemBars();
         if(playbackError!=null&&(engine==null||engine.getState()==PlaybackEngine.State.ERROR))ui.setError(playbackError,()->{if(musicMode){if(musicClient!=null)music("retry",new JSONObject());else startMusic(0,true,false);}else load(0,foreground);});
     }
     private void load(int position,boolean autoplay){

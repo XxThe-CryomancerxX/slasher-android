@@ -7,33 +7,35 @@
 }
 
 :root {
-  --ground: #15131c;
-  --surface: #211e2b;
-  --raised: #2e293b;
-  --active: #332d41;
-  --border: #3b3548;
-  --rule: #3a3446;
-  --control: #6c617b;
-  --text: #f8f4fb;
-  --muted: #c9c0d2;
-  --faint: #b6aac3;
-  --primary: #f5effa;
-  --on-primary: #211927;
+  --ground: #080808;
+  --surface: #171717;
+  --raised: #262626;
+  --active: #2d2d2d;
+  --border: #393939;
+  --rule: #383838;
+  --control: #777777;
+  --text: #f8f8f8;
+  --muted: #c6c6c6;
+  --faint: #b6b6b6;
+  --primary: #f5f5f5;
+  --on-primary: #202020;
   --accent: #fa8765;
-  --on-accent: #15131c;
+  --on-accent: #080808;
   --negative: #ff9ba9;
   --accent-text: var(--accent);
-  --chrome-solid: #211d2a;
-  --chrome-translucent: rgb(33 29 42 / 91%);
+  --chrome-solid: #181818;
+  --sheet-translucent: rgb(26 26 26 / 75%);
+  --chrome-translucent: rgb(23 23 23 / 64%);
+  --sheet-background: var(--surface);
   --chrome-background: var(--chrome-solid);
   --chrome-blur: none;
-  --glass-edge: #494053;
-  --overlay-solid: #100d17;
-  --overlay-translucent: rgb(12 9 19 / 65%);
+  --glass-edge: #444444;
+  --overlay-solid: #090909;
+  --overlay-translucent: rgb(0 0 0 / 37%);
   --overlay-background: var(--overlay-solid);
   --overlay-blur: none;
-  --signature: #3b2d43;
-  --signature-line: #65516f;
+  --signature: #292929;
+  --signature-line: #555555;
   --radius-card: 18px;
   --radius-control: 12px;
   --radius-sheet: 24px;
@@ -42,28 +44,29 @@
 }
 
 :root[data-theme='light'] {
-  --ground: #f6f3f8;
+  --ground: #f6f6f6;
   --surface: #fff;
-  --raised: #eee8f3;
-  --active: #e9e1f0;
-  --border: #ded4e5;
-  --rule: #e1d8e8;
-  --control: #8a7b94;
-  --text: #241c2c;
-  --muted: #5e5268;
-  --faint: #665974;
-  --primary: #2b2034;
+  --raised: #ebebeb;
+  --active: #e4e4e4;
+  --border: #d8d8d8;
+  --rule: #dddddd;
+  --control: #828282;
+  --text: #212121;
+  --muted: #575757;
+  --faint: #606060;
+  --primary: #292929;
   --on-primary: #fff;
   --accent: #a54127;
   --on-accent: #fff;
   --negative: #a32747;
-  --chrome-solid: #f7f2fa;
-  --chrome-translucent: rgb(247 242 250 / 93%);
-  --glass-edge: #d7cadf;
-  --overlay-solid: #e2d9e8;
-  --overlay-translucent: rgb(28 17 36 / 47%);
-  --signature: #eadff1;
-  --signature-line: #ac96bb;
+  --chrome-solid: #f5f5f5;
+  --sheet-translucent: rgb(255 255 255 / 84%);
+  --chrome-translucent: rgb(248 248 248 / 72%);
+  --glass-edge: #d0d0d0;
+  --overlay-solid: #e2e2e2;
+  --overlay-translucent: rgb(80 80 80 / 25%);
+  --signature: #e6e6e6;
+  --signature-line: #a0a0a0;
 }
 
 /* The shell and overlays are the only elements that sample the backdrop. */
@@ -81,14 +84,16 @@
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
+    --sheet-background: var(--sheet-translucent);
     --chrome-background: var(--chrome-translucent);
-    --chrome-blur: blur(12px);
+    --chrome-blur: blur(22px) saturate(1.22);
     --overlay-background: var(--overlay-translucent);
-    --overlay-blur: blur(6px);
+    --overlay-blur: blur(13px) saturate(1.16);
   }
 }
 
 :root[data-transparency='reduced'] {
+  --sheet-background: var(--surface);
   --chrome-background: var(--chrome-solid);
   --chrome-blur: none;
   --overlay-background: var(--overlay-solid);
@@ -97,7 +102,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --chrome-background: var(--chrome-solid);
+    --sheet-background: var(--surface);
+  --chrome-background: var(--chrome-solid);
     --chrome-blur: none;
     --overlay-background: var(--overlay-solid);
     --overlay-blur: none;
@@ -278,7 +284,7 @@ main :is(input, select, button, a, summary) { scroll-margin-block-start: 76px; }
 .accent-settings { padding: 6px 0 10px; }
 
 .modal, .recap-story { border: 1px solid var(--glass-edge); border-radius: var(--radius-sheet); }
-.modal { background: var(--surface); }
+.modal { background: var(--sheet-background); }
 .modal :is(h2, h3) { font-family: var(--display-font); }
 .modal h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 710; }
 .toast { border: 1px solid var(--glass-edge); border-radius: var(--radius-control); }

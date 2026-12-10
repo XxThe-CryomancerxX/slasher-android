@@ -129,6 +129,27 @@ final class GenreMetadata {
         return Jsons.folded(value).replaceAll("[^\\p{L}\\p{N}&]+", " ").trim();
     }
 
+    private static final Pattern VIDEO_LABEL = Pattern.compile(
+            "(?i)\\s*(?:[\\[(]\\s*(?:official (?:music )?video|official audio|lyric video|lyrics|audio oficial|cl[ií]pe oficial|v[ií]deo oficial|letra)\\s*[\\])]|\\s[-–—]\\s+(?:official (?:music )?video|official audio|lyric video|lyrics|audio oficial|cl[ií]pe oficial|v[ií]deo oficial|letra))\\s*$");
+
+    static String performer(JSONObject track) {
+        String name = fold(track.optString("artist").replaceFirst("(?i)\\s+-\\s+Topic$", ""));
+        return Set.of("various artists", "varios artistas", "artista desconhecido",
+                "unknown artist", "artista nao informado").contains(name) ? "" : name;
+    }
+
+    static String recording(JSONObject track, String key, String performer) {
+        String title = track.optString("title").trim();
+        String clean = VIDEO_LABEL.matcher(title).replaceFirst("");
+        int separator = clean.indexOf(" - ");
+        if (separator > 0 && fold(clean.substring(0, separator)).equals(performer)) {
+            clean = clean.substring(separator + 3);
+        }
+        String name = fold(clean);
+        return performer.isEmpty() || name.isEmpty() || Set.of("musica", "musica sem titulo").contains(name)
+                ? key : performer + ':' + name;
+    }
+
     private static void add(Set<Style> styles, Style style) {
         if (style != null) styles.add(style);
     }

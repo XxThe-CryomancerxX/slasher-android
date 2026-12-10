@@ -34,12 +34,12 @@ final class Appearance {
     private Appearance(boolean dark, String customAccent, boolean reducedTransparency) {
         this.dark = dark;
         this.reducedTransparency = reducedTransparency;
-        background = dark ? 0xff15131c : 0xfff6f3f8;
-        surface = dark ? 0xff211e2b : 0xffffffff;
-        raised = dark ? 0xff2e293b : 0xffeee8f3;
-        text = dark ? 0xfff8f4fb : 0xff241c2c;
-        muted = dark ? 0xffc9c0d2 : 0xff5e5268;
-        outline = dark ? 0xff6c617b : 0xff8a7b94;
+        background = dark ? 0xff080808 : 0xfff6f6f6;
+        surface = dark ? 0xff171717 : 0xffffffff;
+        raised = dark ? 0xff262626 : 0xffebebeb;
+        text = dark ? 0xfff8f8f8 : 0xff212121;
+        muted = dark ? 0xffc6c6c6 : 0xff575757;
+        outline = dark ? 0xff777777 : 0xff828282;
         String color = validAccent(customAccent);
         accent = color.isEmpty() ? (dark ? 0xfffa8765 : 0xffa54127)
                 : accessibleAccent(0xff000000 | Integer.parseInt(color.substring(1), 16), dark);

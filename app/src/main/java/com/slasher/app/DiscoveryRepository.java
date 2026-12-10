@@ -69,18 +69,7 @@ public final class DiscoveryRepository {
             }
         }
 
-        int olderFiles = 0;
-        for (JSONObject track : pool.values()) {
-            if (GenreMixes.visible(track, hiddenTracks, hiddenArtists)
-                    && track.optString("genre").isEmpty() && track.optBoolean("downloaded")) {
-                String genre = files.indexedGenre(track, false);
-                if (genre == null && olderFiles < 50) {
-                    olderFiles++;
-                    genre = files.indexedGenre(track, true);
-                }
-                if (genre != null && !genre.isEmpty()) Jsons.put(track, "genre", genre);
-            }
-        }
+        addIndexedGenres(pool, hiddenTracks, hiddenArtists, 50);
         JSONArray groups = GenreMixes.build(new ArrayList<>(pool.values()), history, hiddenTracks, hiddenArtists, day);
         return Jsons.of("date", day, "groups", groups);
     }
@@ -234,9 +223,28 @@ public final class DiscoveryRepository {
         for (String artist : artists.subList(0, Math.min(6, artists.size()))) {
             addPage(pool, library.page("artist:" + artist, "", "title", 0, 18));
         }
-        if (seed != null) pool.remove(seed.optString("trackKey"));
+        // Keep the seed in the evidence pool; the ranker omits its recording from the results.
+        if (seed != null) add(pool, seed);
+        addIndexedGenres(pool, hiddenTracks, hiddenArtists, 12);
+        if (seed != null) seed = pool.getOrDefault(seed.optString("trackKey"), seed);
         return ranker.sequence(new ArrayList<>(pool.values()), seed, day, hiddenTracks, hiddenArtists,
                 Collections.emptySet(), history, affinity, limit);
+    }
+
+    private void addIndexedGenres(Map<String, JSONObject> pool, Set<String> hiddenTracks,
+                                  Set<String> hiddenArtists, int probeLimit) {
+        int olderFiles = 0;
+        for (JSONObject track : pool.values()) {
+            if (GenreMixes.visible(track, hiddenTracks, hiddenArtists)
+                    && track.optString("genre").isEmpty() && track.optBoolean("downloaded")) {
+                String genre = files.indexedGenre(track, false);
+                if (genre == null && olderFiles < probeLimit) {
+                    olderFiles++;
+                    genre = files.indexedGenre(track, true);
+                }
+                if (genre != null && !genre.isEmpty()) Jsons.put(track, "genre", genre);
+            }
+        }
     }
 
     private static void addPage(Map<String, JSONObject> tracks, JSONObject page) {
