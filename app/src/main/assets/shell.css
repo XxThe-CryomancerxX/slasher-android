@@ -14,7 +14,7 @@
   --on-primary: #161613;
   --accent: #fa8765;
   --radius: 12px;
-  --dock-height: 66px;
+  --dock-height: 56px;
   --nav-height: 0px;
 }
 :root[data-theme=light] {
@@ -98,9 +98,9 @@ main :is(input, select, button, a) { scroll-margin-block: 12px calc(20px + var(-
   border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
-.playback-dock-controls { display: flex; align-items: center; gap: 4px; padding: 7px 9px; min-height: 63px; }
+.playback-dock-controls { display: flex; align-items: center; gap: 4px; padding: 2px 7px; min-height: 52px; }
 .playback-dock .music-now-open { gap: 10px; min-height: 48px; padding: 2px; border-radius: 8px; }
-.playback-dock .music-art { width: 43px; height: 43px; border-radius: 6px; }
+.playback-dock .music-art { width: 38px; height: 38px; border-radius: 6px; }
 .playback-dock .music-now-copy { min-width: 0; gap: 2px; }
 .playback-dock .music-now-copy strong { font-size: 14px; font-weight: 650; }
 .playback-dock .music-now-copy .meta { font-size: 12px; }

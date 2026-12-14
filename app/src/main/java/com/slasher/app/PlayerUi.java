@@ -140,7 +140,7 @@ public final class PlayerUi {
                 ?new ArtworkBackdrop(activity,controls.dark):null;
         if(artworkBackdrop!=null)root.addView(artworkBackdrop,new FrameLayout.LayoutParams(-1,-1));
         surface=new SurfaceView(activity);surface.setId(R.id.player_surface);surface.setFocusable(false);surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        title=text(R.id.player_title,"Arquivo sem título",audio?28:17,ink,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
+        title=text(R.id.player_title,"Arquivo sem título",audio?24:17,ink,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
         title.setTypeface(Appearance.displayTypeface(activity));
         title.setLetterSpacing(-.025f);
         artist=text(R.id.player_artist,"Artista desconhecido",14,muted,false);artist.setMaxLines(1);artist.setEllipsize(TextUtils.TruncateAt.END);
@@ -169,17 +169,25 @@ public final class PlayerUi {
         artwork=audio?new Artwork(activity):null;
         heroArtwork=audio?new Artwork(activity):null;if(heroArtwork!=null){heroArtwork.contain=true;heroArtwork.setId(R.id.player_cover);heroArtwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
         if(artwork!=null){artwork.setId(R.id.player_artwork);artwork.setContentDescription("Arte padrão do Slasher");artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);}
-        ViewGroup timeline=audio?new FrameLayout(activity):new LinearLayout(activity);
-        LinearLayout times=new LinearLayout(activity);times.setGravity(Gravity.CENTER_VERTICAL);times.setPadding(dp(8),0,dp(8),0);
-        times.addView(elapsed,new LinearLayout.LayoutParams(0,dp(18),1));times.addView(duration,new LinearLayout.LayoutParams(0,dp(18),1));
-        if(audio){
-            // The visual track and readout are compact. The seek target spans 48dp.
-            seek.setPadding(dp(8),0,dp(8),dp(16));timeline.addView(seek,new FrameLayout.LayoutParams(-1,dp(48)));FrameLayout.LayoutParams timeLp=new FrameLayout.LayoutParams(-1,dp(18));timeLp.topMargin=dp(32);timeline.addView(times,timeLp);
-        }else{((LinearLayout)timeline).setOrientation(LinearLayout.VERTICAL);timeline.addView(seek,new LinearLayout.LayoutParams(-1,dp(48)));timeline.addView(times,new LinearLayout.LayoutParams(-1,dp(18)));}
+        // Keep the full seek hit area, with a single readout row under the track.
+        FrameLayout timeline = new FrameLayout(activity);
+        LinearLayout times = new LinearLayout(activity);
+        times.setGravity(Gravity.CENTER_VERTICAL);
+        times.setPadding(dp(8),0,dp(8),0);
+        times.addView(elapsed,new LinearLayout.LayoutParams(0,-1,1));
+        if (!audio) {
+            state.setGravity(Gravity.CENTER);
+            times.addView(state,new LinearLayout.LayoutParams(0,-1,2));
+        }
+        times.addView(duration,new LinearLayout.LayoutParams(0,-1,1));
+        seek.setPadding(dp(8),0,dp(8),dp(16));
+        timeline.addView(seek,new FrameLayout.LayoutParams(-1,dp(48)));
+        FrameLayout.LayoutParams timeLp = new FrameLayout.LayoutParams(-1,dp(19),Gravity.BOTTOM);
+        timeline.addView(times,timeLp);
         LinearLayout transport=new LinearLayout(activity);transport.setGravity(Gravity.CENTER);transport.setOrientation(LinearLayout.HORIZONTAL);
         if(audio){weighted(transport,shuffle);weighted(transport,previous);}
         else transport.addView(backTen,new LinearLayout.LayoutParams(dp(56),dp(56)));
-        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(66),dp(66));pp.setMargins(dp(audio?6:16),0,dp(audio?6:16),0);transport.addView(play,pp);
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(audio?56:66),dp(audio?56:66));pp.setMargins(dp(audio?6:16),0,dp(audio?6:16),0);transport.addView(play,pp);
         if(audio){weighted(transport,next);weighted(transport,repeat);}
         else transport.addView(forwardTen,new LinearLayout.LayoutParams(dp(56),dp(56)));
         LinearLayout tools=new LinearLayout(activity);tools.setGravity(Gravity.CENTER_VERTICAL);tools.setOrientation(LinearLayout.HORIZONTAL);
@@ -188,13 +196,14 @@ public final class PlayerUi {
             qualityButton = label(R.id.player_quality,"Auto","Qualidade do vídeo",()->showQualityMenu(),false);
             qualityButton.setTextSize(12);qualityButton.setPadding(dp(4),0,dp(4),0);
             LinearLayout formatTools=tools, viewingTools=tools;
-            if(configuration.screenWidthDp<416&&configuration.screenHeightDp>460){
+            if((configuration.screenWidthDp<388 || configuration.fontScale>1.15f && configuration.screenWidthDp<460)&&configuration.screenHeightDp>460){
                 tools.setOrientation(LinearLayout.VERTICAL);
                 formatTools=new LinearLayout(activity);viewingTools=new LinearLayout(activity);
                 tools.addView(formatTools,new LinearLayout.LayoutParams(-1,dp(48)));
                 tools.addView(viewingTools,new LinearLayout.LayoutParams(-1,dp(48)));
                 toolsHeight=96;
             }
+            speed.setPadding(dp(2),0,dp(2),0);
             weighted(formatTools,qualityButton);weighted(formatTools,speed);
             weighted(formatTools,repeat);weighted(formatTools,queue);
             weighted(viewingTools,icon(R.id.player_subtitle_settings,"captions","Legendas e janela flutuante",listener::subtitles,false));
@@ -218,7 +227,7 @@ public final class PlayerUi {
             LinearLayout metadata=new LinearLayout(activity);metadata.setOrientation(LinearLayout.HORIZONTAL);metadata.setGravity(Gravity.CENTER_VERTICAL);metadata.setPadding(dp(4),0,0,0);
             LinearLayout.LayoutParams artLp=new LinearLayout.LayoutParams(dp(52),dp(52));artLp.rightMargin=dp(12);metadata.addView(artwork,artLp);
             if(landscape?configuration.screenWidthDp>=540&&configuration.screenHeightDp>=300:configuration.screenHeightDp>=580)artwork.setVisibility(View.GONE);
-            LinearLayout song=new LinearLayout(activity);song.setOrientation(LinearLayout.VERTICAL);song.setGravity(Gravity.CENTER_VERTICAL);song.addView(title,new LinearLayout.LayoutParams(-1,-2));LinearLayout.LayoutParams artistLp=new LinearLayout.LayoutParams(-1,-2);artistLp.topMargin=dp(5);song.addView(artist,artistLp);metadata.addView(song,new LinearLayout.LayoutParams(0,-2,1));if(landscape){title.setTextSize(21);title.setMaxLines(1);}
+            LinearLayout song=new LinearLayout(activity);song.setOrientation(LinearLayout.VERTICAL);song.setGravity(Gravity.CENTER_VERTICAL);song.addView(title,new LinearLayout.LayoutParams(-1,-2));LinearLayout.LayoutParams artistLp=new LinearLayout.LayoutParams(-1,-2);artistLp.topMargin=dp(2);song.addView(artist,artistLp);metadata.addView(song,new LinearLayout.LayoutParams(0,-2,1));if(landscape){title.setTextSize(21);title.setMaxLines(1);}
             IconButton addCollection=icon(R.id.player_add_collection,"addCircle","Adicionar a álbum ou playlist",listener::addToCollection,false);metadata.addView(addCollection,new LinearLayout.LayoutParams(dp(48),dp(48)));
             LinearLayout route=new LinearLayout(activity);route.setOrientation(LinearLayout.HORIZONTAL);route.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout information=new LinearLayout(activity);information.setOrientation(LinearLayout.VERTICAL);information.setGravity(Gravity.CENTER_VERTICAL);TextView local=text(R.id.player_route,"Reprodução local",11,muted,false);if(!landscape)outputRoute=local;local.setMaxLines(1);local.setEllipsize(TextUtils.TruncateAt.END);information.addView(local,new LinearLayout.LayoutParams(-1,-2));detail.setTextSize(11);LinearLayout.LayoutParams detailLp=new LinearLayout.LayoutParams(-1,-2);detailLp.topMargin=dp(3);if(landscape){song.addView(detail,detailLp);}else{information.addView(detail,detailLp);route.addView(information,new LinearLayout.LayoutParams(0,dp(48),1));}
@@ -236,7 +245,12 @@ public final class PlayerUi {
                 return true;
             });
             root.addView(videoTouch,new FrameLayout.LayoutParams(-1,-1));
-            LinearLayout lower=new LinearLayout(activity);lower.setOrientation(LinearLayout.VERTICAL);lower.setPadding(dp(8),dp(8),dp(8),dp(6));lower.setBackground(glassPanel(24,true));state.setPadding(dp(8),0,dp(8),0);lower.addView(state,new LinearLayout.LayoutParams(-1,dp(20)));lower.addView(timeline,new LinearLayout.LayoutParams(-1,dp(66)));View divider=new View(activity);divider.setBackgroundColor(0x26ffffff);lower.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));lower.addView(tools,new LinearLayout.LayoutParams(-1,dp(toolsHeight)));
+            LinearLayout lower = new LinearLayout(activity);
+            lower.setOrientation(LinearLayout.VERTICAL);
+            lower.setPadding(dp(8),0,dp(8),dp(4));
+            lower.setBackground(glassPanel(20,true));
+            lower.addView(timeline,new LinearLayout.LayoutParams(-1,dp(48)));
+            lower.addView(tools,new LinearLayout.LayoutParams(-1,dp(toolsHeight)));
             chrome=new VideoChrome(activity,header,transport,lower);chrome.setId(R.id.player_controls);root.addView(chrome,new FrameLayout.LayoutParams(-1,-1));
         }
         errorLayer=new FrameLayout(activity);errorLayer.setId(R.id.player_error);errorLayer.setBackgroundColor(controls.reducedTransparency?0xff181818:0xe6181818);errorLayer.setVisibility(View.GONE);errorLayer.setClickable(true);errorLayer.setFocusable(true);
@@ -520,7 +534,7 @@ public final class PlayerUi {
         AudioContent(Context context,View metadata,View timeline,View transport,View route){super(context);this.metadata=metadata;this.timeline=timeline;this.transport=transport;this.route=route;addView(heroArtwork);
             playbackPlate=new View(context);
             playbackPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            playbackPlate.setBackground(glassPanel(24,false));
+            playbackPlate.setBackground(glassPanel(20,false));
             addView(playbackPlate);addView(metadata);addView(timeline);addView(transport);if(route!=null)addView(route);}
         @Override protected void onMeasure(int widthSpec,int heightSpec){
             int width=MeasureSpec.getSize(widthSpec);
@@ -532,13 +546,14 @@ public final class PlayerUi {
             contentWidth=Math.max(1,Math.min(dp(520),innerWidth-(sideBySide?coverSize+dp(28):0)));
             int exactWidth=MeasureSpec.makeMeasureSpec(Math.max(1,contentWidth-dp(16)),MeasureSpec.EXACTLY);
             metadata.measure(exactWidth,MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
-            metaHeight=Math.max(dp(52),metadata.getMeasuredHeight());
-            timeline.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(52),MeasureSpec.EXACTLY));
-            transport.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(80),MeasureSpec.EXACTLY));
+            metaHeight=Math.max(dp(48),metadata.getMeasuredHeight());
+            timeline.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
+            transport.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(60),MeasureSpec.EXACTLY));
             if(route!=null)route.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
-            stackHeight=metaHeight+dp(route==null?4+52+80+8:8+52+80+8+48+8);
+            stackHeight = metaHeight + timeline.getMeasuredHeight() + transport.getMeasuredHeight()
+                    + (route == null ? 0 : route.getMeasuredHeight()) + dp(4);
             playbackPlate.measure(MeasureSpec.makeMeasureSpec(contentWidth,MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(stackHeight+dp(10),MeasureSpec.EXACTLY));
+                    MeasureSpec.makeMeasureSpec(stackHeight+dp(8),MeasureSpec.EXACTLY));
             int totalHeight=Math.max(available,stackHeight+dp(landscape?16:34));
             if(!landscape)coverSize=Math.min(Math.min(dp(400),contentWidth),Math.max(0,totalHeight-stackHeight-dp(58)));
             if(coverSize<dp(112))coverSize=0;
@@ -554,15 +569,15 @@ public final class PlayerUi {
                 x=coverX+coverSize+dp(28);
             }
             heroArtwork.layout(coverX,coverY,coverX+coverSize,coverY+coverSize);
-            playbackPlate.layout(x,y-dp(10),x+contentWidth,y+stackHeight);
+            playbackPlate.layout(x,y-dp(8),x+contentWidth,y+stackHeight);
             x+=dp(8);
             int rightEdge=x+contentWidth-dp(16);
             metadata.layout(x,y,rightEdge,y+metaHeight);
-            y+=metaHeight+dp(landscape?4:8);
-            timeline.layout(x,y,rightEdge,y+dp(52));
-            y+=dp(52);
-            transport.layout(x,y,rightEdge,y+dp(80));
-            y+=dp(88);
+            y += metaHeight;
+            timeline.layout(x,y,rightEdge,y + timeline.getMeasuredHeight());
+            y += timeline.getMeasuredHeight();
+            transport.layout(x,y,rightEdge,y + transport.getMeasuredHeight());
+            y += transport.getMeasuredHeight();
             if(route!=null)route.layout(x,y,rightEdge,y+dp(48));
         }
     }
@@ -619,7 +634,7 @@ public final class PlayerUi {
             super.onDraw(canvas);
             if(frost!=null){
                 frost.draw(canvas,header,dp(22));
-                frost.draw(canvas,lower,dp(24));
+                frost.draw(canvas,lower,dp(20));
             }
         }
         @Override protected void onMeasure(int widthSpec,int heightSpec){

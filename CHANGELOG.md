@@ -1,5 +1,9 @@
 # Slasher changelog
 
+## 4.3.3
+
+Painéis inferiores mais compactos no player de música, nos vídeos e no miniplayer. A busca de letras reconhece melhor nomes de arquivos, títulos de vídeos e participações. Mantém resultados válidos se a consulta por letras sincronizadas falhar.
+
 ## 4.3.2
 
 Transições mais suaves ao tocar ou deslizar entre abas. O indicador acompanha o dedo, e os controles de vídeo, as capas, as letras, as janelas e as cápsulas ganharam movimentos mais suaves. A interface respeita a opção de reduzir movimento.

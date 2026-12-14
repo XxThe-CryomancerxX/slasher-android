@@ -67,6 +67,9 @@ try {
       await view.call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 640 });
       assert.ok(await view.evaluate('document.documentElement.scrollWidth <= innerWidth'), `home fits ${width}px`);
       assert.ok(await view.evaluate('document.querySelector(".playback-dock").getBoundingClientRect().right <= innerWidth'), 'dock fits');
+      const height = await view.evaluate('document.querySelector(".playback-dock").offsetHeight');
+      assert.ok(height >= 56 && height <= 58, `compact dock at ${width}px in ${theme}`);
+      assert.ok(await view.evaluate(`document.querySelector('[data-now-action="toggle"]').offsetHeight >= 44`), 'play target stays accessible');
       if (process.env.SLASHER_QA_SCREENSHOTS) {
         const { data } = await view.call('Page.captureScreenshot', { format: 'png' });
         await fs.writeFile(`/tmp/slasher-polish-${theme}-${width}.png`, Buffer.from(data, 'base64'));
@@ -74,7 +77,7 @@ try {
     }
   }
   const glass = () => view.evaluate('getComputedStyle(document.querySelector(".topbar")).backdropFilter');
-  assert.match(await glass(), /blur\(26px\)/, 'navigation uses real backdrop blur');
+  assert.match(await glass(), /blur\(30px\)/, 'navigation uses real backdrop blur');
   await view.evaluate('document.documentElement.dataset.transparency = "reduced"');
   assert.equal(await glass(), 'none', 'reduced transparency disables blur');
   assert.equal(await view.evaluate('getComputedStyle(document.querySelector(".playback-dock-art")).display'), 'none');

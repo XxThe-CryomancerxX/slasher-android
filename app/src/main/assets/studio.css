@@ -97,7 +97,7 @@ body {
 }
 .mix-heading #music-mix-play:disabled { opacity: .54; }
 .mix-rows li, .social-list > * + * { border-color: var(--studio-edge); }
-.playback-dock { isolation: isolate; overflow: hidden; }
+.playback-dock { isolation: isolate; overflow: hidden; border-radius: 17px; }
 .playback-dock-art {
   position: absolute; z-index: -1; inset: 0;
   opacity: 0; pointer-events: none; overflow: hidden;

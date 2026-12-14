@@ -38,7 +38,7 @@ public final class LyricsRepository {
     private static final String LRCLIB_BASE = "https://lrclib.net";
     private static final String LYRICS_OVH_BASE = "https://api.lyrics.ovh";
     private static volatile String providerBase = LRCLIB_BASE;
-    private static final int LOOKUP_VERSION = 4;
+    private static final int LOOKUP_VERSION = 5;
     private static long lastRequestNs;
     private LyricsRepository() { }
     private static File folder(Context c){File dir=new File(c.getFilesDir(),"lyrics");if(!dir.isDirectory())dir.mkdirs();return dir;}

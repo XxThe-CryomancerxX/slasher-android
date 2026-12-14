@@ -110,9 +110,48 @@ public class LyricsLookupTest {
         });
         assertNotNull(result);
         assertEquals(3, requests.size());
-        assertTrue(requests.get(0).startsWith("/api/get?"));
-        assertTrue(requests.get(1).contains("artist_name=Fan+Channel"));
+        assertTrue(requests.get(0).startsWith("/api/get?track_name=Noite+Azul&artist_name=Jo"));
+        assertFalse(requests.get(1).contains("Fan+Channel"));
         assertEquals("/api/search?q=joao+silva+noite+azul", requests.get(2));
+    }
+
+    @Test public void videoCreditsFindTimedResultWithoutQueryingUploader() throws Exception {
+        LyricsLookup.Track track = LyricsLookup.track("Lua_-_Noite_Azul | Letra | HD.mp3", "Fan Channel", "", 180000);
+        int[] calls = {0};
+        JSONObject result = LyricsLookup.find(track, true, path -> {
+            calls[0]++;
+            assertTrue(path.contains("track_name=Noite+Azul&artist_name=Lua"));
+            return row("Noite Azul", "Lua", "", 180);
+        });
+        assertEquals(1, calls[0]);
+        assertTrue(result.has("syncedLyrics"));
+    }
+
+    @Test public void strippedCreditsRecoverSyncedLyricsWithoutMixingVersions() throws Exception {
+        LyricsLookup.Track track = LyricsLookup.track("Noite Azul (feat. Sol) [Visualizer]", "Lua & Sol", "", 180000);
+        JSONObject result = LyricsLookup.find(track, false, path -> {
+            if (!path.equals("/api/search?track_name=Noite+Azul&artist_name=Lua")) return null;
+            return new JSONArray().put(row("Noite Azul (Live)", "Lua", "", 180))
+                    .put(row("Noite Azul", "Lua", "", 181));
+        });
+        assertTrue(result.has("syncedLyrics"));
+        assertEquals(181, result.getInt("duration"));
+    }
+
+    @Test public void keepsVerifiedPlainLyricsWhenSearchIsUnavailable() throws Exception {
+        LyricsLookup.Track track = LyricsLookup.track("Mar", "Lua", "", 180000);
+        JSONObject result = LyricsLookup.find(track, false, path -> {
+            if (path.startsWith("/api/get?")) return Jsons.of("trackName","Mar","artistName","Lua",
+                    "duration",180,"plainLyrics","Texto de teste");
+            throw new IOException("offline");
+        });
+        assertEquals("Texto de teste", result.getString("plainLyrics"));
+    }
+
+    @Test public void rejectsConflictingTextEvenWithIdenticalDurations() throws Exception {
+        LyricsLookup.Track track = LyricsLookup.track("Mar", "Lua", "", 180000);
+        assertNull(LyricsLookup.select(new JSONArray().put(row("Mar","Lua","",180))
+                .put(row("Mar","Lua","",180).put("syncedLyrics","[00:02.00] Outra letra")), track, false));
     }
 
     @Test public void usesOneRequestWhenTheExactRecordingHasSyncedLyrics() throws Exception {

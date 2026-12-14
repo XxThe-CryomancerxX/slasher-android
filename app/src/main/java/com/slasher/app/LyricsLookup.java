@@ -12,7 +12,8 @@ import org.json.JSONObject;
 /** Normalizes search metadata and only synchronizes lyrics against a close duration match. */
 final class LyricsLookup {
     private static final String MEDIA_TAG = "(?:(?:official\\s+)?(?:music\\s+video|video|audio|lyrics?|lyrics?\\s+video)"
-            + "|official|v[ií]deo oficial|clipe oficial|[aá]udio oficial|v[ií]deo com letra|letra|hd|4k|1080p|720p)";
+            + "|official|v[ií]deo oficial|clipe oficial|[aá]udio oficial|v[ií]deo com letra|letra|letra e m[uú]sica|letra e tradu[çc][ãa]o|official visualizer"
+            + "|visualizer|official clip|videoclipe oficial|official audio|[aá]udio|hd|4k|1080p|720p)";
     private static final Pattern MEDIA_LABEL = Pattern.compile("(?iu)\\s*[\\[(]" + MEDIA_TAG + "[\\])]\\s*");
     private static final Pattern MEDIA_TRAILER = Pattern.compile("(?iu)\\s*(?:[|–—]|\\s-\\s)\\s*" + MEDIA_TAG + "$");
     private static final Pattern RECORDING_TRAILER = Pattern.compile(
@@ -65,10 +66,15 @@ final class LyricsLookup {
     }
 
     private static String cleanTitle(String raw) {
-        String value = raw.trim().replaceFirst("(?i)\\.(mp3|m4a|aac|wav|flac|ogg|opus|wma|mp4|mkv|webm|mov|avi|m4v)$", "");
+        String value = raw.replace('_', ' ').trim().replaceFirst("(?i)\\.(mp3|m4a|aac|wav|flac|ogg|opus|wma|mp4|mkv|webm|mov|avi|m4v)$", "");
         value = value.replaceFirst("^\\d{1,3}\\s*[-._]\\s*", "");
-        value = MEDIA_LABEL.matcher(value).replaceAll(" ").trim();
-        return MEDIA_TRAILER.matcher(value).replaceFirst("").trim();
+        value = MEDIA_LABEL.matcher(value).replaceAll(" ").replaceAll("\\s+", " ").trim();
+        String previous;
+        do {
+            previous = value;
+            value = MEDIA_TRAILER.matcher(value).replaceFirst("").trim();
+        } while (!previous.equals(value));
+        return value;
     }
 
     private static String cleanArtist(String raw) {
@@ -127,14 +133,18 @@ final class LyricsLookup {
     static JSONObject find(Track track, boolean inferVideoArtist, Provider provider) throws Exception {
         if (track.title.isEmpty()) return null;
         if (track.artist.isEmpty()) return findUncredited(track, provider);
-        JSONObject credited=findCredited(track,provider);
-        if(credited!=null)return credited;
-
         Track search = withVideoCredits(track, inferVideoArtist);
+        JSONObject credited = findCredited(search, provider);
+        if (credited != null) return credited;
         Track simplified = search.withoutCredits();
         String words = normalize(leadArtistDisplay(simplified.artist) + " " + simplified.title);
         Object related = provider.get("/api/search?q=" + encode(words));
-        return related instanceof JSONArray ? select((JSONArray) related, search, false) : null;
+        JSONObject match = related instanceof JSONArray ? select((JSONArray) related, search, false) : null;
+        if (match != null || search == track) return match;
+        // A dash can belong to the song title. Retain the original metadata as a last resort.
+        Object original = provider.get("/api/search?track_name=" + encode(track.title)
+                + "&artist_name=" + encode(track.artist));
+        return original instanceof JSONArray ? select((JSONArray) original, track, false) : null;
     }
 
     private static Track withVideoCredits(Track track, boolean inferVideoArtist) {
@@ -177,13 +187,29 @@ final class LyricsLookup {
                 }
             }
         }
-        Object matches = provider.get("/api/search?" + fields);
+        Object matches;
+        try {
+            matches = provider.get("/api/search?" + fields);
+        } catch (IOException unavailable) {
+            // Preserve an already validated plain match if the enrichment request fails.
+            if (candidates.length() > 0) return candidates.getJSONObject(0);
+            throw unavailable;
+        }
         if (matches instanceof JSONArray) {
             JSONArray rows = (JSONArray) matches;
             int limit = Math.min(20 - candidates.length(), rows.length());
             for (int i = 0; i < limit; i++) candidates.put(rows.opt(i));
         }
-        return select(candidates, track, false);
+        JSONObject best = select(candidates, track, false);
+        Track simple = track.withoutCredits();
+        String artist = leadArtistDisplay(simple.artist);
+        if (best == null && candidates.length() == 0 && !artist.isEmpty() && !simple.title.isEmpty()
+                && (!simple.title.equals(track.title) || !artist.equals(track.artist))) {
+            Object stripped = provider.get("/api/search?track_name=" + encode(simple.title)
+                    + "&artist_name=" + encode(artist));
+            if (stripped instanceof JSONArray) return select((JSONArray) stripped, track, false);
+        }
+        return best;
     }
 
     private static JSONObject findUncredited(Track track, Provider provider) throws Exception {
@@ -267,7 +293,7 @@ final class LyricsLookup {
                 bestScore = score;
                 bestPlain = plain;
                 ambiguous = false;
-            } else if (!track.hasDuration() && score == bestScore && !bestPlain.equals(plain)) {
+            } else if (score == bestScore && !bestPlain.equals(plain)) {
                 ambiguous = true;
             } else if (!track.hasDuration() && score == bestScore &&
                     best != null && Math.abs(best.optDouble("duration") - seconds) > 2) {
