@@ -487,7 +487,10 @@ public final class MainActivity extends ComponentActivity {
                 else scheduleRecoveryScan(scope);
             }catch(Exception ex){error("Não foi possível manter acesso a esse arquivo. Escolha outro arquivo.");}
         }
-        if(request==BROWSER&&data.getStringExtra("url")!=null){pendingUrl=data.getStringExtra("url");JSONObject e=new JSONObject();DownloadRepository.put(e,"url",pendingUrl);event("url",e);}
+        if (request == BROWSER && data.getStringExtra("url") != null) {
+            pendingUrl = data.getStringExtra("url");
+            event("url", Jsons.of("url", pendingUrl, "chooseFormat", data.getBooleanExtra("chooseFormat", false)));
+        }
     }
     private void socialEvent(String scope, String id, String action, JSONObject payload) {
         if (!scope.equals(AccountStore.scope(this))) return;

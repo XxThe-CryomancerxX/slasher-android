@@ -59,8 +59,8 @@ final class VideoFrost {
 
     private void blur(Bitmap source, Bitmap destination) {
         source.getPixels(pixels, 0, SIZE, 0, 0, SIZE, SIZE);
-        ArtworkBackdrop.blur(pixels, scratch, SIZE, 2, false);
-        ArtworkBackdrop.blur(scratch, pixels, SIZE, 2, true);
+        ArtworkBackdrop.blur(pixels, scratch, SIZE, 3, false);
+        ArtworkBackdrop.blur(scratch, pixels, SIZE, 3, true);
         destination.setPixels(pixels, 0, SIZE, 0, 0, SIZE, SIZE);
     }
 

@@ -225,7 +225,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         engine.beginResolving(position, autoplay);
         videoResolution = videoResolver.submit(() -> {
             try {
-                JSONObject info = MediaResolver.resolve(page.toString());
+                JSONObject info = MediaResolver.resolveForPlayback(page.toString());
                 JSONObject format = MediaResolver.playbackVideo(info);
                 handler.post(() -> {
                     if (destroyed || generation != metadataGeneration) return;
@@ -233,7 +233,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
                     artist = clean(info.optString("artist"), 160);
                     ui.setTitle(displayTitle, artist, detail);
                     updateVideoSession();
-                    engine.setResolvedVideoSource(format.optString("url"), format.optString("audioUrl"));
+                    engine.setResolvedVideoSource(format.optString("url"), format.optString("audioUrl"), format.optString("manifestMime"));
                 });
             } catch (Exception failure) {
                 if (Thread.currentThread().isInterrupted()) return;

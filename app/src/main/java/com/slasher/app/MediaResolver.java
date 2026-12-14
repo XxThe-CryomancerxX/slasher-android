@@ -76,6 +76,14 @@ public final class MediaResolver {
     public static String userAgent() { return USER_AGENT; }
 
     public static JSONObject resolve(String input) throws Exception {
+        return resolve(input, false);
+    }
+
+    static JSONObject resolveForPlayback(String input) throws Exception {
+        return resolve(input, true);
+    }
+
+    private static JSONObject resolve(String input, boolean playback) throws Exception {
         checkedUrl(input);
         String original = input.trim();
         String source = normalizeSourceUrl(original);
@@ -93,7 +101,7 @@ public final class MediaResolver {
             return result.put("sourceUrl", original).put("canonicalUrl", source)
                     .put("extraction", "service").put("serviceName", service.getServiceInfo().getName());
         }
-        return resolveDirect(source).put("sourceUrl", original);
+        return resolveDirect(source, playback).put("sourceUrl", original);
     }
 
     /** Use the same public media sources as downloads, without creating a file or job. */
@@ -426,7 +434,7 @@ public final class MediaResolver {
                 .put("url", url));
     }
 
-    private static JSONObject resolveDirect(String source) throws Exception {
+    private static JSONObject resolveDirect(String source, boolean playback) throws Exception {
         Metadata metadata = inspectMedia(source);
         if (metadata.status < 200 || metadata.status >= 300) throw httpFailure(metadata.status);
         // A public short link may redirect to a registered service's canonical page.
@@ -442,6 +450,14 @@ public final class MediaResolver {
         }
         if (isHtml(metadata.mime)) return resolvePage(source, metadata.url);
         JSONArray formats = new JSONArray();
+        String manifest = manifestType(metadata.mime, metadata.filename);
+        if (playback && !manifest.isEmpty()) {
+            formats.put(new JSONObject().put("mime", "video/stream").put("manifestMime", manifest)
+                    .put("url", metadata.url));
+            // Keep playlists out of result(), which validates downloadable files.
+            return new JSONObject().put("sourceUrl", source).put("title", metadata.filename)
+                    .put("formats", formats).put("extraction", "stream");
+        }
         appendDirect(formats, metadata, "direct");
         JSONObject original = formats.getJSONObject(0);
         appendMp3(formats, original.getString("url"), original.getString("mime"), original.getString("extension"));
@@ -475,14 +491,20 @@ public final class MediaResolver {
         return mime.equals("text/html") || mime.equals("application/xhtml+xml");
     }
 
+    static String manifestType(String mime, String filename) {
+        String ext = extension(filename);
+        if (mime.contains("mpegurl") || ext.equals("m3u8")) return "application/x-mpegURL";
+        if (mime.contains("dash+xml") || ext.equals("mpd")) return "application/dash+xml";
+        return "";
+    }
+
     private static void appendDirect(JSONArray formats, Metadata metadata, String id) throws Exception {
         if (metadata.status < 200 || metadata.status >= 300) throw httpFailure(metadata.status);
         String mime = canonicalMime(metadata.mime);
         String extension = extension(metadata.filename);
         String inferred = mimeForExtension(extension);
-        if (mime.contains("mpegurl") || mime.contains("dash+xml")
-                || extension.equals("m3u8") || extension.equals("mpd")) {
-            throw new ResolutionException("SEGMENTED_MEDIA", "Este link usa streaming segmentado. Use um arquivo de áudio ou vídeo direto.", null);
+        if (!manifestType(mime, metadata.filename).isEmpty()) {
+            throw new ResolutionException("SEGMENTED_MEDIA", "Este streaming não pode ser baixado. No navegador, escolha Assistir no Slasher.", null);
         }
         if (mime.equals("application/octet-stream") || mime.isEmpty() || mime.equals("binary/octet-stream")) mime = inferred;
         if (!mime.startsWith("audio/") && !mime.startsWith("video/")) {

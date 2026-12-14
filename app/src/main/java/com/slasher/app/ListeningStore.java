@@ -27,21 +27,41 @@ public final class ListeningStore {
  Map<String,Double> tasteWeights(){
   ZoneId zone=ZoneId.of(operations.setting("reportingTimezone",ZoneId.systemDefault().getId()));
   YearMonth current=YearMonth.now(zone);
-  Map<String,Double> weights=new HashMap<>();
+  // Sum across devices before applying diminishing returns once per track/month.
+  Map<String,long[][]> months=new HashMap<>();
   for(ListenBucketRow row:dao.recentListenBuckets(current.minusMonths(2).toString())){
    JSONObject songs=Jsons.object(row.payload).optJSONObject("songsByKey");
    if(songs==null)continue;
-   long age=Math.max(0,java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.parse(row.month),current));
+   long age=java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.parse(row.month),current);
+   if(age<0||age>2)continue;
    for(Iterator<String> keys=songs.keys();keys.hasNext();){
     String key=keys.next();
     JSONObject song=songs.optJSONObject(key);
-    if(song==null||song.optLong("plays")<=0)continue;
-    double engagement=Math.log1p(song.optLong("plays"))+
-        Math.log1p(Math.max(0,song.optLong("listenedMs"))/60000d);
-    weights.merge(key,engagement/(age+1d),Double::sum);
+    if(song==null)continue;
+    long[] totals=months.computeIfAbsent(key,k->new long[3][2])[(int)age];
+    totals[0]=Jsons.add(totals[0],Math.max(0,song.optLong("plays")));
+    totals[1]=Jsons.add(totals[1],Math.max(0,song.optLong("listenedMs")));
    }
   }
+  Map<String,Double> weights=new HashMap<>();
+  months.forEach((key,history)->{
+   double weight=tasteWeight(history);
+   if(weight>0)weights.put(key,weight);
+  });
   return weights;
+ }
+
+ static double tasteWeight(long[][] history){
+  double score=0;
+  int activeMonths=0;
+  for(int age=0;age<history.length;age++){
+   long plays=history[age][0];
+   if(plays<=0)continue;
+   activeMonths++;
+   double minutes=Math.min(5d*plays,history[age][1]/60000d);
+   score+=(1.5*Math.log1p(plays)+.75*Math.log1p(minutes))/(age+1d);
+  }
+  return score+.75*Math.max(0,activeMonths-1);
  }
 
  Map<String,Double> onlineListeningTotals() {

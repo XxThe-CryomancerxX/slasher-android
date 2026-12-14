@@ -19,7 +19,7 @@ final class Appearance {
         String mode = settings.optString("theme");
         boolean dark = !"light".equals(mode) && (!"system".equals(mode) || systemDark(context));
         return new Appearance(forceDark || dark, settings.optString("accent"),
-                settings.optBoolean("reducedTransparency"));
+                settings.optBoolean("reducedTransparency"), settings.optString("background"));
     }
 
     static boolean systemDark(Context context) {
@@ -28,13 +28,17 @@ final class Appearance {
     }
 
     Appearance(boolean dark, String customAccent) {
-        this(dark, customAccent, false);
+        this(dark, customAccent, false, "");
     }
 
-    private Appearance(boolean dark, String customAccent, boolean reducedTransparency) {
+    Appearance(boolean dark, String customAccent, boolean reducedTransparency, String tint) {
         this.dark = dark;
         this.reducedTransparency = reducedTransparency;
-        background = dark ? 0xff080808 : 0xfff6f6f6;
+        String valid = validAccent(tint);
+        int base = dark ? 8 : 246;
+        int rgb = valid.isEmpty() ? base * 0x010101 : Integer.parseInt(valid.substring(1), 16);
+        background = 0xff000000 | blend(rgb >> 16, base, 17) << 16
+                | blend((rgb >> 8) & 255, base, 17) << 8 | blend(rgb & 255, base, 17);
         surface = dark ? 0xff171717 : 0xffffffff;
         raised = dark ? 0xff262626 : 0xffebebeb;
         text = dark ? 0xfff8f8f8 : 0xff212121;

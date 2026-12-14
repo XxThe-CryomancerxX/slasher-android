@@ -49,7 +49,6 @@ public final class DiscoveryRepository {
         JSONObject favorites = library.page("favorites", "", "recent", 0, 100);
         List<String> mostHeard = new ArrayList<>(history.keySet());
         mostHeard.sort(Comparator.<String>comparingDouble(history::get).reversed().thenComparing(key -> key));
-        for (String key : mostHeard.subList(0, Math.min(100, mostHeard.size()))) add(pool, library.track(key));
         addPage(pool, favorites);
         for (int offset = 0; offset >= 0 && offset < 400;) {
             JSONObject page = library.page("tracks", "", "recent", offset, 200);
@@ -57,6 +56,9 @@ public final class DiscoveryRepository {
             offset = page.optInt("nextOffset", -1);
         }
 
+        for (String key : mostHeard.subList(0, Math.min(100, mostHeard.size()))) {
+            if (!pool.containsKey(key)) add(pool, library.track(key));
+        }
         Set<String> hiddenTracks = hidden(TRACK_EXCLUSION), hiddenArtists = hidden(ARTIST_EXCLUSION);
         Set<String> artists = new HashSet<>();
         for (String key : mostHeard) {
@@ -208,7 +210,8 @@ public final class DiscoveryRepository {
         for (JSONObject track : pool.values()) {
             String artist = SuggestionRanker.artist(track);
             String key = track.optString("trackKey");
-            if (artist.isEmpty() || hiddenArtists.contains(artist) || hiddenTracks.contains(key)) continue;
+            if (artist.isEmpty() || !GenreMixes.visible(track, hiddenTracks, hiddenArtists)
+                    || hiddenArtists.contains("name:" + GenreMetadata.performer(track))) continue;
             double weight = history.getOrDefault(key, 0d) + (track.optBoolean("favorite") ? 4d : 0d);
             if (weight > 0) affinity.merge(artist, weight, Double::sum);
         }
@@ -217,6 +220,7 @@ public final class DiscoveryRepository {
         if (seed != null) {
             String artist = SuggestionRanker.artist(seed);
             if (!artist.isEmpty()) {
+                artists.remove(artist);
                 addPage(pool, library.page("artist:" + artist, "", "title", 0, 40));
             }
         }

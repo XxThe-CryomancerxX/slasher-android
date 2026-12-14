@@ -1,5 +1,13 @@
 # Slasher changelog
 
+## 4.3
+
+- Mantém a aba **Vídeos** com Descobrir, Salvos, No aparelho e Links salvos.
+- O navegador identifica várias mídias na página, prioriza vídeos ativos e descarta links repetidos e fragmentos comuns. **Assistir no Slasher** abre o player sem fechar a página. **Baixar** abre os formatos disponíveis para arquivos compatíveis.
+- Adiciona reprodução de transmissões públicas HLS e DASH no player. O download de playlists segmentadas não está disponível.
+- Os mixes musicais valorizam a frequência e o retorno às músicas ao longo de três meses. Uma sessão longa tem peso limitado. O cálculo reúne escutas de vários aparelhos antes de aplicar os pesos e evita consultas repetidas à biblioteca.
+- **Ajustes → Aparência → Cor de fundo** permite escolher um tom independente da cor de destaque. O padrão é neutro. Barras, janelas e controles do player ganharam mais transparência e desfoque. A opção **Reduzir transparência** continua disponível.
+
 ## 4.2.1
 
 - A aba **Vídeos → Descobrir** pesquisa vídeos públicos do YouTube e mostra os resultados na própria tela.

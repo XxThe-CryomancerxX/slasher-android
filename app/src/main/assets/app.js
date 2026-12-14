@@ -144,7 +144,13 @@
     const accent = validAccent(state.settings.accent);
     if (accent) root.style.setProperty('--accent', accessibleAccent(accent, dark));
     else root.style.removeProperty('--accent');
-    $('meta[name="theme-color"]').content = dark ? '#15131c' : '#f6f3f8';
+    const tint = validAccent(state.settings.background);
+    const base = dark ? 8 : 246;
+    const color = (tint || (dark ? '#080808' : '#f6f6f6')).slice(1).match(/../g).map(c => parseInt(c, 16));
+    const ground = '#' + color.map(c => Math.round((3 * c + 17 * base) / 20).toString(16).padStart(2, '0')).join('');
+    root.style.setProperty('--ground', ground);
+    root.style.setProperty('--studio-tint', tint ? 'rgba(' + color.join(',') + ',0.14)' : 'transparent');
+    $('meta[name="theme-color"]').content = ground;
   }
   function validAccent(value) {
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '';
@@ -704,6 +710,10 @@
     }
   }
   function renderAccent() {
+    const tint = validAccent(state.settings.background);
+    $('#theme-tint').value = tint || '#ad6aff';
+    $$('[data-tint]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tint === tint)));
+    $('#theme-tint').classList.toggle('selected', !document.querySelector('[data-tint][aria-pressed="true"]'));
     const accent = validAccent(state.settings.accent);
     $('#theme-accent').value = accent || '#fa8765';
     $$('[data-accent]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.accent === accent)));
@@ -757,6 +767,16 @@
   $('#default-output-folder').addEventListener('click', () => { if (!native) return; try { const answer = JSON.parse(invoke('useDefaultOutputFolder') || '{}'); if (answer.ok === false) toast(answer.error || 'Escolha uma pasta.'); readState(true); } catch (_) { toast('Não foi possível restaurar a pasta.'); } });
   ['lyrics-text-scale', 'lyrics-expanded'].forEach(id => $(`#${id}`).addEventListener('change', saveReaderPreferences));
   ['theme-select', 'reduce-transparency', 'wifi-only', 'notifications', 'automatic-lyrics', 'max-downloads'].forEach(id => $(`#${id}`).addEventListener('change', saveSettings));
+  function chooseBackground(value) {
+    state.settings = { ...state.settings, background: validAccent(value) };
+    renderAccent();
+    saveSettings();
+  }
+  $$('[data-tint]').forEach(button => {
+    if (button.dataset.tint) button.style.setProperty('--swatch', button.dataset.tint);
+    button.addEventListener('click', () => chooseBackground(button.dataset.tint));
+  });
+  $('#theme-tint').addEventListener('change', event => chooseBackground(event.target.value));
   $$('[data-accent]').forEach(button => button.addEventListener('click', () => chooseAccent(button.dataset.accent)));
   $('#theme-accent').addEventListener('change', event => chooseAccent(event.target.value));
   $('#close-formats').addEventListener('click', () => closeModal('#format-modal'));
@@ -788,7 +808,10 @@
     if (event.type === 'resolved') showFormats(event);
     if (event.type === 'searchResults') showSearchResults(event);
     if (event.type === 'error') toast(event.message || 'Não foi possível concluir a ação.');
-    if (event.type === 'url') consumeUrl(event.url);
+    if (event.type === 'url') {
+      consumeUrl(event.url);
+      if (event.chooseFormat === true) beginResolve(event.url);
+    }
   };
   window.onSlasherBack = () => {
     const modal = $$('.modal-backdrop').find(el => !el.hidden);

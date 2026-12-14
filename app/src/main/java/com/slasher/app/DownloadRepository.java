@@ -53,6 +53,7 @@ public final class DownloadRepository {
     public JSONObject settings(){
         JSONObject s=object(prefs.getString("settings","{}"));
         if(!s.has("theme"))put(s,"theme","dark");
+        if(!s.has("background"))put(s,"background","");
         if(!s.has("accent"))put(s,"accent","");
         if(!s.has("reducedTransparency"))put(s,"reducedTransparency",false);
         if(!s.has("wifiOnly"))put(s,"wifiOnly",false);
@@ -67,6 +68,7 @@ public final class DownloadRepository {
             JSONObject incoming=object(raw),s=settings();boolean previousWifi=s.optBoolean("wifiOnly"),previousLyrics=s.optBoolean("automaticLyrics",true);String theme=incoming.optString("theme",s.optString("theme"));
             if(!theme.equals("dark")&&!theme.equals("light")&&!theme.equals("system"))theme="dark";
             put(s,"theme",theme);put(s,"wifiOnly",incoming.optBoolean("wifiOnly",s.optBoolean("wifiOnly")));
+            put(s,"background",Appearance.validAccent(incoming.optString("background",s.optString("background"))));
             put(s,"accent",Appearance.validAccent(incoming.optString("accent",s.optString("accent"))));
             put(s,"reducedTransparency",incoming.optBoolean("reducedTransparency",s.optBoolean("reducedTransparency")));
             put(s,"notifications",incoming.optBoolean("notifications",s.optBoolean("notifications")));

@@ -71,22 +71,26 @@ public final class SuggestionRanker {
 
         Map<Style, Map<String, Double>> tasteByRecording = new EnumMap<>(Style.class);
         for (ScoredTrack item : pool) {
+            item.effectiveStyles = item.styles(artistGenres);
             double weight = Math.min(8, history.getOrDefault(item.id, 0d))
                     + (item.track.optBoolean("favorite") || favorites.contains(item.id) ? 4d : 0d);
             if (weight <= 0) continue;
-            for (Style style : item.styles(artistGenres)) {
+            for (Style style : item.effectiveStyles) {
                 tasteByRecording.computeIfAbsent(style, ignored -> new HashMap<>())
                         .merge(item.recording, item.metadata.isEmpty() ? weight * .35 : weight, Math::max);
             }
         }
         Map<Style, Double> genreTaste = new EnumMap<>(Style.class);
-        tasteByRecording.forEach((style, weights) ->
-                genreTaste.put(style, weights.values().stream().mapToDouble(Double::doubleValue).sum()));
+        tasteByRecording.forEach((style, weights) -> {
+            // A single recording is weaker evidence of a preferred genre.
+            double confidence = weights.size() == 1 ? .5 : 1;
+            genreTaste.put(style, confidence * weights.values().stream().mapToDouble(Double::doubleValue).sum());
+        });
 
         Map<String, ScoredTrack> recordings = new LinkedHashMap<>();
         for (ScoredTrack item : pool) {
             if (reference != null && reference.recording.equals(item.recording)) continue;
-            Set<Style> styles = item.styles(artistGenres);
+            Set<Style> styles = item.effectiveStyles;
             boolean sameArtist = reference != null && item.sameArtist(reference);
             boolean sameAlbum = sameArtist && !item.album.isEmpty() && item.album.equals(reference.album);
             boolean sameStyle = !Collections.disjoint(seedStyles, styles);
@@ -101,7 +105,9 @@ public final class SuggestionRanker {
                     + Math.min(5, Math.log1p(artistAffinity) * 2)
                     + Math.min(7, Math.log1p(genreAffinity) * 2)
                     + (sameArtist ? 8 : 0) + (sameAlbum ? 2 : 0) + (sameStyle ? 7 : 0);
-            if (heard == 0 && genreAffinity > 0) item.score += 2;
+            if (heard == 0 && !favorite && genreAffinity > 0) {
+                item.score += artistAffinity > 0 ? 3 : 2;
+            }
             if (item.track.optBoolean("downloaded")) item.score += .25;
             if (!day.isEmpty()) item.score += Math.floorMod((day + ':' + item.id).hashCode() * 1103515245, 1024) / 1024d;
             recordings.merge(item.recording, item, (first, second) ->
@@ -184,6 +190,7 @@ public final class SuggestionRanker {
         final JSONObject track;
         final String id, performer, artist, album, recording;
         final Set<Style> metadata;
+        Set<Style> effectiveStyles;
         double score;
 
         ScoredTrack(JSONObject track, String id, String performer, String artist) {

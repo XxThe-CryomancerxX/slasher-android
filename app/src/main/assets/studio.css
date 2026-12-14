@@ -5,27 +5,34 @@
   --studio-light: rgb(255 255 255 / 5%);
   --studio-field: #101010;
   --studio-surface: #161616;
-  --studio-warmth: rgb(175 78 47 / 15%);
+  --studio-tint: transparent;
   --studio-track: #424242;
   --studio-ease: cubic-bezier(.18,.7,.26,1);
-  --chrome-translucent: rgb(13 13 13 / 70%);
-  --sheet-translucent: rgb(24 24 24 / 73%);
-  --overlay-translucent: rgb(0 0 0 / 40%);
+  --chrome-translucent: rgb(13 13 13 / 46%);
+  --sheet-translucent: rgb(24 24 24 / 61%);
+  --overlay-translucent: rgb(0 0 0 / 29%);
 }
 :root[data-theme='light'] {
-  --studio-edge: rgb(32 21 14 / 17%);
+  --studio-edge: rgb(24 24 24 / 17%);
   --studio-rim: rgb(255 255 255 / 68%);
   --studio-light: rgb(255 255 255 / 50%);
-  --studio-field: #ecebe9;
-  --studio-surface: #f5f4f1;
-  --studio-warmth: rgb(192 89 54 / 11%);
-  --studio-track: #cbc5c0;
-  --chrome-translucent: rgb(247 246 243 / 73%);
-  --sheet-translucent: rgb(255 254 250 / 88%);
-  --overlay-translucent: rgb(54 44 38 / 27%);
+  --studio-field: #ececec;
+  --studio-surface: #f5f5f5;
+  --studio-tint: transparent;
+  --studio-track: #c8c8c8;
+  --chrome-translucent: rgb(248 248 248 / 55%);
+  --sheet-translucent: rgb(255 255 255 / 72%);
+  --overlay-translucent: rgb(38 38 38 / 19%);
+}
+[data-tint=""] { --swatch: linear-gradient(135deg, #242424 50%, #eee 50%); }
+.background-settings .accent-swatch::before { box-shadow: inset 0 0 0 1px var(--studio-edge); }
+#theme-tint.selected { outline: 2px solid var(--text); border-radius: 12px; outline-offset: -2px; }
+.appearance-panel .theme-preview {
+  background: linear-gradient(115deg, var(--studio-tint), transparent), var(--ground);
+  border: 1px solid var(--studio-edge);
 }
 body {
-  background: radial-gradient(ellipse 70% 360px at 72% 0, var(--studio-warmth), transparent), var(--ground);
+  background: radial-gradient(ellipse 70% 360px at 72% 0, var(--studio-tint), transparent), var(--ground);
 }
 .topbar, .bottom-nav, .playback-dock, .modal {
   border-color: var(--studio-edge);
@@ -48,13 +55,13 @@ body {
   flex-direction: column;
   justify-content: center;
   border-color: var(--studio-edge);
-  background: radial-gradient(ellipse at 97% 0, var(--studio-warmth), transparent 68%), var(--studio-surface);
+  background: radial-gradient(ellipse at 97% 0, var(--studio-tint), transparent 68%), var(--studio-surface);
 }
 .home-search::before {
   inset: -16% 0 -16% auto;
   width: min(51%, 440px);
   background: repeating-linear-gradient(0deg, transparent 0 5px, var(--studio-edge) 5px 6px),
-      linear-gradient(155deg, var(--studio-light), var(--studio-warmth));
+      linear-gradient(155deg, var(--studio-light), var(--studio-tint));
   clip-path: polygon(45% 0, 64% 0, 20% 100%, 1% 100%, 45% 0, 73% 0, 87% 0, 43% 100%, 29% 100%, 73% 0);
 }
 .home-search #capture-title { font-size: clamp(27px, 4vw, 41px); }
@@ -106,7 +113,7 @@ body {
 .modal .section-top h2 { overflow-wrap: anywhere; }
 
 @supports (backdrop-filter: blur(1px)) {
-  :root { --chrome-blur: blur(26px) saturate(1.35); --overlay-blur: blur(16px) saturate(1.2); }
+  :root { --chrome-blur: blur(30px) saturate(1.45); --overlay-blur: blur(19px) saturate(1.25); }
   .playback-dock-art { opacity: .20; }
   :root[data-theme='light'] .playback-dock-art { opacity: .13; }
   :root[data-transparency='reduced'] { --chrome-blur: none; --overlay-blur: none; }

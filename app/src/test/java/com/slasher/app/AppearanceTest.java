@@ -21,6 +21,17 @@ public class AppearanceTest {
         assertEquals(new Appearance(true, "").accent, new Appearance(true, "invalid").accent);
     }
 
+    @Test public void backgroundIsIndependentAndKeepsTextReadable() {
+        for (boolean dark : new boolean[]{true, false}) {
+            Appearance base = new Appearance(dark, "");
+            Appearance tinted = new Appearance(dark, "", true, "#338bff");
+            assertNotEquals(base.background, tinted.background);
+            assertEquals(base.accent, tinted.accent);
+            assertTrue(contrast(tinted.text, tinted.background) >= 4.5);
+            assertEquals(base.background, new Appearance(dark, "", false, "invalid").background);
+        }
+    }
+
     private static double contrast(int first, int second) {
         double a = Appearance.luminance(first), b = Appearance.luminance(second);
         return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);

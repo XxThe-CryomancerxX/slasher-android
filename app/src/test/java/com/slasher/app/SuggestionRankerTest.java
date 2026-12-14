@@ -11,6 +11,20 @@ import java.util.*;
  * Uses account signals: favorites, recent qualified listening, and exclusions.
  */
 public class SuggestionRankerTest {
+    @Test public void repeatedQualifiedPlaysOutweighOneVeryLongSession() {
+        double marathon = ListeningStore.tasteWeight(new long[][]{{1, 7200000}});
+        assertEquals(marathon, ListeningStore.tasteWeight(new long[][]{{1, 300000}}), .001);
+        assertTrue(ListeningStore.tasteWeight(new long[][]{{2, 300000}}) > marathon);
+        assertEquals(0, ListeningStore.tasteWeight(new long[][]{{0, 90000}}), 0);
+    }
+
+    @Test public void tasteAccountsForRecencyAndReturnVisits() {
+        double recent = ListeningStore.tasteWeight(new long[][]{{1, 180000}});
+        double older = ListeningStore.tasteWeight(new long[][]{{0, 0}, {1, 180000}});
+        assertTrue(recent > older);
+        assertTrue(ListeningStore.tasteWeight(new long[][]{{1, 180000}, {1, 180000}}) > recent + older);
+    }
+
 
     @Test
     public void hiddenTrackAndArtistAbsentFromMix() throws Exception {

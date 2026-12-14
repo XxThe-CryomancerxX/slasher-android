@@ -7,6 +7,12 @@ an analysis input and is excluded from Slasher distributions.
 Slasher source is licensed under GPL-3.0-or-later; see LICENSE. When distributing
 the APK, provide its corresponding source and build instructions as well.
 
+## AndroidX Media3
+
+- ExoPlayer, HLS and DASH modules, version 1.11.1.
+- Source https://github.com/androidx/media
+- License Apache 2.0.
+
 ## NewPipe Extractor
 
 - Version: v0.26.5

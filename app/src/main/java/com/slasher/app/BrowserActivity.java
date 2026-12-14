@@ -25,18 +25,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
-import java.util.Locale;
+import java.util.List;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Map;
 import org.json.JSONArray;
-import org.json.JSONTokener;
 
 /** External pages never receive the native JavaScript bridge. */
 public final class BrowserActivity extends ComponentActivity {
     private WebView browser;
     private EditText address;
     private Button save;
-    private String detected;
+    private volatile BrowserMedia detected = new BrowserMedia();
     private Button backButton,forwardButton;
     private final OnBackPressedCallback browserBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() {
@@ -62,22 +61,45 @@ public final class BrowserActivity extends ComponentActivity {
                 }
                 Toast.makeText(BrowserActivity.this,"Este navegador abre links HTTP e HTTPS.",Toast.LENGTH_SHORT).show();return true;
             }
-            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon){address.setText(url);detected=null;save.setText(R.string.browser_use_page);}
+            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon){address.setText(url);detected=new BrowserMedia();save.setText(R.string.browser_use_page);}
             @Override public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
                 super.doUpdateVisitedHistory(view, url, reload);
                 updateNavigation();
             }
             @Override public void onPageFinished(WebView view,String url){updateNavigation();}
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())Toast.makeText(BrowserActivity.this,"Não foi possível carregar a página. Confira o endereço e a conexão.",Toast.LENGTH_LONG).show();}
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){String url=request.getUrl().toString();String path=request.getUrl().getPath();if(path!=null&&path.toLowerCase(Locale.ROOT).matches(".*\\.(mp4|m4v|m4a|mp3|webm|mkv|3gp|ogg|oga|wav|flac|aac|mov)$"))runOnUiThread(()->{detected=url;save.setText(R.string.browser_save_detected);});return null;}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (!"GET".equals(request.getMethod())) return null;
+                BrowserMedia inventory = detected;
+                Map<String, String> headers = request.getRequestHeaders();
+                String hint = headers.get("Sec-Fetch-Dest");
+                if (!"video".equals(hint) && !"audio".equals(hint)) hint = headers.get("Accept");
+                if (inventory.add(BrowserMedia.classify(request.getUrl().toString(), hint, 0))) {
+                    runOnUiThread(() -> {
+                        if (inventory == detected && !isDestroyed()) save.setText(R.string.browser_save_detected);
+                    });
+                }
+                return null;
+            }
         });
-        browser.setDownloadListener((url,ua,disposition,mime,length)->runOnUiThread(()->{detected=url;save.setText(R.string.browser_save_detected);new AlertDialog.Builder(this).setTitle("Salvar este arquivo?").setMessage("Voltar ao Slasher para escolher o download.").setPositiveButton("Usar arquivo",(d,w)->returnUrl(url)).setNegativeButton("Agora não",null).show();}));
+        browser.setDownloadListener((url, ua, disposition, mime, length) -> {
+            BrowserMedia.Item item = BrowserMedia.classify(url, mime, 2);
+            if (item != null) {
+                detected.add(item);
+                save.setText(R.string.browser_save_detected);
+                mediaActions(item);
+            } else {
+                new AlertDialog.Builder(this).setTitle("Salvar este arquivo?")
+                        .setPositiveButton("Usar arquivo", (d,w) -> returnUrl(url))
+                        .setNegativeButton("Agora não", null).show();
+            }
+        });
         root.addView(browser,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout actions=new LinearLayout(this);actions.setGravity(android.view.Gravity.CENTER_VERTICAL);actions.setPadding(dp(8),dp(6),dp(8),dp(6));
         backButton=button("←");backButton.setEnabled(false);backButton.setContentDescription("Página anterior");backButton.setOnClickListener(v->{if(browser.canGoBack())browser.goBack();});actions.addView(backButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
         forwardButton=button("→");forwardButton.setEnabled(false);forwardButton.setContentDescription("Próxima página");forwardButton.setOnClickListener(v->{if(browser.canGoForward())browser.goForward();});actions.addView(forwardButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
         Button reload=button("↻");reload.setContentDescription("Atualizar página");reload.setOnClickListener(v->browser.reload());actions.addView(reload,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        save=button("Usar link da página");save.setOnClickListener(v->choosePageMedia());actions.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(actions);
+        save=button(getString(R.string.browser_use_page));save.setOnClickListener(v->choosePageMedia());actions.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(actions);
         TextView notice=new TextView(this);notice.setText(R.string.browser_separate_notice);notice.setTextSize(12);notice.setTextColor(0xffb4b4b4);notice.setPadding(dp(16),0,dp(16),dp(8));root.addView(notice);
         setContentView(root);address.setOnEditorActionListener((view,action,event)->{if(action==EditorInfo.IME_ACTION_GO||(event!=null&&event.getKeyCode()==KeyEvent.KEYCODE_ENTER)){navigate(address.getText().toString());return true;}return false;});
         getOnBackPressedDispatcher().addCallback(this, browserBack);
@@ -101,26 +123,102 @@ public final class BrowserActivity extends ComponentActivity {
         return true;
     }
     /** An explicit user action inspects public DOM media; external pages receive no native bridge. */
-    private void choosePageMedia(){
-        final String page=browser.getUrl(),intercepted=detected;
+    private static final String MEDIA_SCRIPT = """
+        (() => {
+          const found = [];
+          const nodes = document.querySelectorAll('video,audio,video source,audio source,meta[property^="og:video"],a[download],a[href*=".mp4"],a[href*=".webm"],a[href*=".m3u8"],a[href*=".mpd"]');
+          for (let i = 0; i < Math.min(nodes.length, 128) && found.length < 64; i++) {
+            const el = nodes[i], parent = el.matches('source') ? el.parentElement : el;
+            const media = parent.matches('video,audio');
+            if (el.matches('meta') && !['og:video','og:video:url','og:video:secure_url'].includes(el.getAttribute('property'))) continue;
+            const hint = el.type || (media ? parent.localName : el.matches('meta') ? 'video' : '');
+            for (const src of [el.currentSrc, el.src || el.content || el.href]) {
+              if (!src || src.length > 4096) continue;
+              try {
+                const url = new URL(src, document.baseURI);
+                if (['http:', 'https:'].includes(url.protocol))
+                  found.push([url.href, hint.slice(0, 80), media ? (parent.paused ? 2 : 3) : 1]);
+              } catch (_) {}
+            }
+          }
+          return found;
+        })()
+        """;
+
+    private void choosePageMedia() {
+        String page = browser.getUrl();
+        BrowserMedia inventory = detected;
         save.setEnabled(false);
-        String script="JSON.stringify(Array.prototype.slice.call(document.querySelectorAll('video,audio,video source,audio source'),0,64).map(function(el){return el.currentSrc||el.src||'';}).filter(function(url){return /^https?:\\/\\//i.test(url);}).slice(0,12))";
-        browser.evaluateJavascript(script,value->{
-            if(isFinishing()||isDestroyed())return;
+        browser.evaluateJavascript(MEDIA_SCRIPT, value -> {
+            if (isFinishing() || isDestroyed()) return;
             save.setEnabled(true);
-            if(page==null||!page.equals(browser.getUrl()))return;
-            LinkedHashSet<String> urls=new LinkedHashSet<>();
-            try{Object decoded=new JSONTokener(value).nextValue();if(decoded instanceof String){JSONArray found=new JSONArray((String)decoded);for(int i=0;i<Math.min(found.length(),12);i++)try{urls.add(DownloadRepository.checkedUrl(found.optString(i)));}catch(Exception ignored){}}}catch(Exception ignored){}
-            if(intercepted!=null)try{urls.add(DownloadRepository.checkedUrl(intercepted));}catch(Exception ignored){}
-            if(urls.isEmpty()){returnUrl(page);return;}
-            if(urls.size()==1){returnUrl(urls.iterator().next());return;}
-            ArrayList<String> choices=new ArrayList<>(urls);ArrayList<String> labels=new ArrayList<>();
-            for(int i=0;i<choices.size();i++){Uri uri=Uri.parse(choices.get(i));String name=uri.getLastPathSegment();if(name==null||name.isEmpty())name="Mídia "+(i+1);if(name.length()>55)name=name.substring(0,52)+"…";labels.add(name+" · "+uri.getHost());}
-            choices.add(page);labels.add("Usar o link da página");
-            new AlertDialog.Builder(this).setTitle("Mídias encontradas").setItems(labels.toArray(new String[0]),(dialog,index)->returnUrl(choices.get(index))).setNegativeButton("Cancelar",null).show();
+            if (inventory != detected || page == null || !page.equals(browser.getUrl())) return;
+            BrowserMedia combined = new BrowserMedia();
+            for (BrowserMedia.Item item : inventory.choices()) combined.add(item);
+            try {
+                JSONArray found = new JSONArray(value);
+                for (int i = 0; i < Math.min(64, found.length()); i++) {
+                    JSONArray row = found.optJSONArray(i);
+                    if (row != null) combined.add(BrowserMedia.classify(row.optString(0), row.optString(1),
+                            Math.max(1, Math.min(3, row.optInt(2)))));
+                }
+            } catch (Exception ignored) { /* The network inventory still works without JavaScript. */ }
+            List<BrowserMedia.Item> choices = combined.choices();
+            if (choices.isEmpty()) { returnUrl(page); return; }
+            if (choices.size() == 1) { mediaActions(choices.get(0)); return; }
+            ArrayList<String> labels = new ArrayList<>();
+            for (BrowserMedia.Item item : choices) labels.add(label(item));
+            labels.add("Usar o link da página");
+            new AlertDialog.Builder(this).setTitle("Mídias encontradas")
+                    .setItems(labels.toArray(new String[0]), (dialog, index) -> {
+                        if (index == choices.size()) returnUrl(page);
+                        else mediaActions(choices.get(index));
+                    }).setNegativeButton("Cancelar", null).show();
         });
     }
-    private void returnUrl(String value){try{String url=DownloadRepository.checkedUrl(value);Intent result=new Intent();result.putExtra("url",url);setResult(RESULT_OK,result);finish();}catch(Exception ex){Toast.makeText(this,"Não foi possível usar esse endereço.",Toast.LENGTH_SHORT).show();}}
+
+    private String label(BrowserMedia.Item item) {
+        Uri uri = Uri.parse(item.url);
+        String name = uri.getLastPathSegment();
+        if (name == null) name = "";
+        if (name.length() > 52) name = name.substring(0, 49) + "…";
+        String kind = item.kind == BrowserMedia.Kind.AUDIO ? "Áudio" :
+                item.kind == BrowserMedia.Kind.STREAM ? "Streaming" : "Vídeo";
+        return kind + " · " + uri.getHost() + "\n" + name;
+    }
+
+    private void mediaActions(BrowserMedia.Item item) {
+        ArrayList<String> actions = new ArrayList<>();
+        if (item.kind != BrowserMedia.Kind.AUDIO) actions.add("Assistir no Slasher");
+        if (item.kind != BrowserMedia.Kind.STREAM) actions.add("Baixar");
+        actions.add("Usar o link da página");
+        new AlertDialog.Builder(this).setTitle(label(item))
+                .setItems(actions.toArray(new String[0]), (dialog, index) -> {
+                    if (index == actions.size() - 1) returnUrl(browser.getUrl());
+                    else if (index == 0 && item.kind != BrowserMedia.Kind.AUDIO) {
+                        if (openSubscription(item.url)) return;
+                        browser.evaluateJavascript("document.querySelectorAll('video,audio').forEach(el=>el.pause())", null);
+                        String title = browser.getTitle();
+                        startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(item.url))
+                                .putExtra("accountScope", AccountStore.scope(this))
+                                .putExtra("mime", "video/mp4")
+                                .putExtra("title", title == null ? "" : title.substring(0, Math.min(300, title.length()))));
+                    } else returnUrl(item.url, true);
+                }).setNegativeButton("Cancelar", null).show();
+    }
+    private void returnUrl(String value) {
+        returnUrl(value, false);
+    }
+
+    private void returnUrl(String value, boolean chooseFormat) {
+        try {
+            String url = DownloadRepository.checkedUrl(value);
+            setResult(RESULT_OK, new Intent().putExtra("url", url).putExtra("chooseFormat", chooseFormat));
+            finish();
+        } catch (IllegalArgumentException invalid) {
+            Toast.makeText(this, "Não foi possível usar esse endereço.", Toast.LENGTH_SHORT).show();
+        }
+    }
     @Override protected void onSaveInstanceState(Bundle state){browser.saveState(state);super.onSaveInstanceState(state);}
     @Override protected void onPause(){browser.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(browser!=null)browser.onResume();}

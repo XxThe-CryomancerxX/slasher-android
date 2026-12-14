@@ -390,8 +390,8 @@ public final class PlayerUi {
     private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
     private GradientDrawable glassPanel(int radius, boolean video) {
         int rgb=panel&0x00ffffff;
-        int top=translucent?(video?0xce000000:0xcf000000)|rgb:panel;
-        int bottom=translucent?(video?0xaf000000:0xf6000000)|rgb:panel;
+        int top=translucent?(video?0xa9000000:0xac000000)|rgb:panel;
+        int bottom=translucent?(video?0x98000000:0xd2000000)|rgb:panel;
         GradientDrawable shape=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
         shape.setCornerRadius(dp(radius));
         shape.setStroke(dp(1),video?0x52ffffff:(outline&0x00ffffff)|0x83000000);

@@ -10,6 +10,13 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
 3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
 
+### Slasher 4.3
+
+- Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK oficial sobre a versão anterior no Android 8 ou superior. Mantenha o Android System WebView atualizado. Use sua conta atual. Esta versão não exige migração do servidor.
+- Em **Navegador**, abra uma página pública e inicie o vídeo se a página só carregar a fonte após o toque. Use **Buscar mídia** ou **Ver mídias**, selecione o vídeo e toque em **Assistir no Slasher**. Voltar retorna à página. Para arquivos diretos compatíveis, escolha **Baixar** e confirme o formato.
+- HLS e DASH são apenas para reprodução online. A disponibilidade depende da fonte e dos codecs do aparelho. Links privados, protegidos por DRM ou disponíveis apenas como blob local podem exigir o player do site.
+- Em **Ajustes → Aparência**, escolha uma **Cor de fundo**. O app adapta o tom ao tema claro ou escuro. O primeiro círculo restaura o fundo neutro. Para usar superfícies sólidas, ative **Reduzir transparência**.
+
 ### Slasher 4.2.1
 
 - Instale pelo menu **Ajustes → Atualizações → Verificar** ou use o APK da release oficial sobre a versão pública anterior.
