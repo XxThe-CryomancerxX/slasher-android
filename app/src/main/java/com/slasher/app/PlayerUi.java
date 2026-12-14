@@ -1,5 +1,9 @@
 package com.slasher.app;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import androidx.annotation.OptIn;
 import androidx.media3.common.util.UnstableApi;
 import android.animation.ValueAnimator;
@@ -221,7 +225,13 @@ public final class PlayerUi {
             IconButton more=icon(R.id.player_more,"more","Mais opções de reprodução",listener::more,false);
             LinearLayout column=new LinearLayout(activity);column.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams headerParams=new LinearLayout.LayoutParams(-1,dp(52));
-            headerParams.setMargins(dp(12),dp(6),dp(12),0);
+            headerParams.setMargins(dp(12),dp(10),dp(12),0);
+            // Keep the backdrop full bleed. Only the interactive column needs safe bounds.
+            ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
+                Insets safe=insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                column.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+                return insets;
+            });
             column.addView(header,headerParams);
             ScrollView scroll=new ScrollView(activity);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
             LinearLayout metadata=new LinearLayout(activity);metadata.setOrientation(LinearLayout.HORIZONTAL);metadata.setGravity(Gravity.CENTER_VERTICAL);metadata.setPadding(dp(4),0,0,0);
@@ -233,7 +243,7 @@ public final class PlayerUi {
             LinearLayout information=new LinearLayout(activity);information.setOrientation(LinearLayout.VERTICAL);information.setGravity(Gravity.CENTER_VERTICAL);TextView local=text(R.id.player_route,"Reprodução local",11,muted,false);if(!landscape)outputRoute=local;local.setMaxLines(1);local.setEllipsize(TextUtils.TruncateAt.END);information.addView(local,new LinearLayout.LayoutParams(-1,-2));detail.setTextSize(11);LinearLayout.LayoutParams detailLp=new LinearLayout.LayoutParams(-1,-2);detailLp.topMargin=dp(3);if(landscape){song.addView(detail,detailLp);}else{information.addView(detail,detailLp);route.addView(information,new LinearLayout.LayoutParams(0,dp(48),1));}
             Button lyrics=label(R.id.player_lyrics,"Letras","Abrir letras da música",listener::lyrics,false);lyrics.setTextSize(12);lyrics.setPadding(dp(4),0,dp(4),0);route.addView(lyrics,new LinearLayout.LayoutParams(dp(52),dp(44)));route.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));route.addView(queue,new LinearLayout.LayoutParams(dp(48),dp(48)));
             if(landscape)header.addView(route,new LinearLayout.LayoutParams(dp(148),dp(48)));header.addView(more,new LinearLayout.LayoutParams(dp(48),dp(48)));
-            AudioContent content=new AudioContent(activity,metadata,timeline,transport,landscape?null:route);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(column,new FrameLayout.LayoutParams(-1,-1));root.post(content::requestLayout);
+            AudioContent content=new AudioContent(activity,column,metadata,timeline,transport,landscape?null:route);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(column,new FrameLayout.LayoutParams(-1,-1));root.post(content::requestLayout);
             surface.setVisibility(View.GONE);root.addView(surface,new FrameLayout.LayoutParams(1,1));videoCanvas=null;chrome=null;videoTouch=null;
         } else {
             LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);heading.setPadding(dp(8),0,dp(8),0);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));heading.addView(detail,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));header.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setBackground(glassPanel(22,true));
@@ -535,11 +545,12 @@ public final class PlayerUi {
     }
     /** Keep the artwork and controls together even on tall screens. */
     private final class AudioContent extends ViewGroup {
+        final LinearLayout column;
         final View metadata,timeline,transport,route;
         final View playbackPlate;
         int metaHeight,contentWidth,stackHeight,coverSize,coverHeight;
         boolean sideBySide;
-        AudioContent(Context context,View metadata,View timeline,View transport,View route){super(context);this.metadata=metadata;this.timeline=timeline;this.transport=transport;this.route=route;addView(heroArtwork);
+        AudioContent(Context context,LinearLayout column,View metadata,View timeline,View transport,View route){super(context);this.column=column;this.metadata=metadata;this.timeline=timeline;this.transport=transport;this.route=route;addView(heroArtwork);
             playbackPlate=new View(context);
             playbackPlate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             playbackPlate.setBackground(glassPanel(20,false));
@@ -547,7 +558,7 @@ public final class PlayerUi {
         @Override protected void onMeasure(int widthSpec,int heightSpec){
             int width=MeasureSpec.getSize(widthSpec);
             int available=Math.max(dp(160),MeasureSpec.getMode(heightSpec)==MeasureSpec.EXACTLY
-                    ?MeasureSpec.getSize(heightSpec):root.getHeight()-dp(58));
+                    ?MeasureSpec.getSize(heightSpec):root.getHeight()-column.getPaddingTop()-column.getPaddingBottom()-dp(52)-dp(10));
             int innerWidth=width-2*dp(landscape?24:22);
             sideBySide=landscape&&width>=dp(540)&&available>=dp(176);
             coverSize=sideBySide?Math.min(dp(230),Math.min(available-dp(16),innerWidth-dp(310))):0;

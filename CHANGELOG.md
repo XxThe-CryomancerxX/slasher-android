@@ -1,5 +1,10 @@
 # Slasher changelog
 
+## 4.3.5
+
+- A ilha do player de música agora fica abaixo da barra de status e do recorte da câmera, com uma margem extra de 10 dp.
+- Relógio, bateria e notificações continuam visíveis. Os controles respeitam também a área de navegação do Android.
+
 ## 4.3.4
 
 - Player de música mais compacto, com a capa próxima dos controles e menos bordas.

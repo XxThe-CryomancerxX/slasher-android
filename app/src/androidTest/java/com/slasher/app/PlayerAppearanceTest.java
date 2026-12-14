@@ -7,6 +7,9 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.view.View;
 import android.widget.SeekBar;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
@@ -59,6 +62,13 @@ public class PlayerAppearanceTest {
                         .putExtra("queueId", queue.queueId).putExtra(PlaybackService.EXTRA_ATTACH, true)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try (ActivityScenario<PlayerActivity> player = ActivityScenario.launch(launch)) {
+                    if(wide && android.os.Build.VERSION.SDK_INT>=30){
+                        player.onActivity(activity -> {
+                            WindowCompat.setDecorFitsSystemWindows(activity.getWindow(),false);
+                            ViewCompat.requestApplyInsets(activity.findViewById(R.id.player_root));
+                        });
+                        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+                    }
                     AtomicBoolean ready = new AtomicBoolean();
                     PlaybackTestRig.until(() -> {
                         player.onActivity(activity -> ready.set(((SeekBar) activity.findViewById(R.id.player_seek)).getMax() > 1));
@@ -91,6 +101,18 @@ public class PlayerAppearanceTest {
                             return ready.get();
                         },"wide artwork and compact controls");
                     }
+                    player.onActivity(activity -> {
+                        View island=(View)activity.findViewById(R.id.player_close).getParent();
+                        WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(island);
+                        assertNotNull(insets);
+                        int safeTop=insets.getInsets(WindowInsetsCompat.Type.statusBars()
+                                | WindowInsetsCompat.Type.displayCutout()).top;
+                        int[] location=new int[2];
+                        island.getLocationInWindow(location);
+                        int margin=Math.round(10*activity.getResources().getDisplayMetrics().density);
+                        assertTrue("Island overlaps system area",location[1]>=safeTop+margin-1);
+                        assertVisible(island);
+                    });
                     capture(rig, wide?"slasher-31-wide.png":"slasher-31-music.png");
                 }
             } finally {
