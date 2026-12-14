@@ -1,5 +1,9 @@
 # Slasher changelog
 
+## 4.3.1
+
+Deslize para a esquerda ou para a direita para mudar de aba. O conteúdo e o indicador da barra inferior acompanham o gesto. Arrastos curtos retornam à aba atual. A navegação respeita a preferência de movimento reduzido.
+
 ## 4.3
 
 - Mantém a aba **Vídeos** com Descobrir, Salvos, No aparelho e Links salvos.
