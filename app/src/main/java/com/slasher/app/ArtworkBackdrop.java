@@ -39,7 +39,7 @@ final class ArtworkBackdrop extends View {
     private static Bitmap prepare(Bitmap bitmap){
         if(bitmap.isRecycled())return null;
         // Three small box passes approximate a Gaussian and also work before Android 12.
-        final int size=96;
+        final int size=160;
         Bitmap thumbnail=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(thumbnail);
         canvas.drawColor(0xff202020);
@@ -51,11 +51,20 @@ final class ArtworkBackdrop extends View {
         int[] scratch=new int[pixels.length];
         thumbnail.getPixels(pixels,0,size,0,0,size,size);
         for(int pass=0;pass<3;pass++){
-            blur(pixels,scratch,size,8,false);
-            blur(scratch,pixels,size,8,true);
+            blur(pixels,scratch,size,3,false);
+            blur(scratch,pixels,size,3,true);
+        }
+        // Lift shadow detail on very dark covers without clipping the highlights.
+        for(int i=0;i<pixels.length;i++){
+            int c=pixels[i];
+            pixels[i]=0xff000000 | (lift((c>>>16)&255)<<16) | (lift((c>>>8)&255)<<8) | lift(c&255);
         }
         thumbnail.setPixels(pixels,0,size,0,0,size,size);
         return thumbnail;
+    }
+
+    private static int lift(int channel){
+        return channel + channel*(255-channel)/320;
     }
 
     static void blur(int[] input,int[] output,int size,int radius,boolean vertical){
@@ -80,8 +89,8 @@ final class ArtworkBackdrop extends View {
     }
 
     @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){
-        int[] tint=dark?new int[]{0xaa080808,0x90080808,0xdc080808,0xff080808}
-                :new int[]{0xd9f6f6f6,0xc5f6f6f6,0xedf6f6f6,0xfff6f6f6};
+        int[] tint=dark?new int[]{0x72080808,0x26080808,0x55080808,0x91080808}
+                :new int[]{0x99f6f6f6,0x50f6f6f6,0x80f6f6f6,0xb0f6f6f6};
         shade=new LinearGradient(0,0,0,Math.max(1,height),tint,
                 new float[]{0f,.34f,.76f,1f},Shader.TileMode.CLAMP);
     }

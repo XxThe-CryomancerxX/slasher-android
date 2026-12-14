@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 4.3.4
+
+- Player de música mais compacto, com a capa próxima dos controles e menos bordas.
+- Capas horizontais e verticais mantêm a proporção original sem as faixas extras do quadro quadrado.
+- Fundo com desfoque mais leve e cores mais visíveis. Títulos com artista repetido e rótulos de vídeo ficam mais curtos no player.
+
 ## 4.3.3
 
 Painéis inferiores mais compactos no player de música, nos vídeos e no miniplayer. A busca de letras reconhece melhor nomes de arquivos, títulos de vídeos e participações. Mantém resultados válidos se a consulta por letras sincronizadas falhar.

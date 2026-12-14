@@ -140,7 +140,7 @@ public final class PlayerUi {
                 ?new ArtworkBackdrop(activity,controls.dark):null;
         if(artworkBackdrop!=null)root.addView(artworkBackdrop,new FrameLayout.LayoutParams(-1,-1));
         surface=new SurfaceView(activity);surface.setId(R.id.player_surface);surface.setFocusable(false);surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        title=text(R.id.player_title,"Arquivo sem título",audio?24:17,ink,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
+        title=text(R.id.player_title,"Arquivo sem título",audio?19:17,ink,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
         title.setTypeface(Appearance.displayTypeface(activity));
         title.setLetterSpacing(-.025f);
         artist=text(R.id.player_artist,"Artista desconhecido",14,muted,false);artist.setMaxLines(1);artist.setEllipsize(TextUtils.TruncateAt.END);
@@ -187,7 +187,7 @@ public final class PlayerUi {
         LinearLayout transport=new LinearLayout(activity);transport.setGravity(Gravity.CENTER);transport.setOrientation(LinearLayout.HORIZONTAL);
         if(audio){weighted(transport,shuffle);weighted(transport,previous);}
         else transport.addView(backTen,new LinearLayout.LayoutParams(dp(56),dp(56)));
-        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(audio?56:66),dp(audio?56:66));pp.setMargins(dp(audio?6:16),0,dp(audio?6:16),0);transport.addView(play,pp);
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(audio?50:66),dp(audio?50:66));pp.setMargins(dp(audio?6:16),0,dp(audio?6:16),0);transport.addView(play,pp);
         if(audio){weighted(transport,next);weighted(transport,repeat);}
         else transport.addView(forwardTen,new LinearLayout.LayoutParams(dp(56),dp(56)));
         LinearLayout tools=new LinearLayout(activity);tools.setGravity(Gravity.CENTER_VERTICAL);tools.setOrientation(LinearLayout.HORIZONTAL);
@@ -266,7 +266,15 @@ public final class PlayerUi {
     }
 
     public void setTitle(String name,String performer,String information){
-        setTextIfChanged(title,clean(name,"Arquivo sem título",500));setTextIfChanged(artist,clean(performer,"Artista desconhecido",200));setTextIfChanged(detail,clean(information,audio?"Áudio local":"Vídeo local",200));
+        String original=clean(name,"Arquivo sem título",500);
+        String by=clean(performer,"Artista desconhecido",200);
+        if(audio && (!original.equals(title.getContentDescription()) || !by.contentEquals(artist.getText()))){
+            String compact=LyricsLookup.displayTitle(original,by);
+            setTextIfChanged(title,compact);
+            title.setContentDescription(original);
+        }else if(!audio)setTextIfChanged(title,original);
+        setTextIfChanged(artist,by);
+        setTextIfChanged(detail,clean(information,audio?"Áudio local":"Vídeo local",200));
     }
     public void setArtwork(Bitmap bitmap){
         if(artworkBackdrop!=null)artworkBackdrop.setArtwork(bitmap);
@@ -276,7 +284,7 @@ public final class PlayerUi {
             artwork.setContentDescription(bitmap==null?"Arte padrão do Slasher":"Capa do álbum");
         }
         if(heroArtwork!=null&&heroArtwork.bitmap!=bitmap){
-            heroArtwork.bitmap=bitmap;heroArtwork.animate().cancel();
+            heroArtwork.bitmap=bitmap;heroArtwork.requestLayout();heroArtwork.animate().cancel();
             if(bitmap!=null&&heroArtwork.isLaidOut()&&ValueAnimator.areAnimatorsEnabled()){
                 heroArtwork.setAlpha(.72f);
                 heroArtwork.setScaleX(.975f);heroArtwork.setScaleY(.975f);
@@ -417,11 +425,11 @@ public final class PlayerUi {
     private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
     private GradientDrawable glassPanel(int radius, boolean video) {
         int rgb=panel&0x00ffffff;
-        int top=translucent?(video?0xa9000000:0xac000000)|rgb:panel;
-        int bottom=translucent?(video?0x98000000:0xd2000000)|rgb:panel;
+        int top=translucent?(video?0xa9000000:0x98000000)|rgb:panel;
+        int bottom=translucent?(video?0x98000000:0xb8000000)|rgb:panel;
         GradientDrawable shape=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
         shape.setCornerRadius(dp(radius));
-        shape.setStroke(dp(1),video?0x52ffffff:(outline&0x00ffffff)|0x83000000);
+        if(video)shape.setStroke(dp(1),0x52ffffff);
         return shape;
     }
     private RippleDrawable ripple(int color,boolean circle) {
@@ -525,11 +533,11 @@ public final class PlayerUi {
         @Override protected void onMeasure(int widthSpec,int heightSpec){int width=MeasureSpec.getSize(widthSpec),height=MeasureSpec.getSize(heightSpec);setMeasuredDimension(width,height);int childWidth=width,childHeight=height;if(videoWidth>0&&videoHeight>0){double scale=fill?Math.max(width/(double)videoWidth,height/(double)videoHeight):Math.min(width/(double)videoWidth,height/(double)videoHeight);childWidth=Math.max(1,(int)Math.round(videoWidth*scale));childHeight=Math.max(1,(int)Math.round(videoHeight*scale));}surface.measure(MeasureSpec.makeMeasureSpec(childWidth,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(childHeight,MeasureSpec.EXACTLY));if(subtitles!=null)subtitles.measure(MeasureSpec.makeMeasureSpec(Math.min(width,childWidth),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(Math.min(height,childHeight),MeasureSpec.EXACTLY));}
         @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){int x=(getWidth()-surface.getMeasuredWidth())/2,y=(getHeight()-surface.getMeasuredHeight())/2;surface.layout(x,y,x+surface.getMeasuredWidth(),y+surface.getMeasuredHeight());if(subtitles!=null){int cx=(getWidth()-subtitles.getMeasuredWidth())/2,cy=(getHeight()-subtitles.getMeasuredHeight())/2;subtitles.layout(cx,cy,cx+subtitles.getMeasuredWidth(),cy+subtitles.getMeasuredHeight());}}
     }
-    /** A crisp cover uses the artwork field; playback stays anchored at the bottom. */
+    /** Keep the artwork and controls together even on tall screens. */
     private final class AudioContent extends ViewGroup {
         final View metadata,timeline,transport,route;
         final View playbackPlate;
-        int metaHeight,contentWidth,stackHeight,coverSize;
+        int metaHeight,contentWidth,stackHeight,coverSize,coverHeight;
         boolean sideBySide;
         AudioContent(Context context,View metadata,View timeline,View transport,View route){super(context);this.metadata=metadata;this.timeline=timeline;this.transport=transport;this.route=route;addView(heroArtwork);
             playbackPlate=new View(context);
@@ -539,7 +547,7 @@ public final class PlayerUi {
         @Override protected void onMeasure(int widthSpec,int heightSpec){
             int width=MeasureSpec.getSize(widthSpec);
             int available=Math.max(dp(160),MeasureSpec.getMode(heightSpec)==MeasureSpec.EXACTLY
-                    ?MeasureSpec.getSize(heightSpec):root.getHeight()-dp(56));
+                    ?MeasureSpec.getSize(heightSpec):root.getHeight()-dp(58));
             int innerWidth=width-2*dp(landscape?24:22);
             sideBySide=landscape&&width>=dp(540)&&available>=dp(176);
             coverSize=sideBySide?Math.min(dp(230),Math.min(available-dp(16),innerWidth-dp(310))):0;
@@ -548,27 +556,38 @@ public final class PlayerUi {
             metadata.measure(exactWidth,MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
             metaHeight=Math.max(dp(48),metadata.getMeasuredHeight());
             timeline.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
-            transport.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(60),MeasureSpec.EXACTLY));
+            transport.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(52),MeasureSpec.EXACTLY));
             if(route!=null)route.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
             stackHeight = metaHeight + timeline.getMeasuredHeight() + transport.getMeasuredHeight()
                     + (route == null ? 0 : route.getMeasuredHeight()) + dp(4);
             playbackPlate.measure(MeasureSpec.makeMeasureSpec(contentWidth,MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(stackHeight+dp(8),MeasureSpec.EXACTLY));
             int totalHeight=Math.max(available,stackHeight+dp(landscape?16:34));
-            if(!landscape)coverSize=Math.min(Math.min(dp(400),contentWidth),Math.max(0,totalHeight-stackHeight-dp(58)));
+            if(!landscape && artwork.getVisibility()==GONE)
+                coverSize=Math.min(Math.min(dp(320),Math.round(contentWidth*.88f)),Math.max(0,totalHeight-stackHeight-dp(58)));
             if(coverSize<dp(112))coverSize=0;
-            heroArtwork.measure(MeasureSpec.makeMeasureSpec(coverSize,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(coverSize,MeasureSpec.EXACTLY));setMeasuredDimension(width,totalHeight);
+            int coverWidth=coverHeight=coverSize;
+            Bitmap image=heroArtwork.bitmap;
+            if(image!=null && !image.isRecycled()){
+                float ratio=image.getWidth()/(float)image.getHeight();
+                if(ratio>1)coverHeight=Math.round(coverSize/ratio);
+                else coverWidth=Math.round(coverSize*ratio);
+            }
+            heroArtwork.measure(MeasureSpec.makeMeasureSpec(coverWidth,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(coverHeight,MeasureSpec.EXACTLY));setMeasuredDimension(width,totalHeight);
         }
         @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
             int x=(getWidth()-contentWidth)/2;
-            int y=landscape?Math.max(dp(8),(getHeight()-stackHeight)/2):getHeight()-stackHeight-dp(18);
-            int coverX=(getWidth()-coverSize)/2,coverY=Math.max(dp(8),(y-coverSize)/2);
+            int gap=coverHeight>0?dp(28):0;
+            int coverY=Math.max(dp(8),(getHeight()-stackHeight-coverHeight-gap)/2);
+            int y=landscape?Math.max(dp(8),(getHeight()-stackHeight)/2):coverY+coverHeight+gap;
+            int coverX=(getWidth()-coverSize)/2;
             if(sideBySide){
                 coverX=(getWidth()-coverSize-dp(28)-contentWidth)/2;
-                coverY=(getHeight()-coverSize)/2;
+                coverY=(getHeight()-coverHeight)/2;
                 x=coverX+coverSize+dp(28);
             }
-            heroArtwork.layout(coverX,coverY,coverX+coverSize,coverY+coverSize);
+            coverX+=(coverSize-heroArtwork.getMeasuredWidth())/2;
+            heroArtwork.layout(coverX,coverY,coverX+heroArtwork.getMeasuredWidth(),coverY+coverHeight);
             playbackPlate.layout(x,y-dp(8),x+contentWidth,y+stackHeight);
             x+=dp(8);
             int rightEdge=x+contentWidth-dp(16);

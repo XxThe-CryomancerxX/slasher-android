@@ -19,14 +19,37 @@ import static org.junit.Assert.*;
 
 public class PlayerAppearanceTest {
     @Test public void musicUsesLightThemeAndKeepsTransportVisible() throws Exception {
+        checkMusic(false);
+    }
+
+    @Test public void wideArtworkStaysCloseToControlsInDarkTheme() throws Exception {
+        checkMusic(true);
+    }
+
+    private void checkMusic(boolean wide) throws Exception {
         try (PlaybackTestRig rig = new PlaybackTestRig()) {
             DownloadRepository settings = new DownloadRepository(rig.context);
             JSONObject original = settings.settings();
             String scope = rig.profile("appearance-audio");
-            JSONObject track = new MediaFileStore(rig.context).index(rig.uri(rig.fixture()));
+            File file=rig.fixture();
+            if(wide){
+                Bitmap image=Bitmap.createBitmap(640,360,Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas canvas=new android.graphics.Canvas(image);
+                canvas.drawColor(0xff101729);
+                android.graphics.Paint brush=new android.graphics.Paint();
+                brush.setColor(0xff345479);
+                canvas.drawCircle(260,170,140,brush);
+                brush.setColor(0xffdc8979);
+                canvas.drawCircle(350,110,60,brush);
+                java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
+                assertTrue(image.compress(Bitmap.CompressFormat.JPEG,95,jpeg));
+                Mp3Tags.write(file,"Chris Grey - WRONG (Official Lyric Video)","Chris Grey",jpeg.toByteArray());
+            }
+            JSONObject track = new MediaFileStore(rig.context).index(rig.uri(file));
             QueueSnapshot queue = new QueueStore(rig.context, scope).replace(new JSONArray().put(track), track.getString("trackKey"));
             Object client = PlaybackTestRig.client(rig.context, scope);
-            settings.saveSettings("{\"theme\":\"light\",\"accent\":\"#55a7ff\"}");
+            settings.saveSettings(new JSONObject().put("theme",wide?"dark":"light")
+                    .put("reducedTransparency",false).put("accent","#55a7ff").toString());
             try {
                 PlaybackTestRig.connect(client);
                 PlaybackTestRig.command(client, "play", new JSONObject());
@@ -50,7 +73,25 @@ public class PlayerAppearanceTest {
                         assertVisible(activity.findViewById(R.id.player_play_pause));
                         assertVisible(activity.findViewById(R.id.player_lyrics));
                     });
-                    capture(rig, "slasher-31-music.png");
+                    if(wide){
+                        PlaybackTestRig.until(() -> {
+                            player.onActivity(activity -> {
+                                View cover=activity.findViewById(R.id.player_cover);
+                                if(activity.getResources().getConfiguration().screenHeightDp<580){
+                                    ready.set(true);
+                                    return;
+                                }
+                                android.widget.TextView title=activity.findViewById(R.id.player_title);
+                                Rect art=new Rect(), label=new Rect();
+                                ready.set("WRONG".contentEquals(title.getText()) && cover.getGlobalVisibleRect(art) && title.getGlobalVisibleRect(label)
+                                        && Math.abs(art.width()*9f/16-art.height())<2
+                                        && label.top>art.bottom && label.top-art.bottom<60*activity.getResources().getDisplayMetrics().density
+                                        && field(field(field(activity,"ui"),"artworkBackdrop"),"prepared")!=null);
+                            });
+                            return ready.get();
+                        },"wide artwork and compact controls");
+                    }
+                    capture(rig, wide?"slasher-31-wide.png":"slasher-31-music.png");
                 }
             } finally {
                 settings.saveSettings(original.toString());

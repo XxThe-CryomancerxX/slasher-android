@@ -65,6 +65,15 @@ final class LyricsLookup {
                 .replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
     }
 
+    static String displayTitle(String original,String artist){
+        String value=MEDIA_LABEL.matcher(original).replaceAll(" ").trim();
+        value=MEDIA_TRAILER.matcher(value).replaceFirst("").trim();
+        String[] pair=value.split("\\s+[–—-]\\s+",2);
+        if(pair.length==2 && artist.equalsIgnoreCase(pair[0]) && !pair[1].isEmpty()
+                && !RECORDING_TRAILER.matcher(normalize(pair[1])).matches())value=pair[1];
+        return value.isEmpty()?original:value;
+    }
+
     private static String cleanTitle(String raw) {
         String value = raw.replace('_', ' ').trim().replaceFirst("(?i)\\.(mp3|m4a|aac|wav|flac|ogg|opus|wma|mp4|mkv|webm|mov|avi|m4v)$", "");
         value = value.replaceFirst("^\\d{1,3}\\s*[-._]\\s*", "");
