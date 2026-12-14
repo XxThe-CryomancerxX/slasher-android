@@ -43,6 +43,20 @@ try {
   assert.equal(await gesture(-180), false);
   assert.equal(await route(), 'inicio');
   await evaluate('document.querySelector("#qa-rail").remove()');
+  const aligned = () => evaluate(`(() => {
+    const marker = document.querySelector('.tab-marker').getBoundingClientRect();
+    const tab = document.querySelector('.bottom-nav [aria-current="page"]').getBoundingClientRect();
+    return Math.abs(marker.left - tab.left) < 1 && Math.abs(marker.width - tab.width) < 1;
+  })()`);
+  assert.ok(await aligned());
+  for (const target of ['musica', 'downloads', 'videos', 'inicio']) {
+    await evaluate(`document.querySelector('.bottom-nav [data-route="${target}"]').click()`);
+    await until(async () => (await route()) === target, target);
+    await delay(32);
+  }
+  await delay(340);
+  assert.ok(await aligned(), 'marker follows rapid taps');
+  assert.equal(await evaluate('document.querySelector(".screen:not([hidden])").getAnimations().length'), 0);
   await gesture(180);
   assert.equal(await route(), 'inicio');
   await gesture(-30);
@@ -52,6 +66,7 @@ try {
   for (const next of ['musica','videos','downloads','biblioteca']) {
     assert.equal(await gesture(-180), true, next);
     assert.equal(await route(), next);
+    assert.ok(await aligned(), next);
   }
   await gesture(-180);
   assert.equal(await route(), 'biblioteca');
@@ -60,6 +75,8 @@ try {
   await call('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
   assert.equal(await gesture(180), false);
   assert.equal(await route(), 'downloads');
+  assert.ok(await aligned());
+  assert.equal(await evaluate('document.querySelector(".tab-marker").getAnimations().length'), 0);
   console.log('Swipe navigation, limits, cancellation, vertical lock and reduced motion passed');
 } finally {
   await close();

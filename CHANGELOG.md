@@ -1,5 +1,9 @@
 # Slasher changelog
 
+## 4.3.2
+
+Transições mais suaves ao tocar ou deslizar entre abas. O indicador acompanha o dedo, e os controles de vídeo, as capas, as letras, as janelas e as cápsulas ganharam movimentos mais suaves. A interface respeita a opção de reduzir movimento.
+
 ## 4.3.1
 
 Deslize para a esquerda ou para a direita para mudar de aba. O conteúdo e o indicador da barra inferior acompanham o gesto. Arrastos curtos retornam à aba atual. A navegação respeita a preferência de movimento reduzido.

@@ -257,7 +257,7 @@ public final class LyricsPanel {
             else if(line==previous+1&&old!=null)distance=old.getBottom()-anchor;
             boolean smooth=distance!=null&&LyricsFollowMotion.shouldAnimate(reason,listener.playing(),motionAllowed(),previous,line,previousPosition,position,elapsed,distance,target.getHeight());
             if(!smooth){target.setSelectionFromTop(line,anchor);return;}
-            final int[] pixels={0};ValueAnimator animation=ValueAnimator.ofInt(0,distance);animation.setDuration(LyricsFollowMotion.DURATION_MS);animation.setInterpolator(new PathInterpolator(.23f,1f,.32f,1f));
+            final int[] pixels={0};ValueAnimator animation=ValueAnimator.ofInt(0,distance);animation.setDuration(LyricsFollowMotion.DURATION_MS);animation.setInterpolator(new PathInterpolator(.22f,.64f,.24f,1f));
             animation.addUpdateListener(value->{if(scrollAnimator!=value)return;if(closed||paused||editing||touching||!following||list!=target||viewGeneration!=reader||generation!=track||active!=line){cancelFollowMotion();return;}int next=(Integer)value.getAnimatedValue(),delta=next-pixels[0];pixels[0]=next;if(delta!=0)target.scrollListBy(delta);});
             animation.addListener(new AnimatorListenerAdapter(){@Override public void onAnimationEnd(Animator value){if(scrollAnimator==value){scrollAnimator=null;ownedMotion=false;}}});
             scrollAnimator=animation;ownedMotion=true;animation.start();

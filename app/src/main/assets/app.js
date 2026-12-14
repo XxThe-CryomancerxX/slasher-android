@@ -104,7 +104,11 @@
   }
   function toast(message) {
     clearTimeout(toastTimer);
-    $('#toast').textContent = message;
+    const toastView = $('#toast');
+    if (!toastView.hidden && toastView.getAnimations) {
+      toastView.getAnimations().forEach(animation => { animation.currentTime = 0; });
+    }
+    toastView.textContent = message;
     $('#toast').hidden = false;
     toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 5500);
   }

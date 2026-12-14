@@ -1186,7 +1186,7 @@
       html += `
         <div class="bar-row" data-month="${month}">
           <span class="bar-month">${formatMonth(month)}</span>
-          <div class="bar-container"><div class="bar-fill" style="width: 0%"></div></div>
+          <div class="bar-container"><div class="bar-fill"></div></div>
           <span class="bar-value">—</span>
         </div>
       `;
@@ -1216,7 +1216,9 @@
     // For now, use a reasonable scale
     const maxMs = 20 * 60 * 60 * 1000; // 20 hours as reference
     const pct = Math.min(100, (totalMs / maxMs) * 100);
-    if (barFill) barFill.style.width = pct + '%';
+    if (barFill) {
+      barFill.style.transform = 'scaleX(' + pct / 100 + ')';
+    }
   }
 
   function formatMonth(yearMonth) {

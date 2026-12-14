@@ -17,7 +17,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.PathInterpolator;
 import android.text.TextUtils;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -264,9 +264,11 @@ public final class PlayerUi {
         if(heroArtwork!=null&&heroArtwork.bitmap!=bitmap){
             heroArtwork.bitmap=bitmap;heroArtwork.animate().cancel();
             if(bitmap!=null&&heroArtwork.isLaidOut()&&ValueAnimator.areAnimatorsEnabled()){
-                heroArtwork.setAlpha(.68f);
-                heroArtwork.animate().alpha(1f).setDuration(190).setInterpolator(new DecelerateInterpolator()).start();
-            }else heroArtwork.setAlpha(1f);
+                heroArtwork.setAlpha(.72f);
+                heroArtwork.setScaleX(.975f);heroArtwork.setScaleY(.975f);
+                heroArtwork.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(280)
+                        .setInterpolator(new PathInterpolator(.2f,.8f,.2f,1f)).start();
+            }else {heroArtwork.setAlpha(1f);heroArtwork.setScaleX(1f);heroArtwork.setScaleY(1f);}
             heroArtwork.invalidate();
         }
     }
@@ -285,7 +287,18 @@ public final class PlayerUi {
         if(!seeking){seek.setProgress(position);showPosition(position);}seek.setSecondaryProgress((int)(durationMs*(Math.max(0,Math.min(100,bufferPercent))/100d)));}
     public void setPlayback(String description,boolean playing,boolean enabled){
         if(chrome!=null)chrome.setMoving(playing);
-        controlsEnabled=enabled;setTextIfChanged(state,clean(description,playing?"Reproduzindo":"Pausado",150));play.symbol=playing?"pause":"play";play.setContentDescription(playing?"Pausar":"Reproduzir");play.invalidate();play.setEnabled(enabled);backTen.setEnabled(enabled);forwardTen.setEnabled(enabled);speed.setEnabled(enabled);speed.setAlpha(enabled?1f:.38f);seek.setEnabled(enabled&&durationMs>0);if(previous!=null)previous.setEnabled(enabled&&canPrevious);if(next!=null)next.setEnabled(enabled&&canNext);
+        String symbol = playing ? "pause" : "play";
+        if (!symbol.equals(play.symbol)) {
+            play.symbol = symbol;
+            play.invalidate();
+            if (play.isShown() && play.isLaidOut() && ValueAnimator.areAnimatorsEnabled()) {
+                play.animate().cancel();
+                play.setScaleX(.92f); play.setScaleY(.92f);
+                play.animate().scaleX(1f).scaleY(1f).setDuration(200)
+                        .setInterpolator(new PathInterpolator(.2f,.8f,.2f,1f)).start();
+            }
+        }
+        controlsEnabled=enabled;setTextIfChanged(state,clean(description,playing?"Reproduzindo":"Pausado",150));play.setContentDescription(playing?"Pausar":"Reproduzir");play.setEnabled(enabled);backTen.setEnabled(enabled);forwardTen.setEnabled(enabled);speed.setEnabled(enabled);speed.setAlpha(enabled?1f:.38f);seek.setEnabled(enabled&&durationMs>0);if(previous!=null)previous.setEnabled(enabled&&canPrevious);if(next!=null)next.setEnabled(enabled&&canNext);
     }
     public void setNavigation(boolean before,boolean after){canPrevious=before;canNext=after;if(previous!=null)previous.setEnabled(controlsEnabled&&before);if(next!=null)next.setEnabled(controlsEnabled&&after);}
     public void setRepeat(boolean enabled){setRepeatMode(enabled?"one":"off");}
@@ -564,29 +577,39 @@ public final class PlayerUi {
             setWillNotDraw(frost==null);
             addView(header);addView(transport);addView(lower);
         }
+        private boolean shown = true;
+        private final PathInterpolator ease = new PathInterpolator(.2f,.8f,.2f,1f);
         void reveal(boolean visible){
-            if(visible==(getVisibility()==View.VISIBLE))return;
+            if(shown == visible && !pip) return;
+            shown = visible;
             animate().cancel();
-            setVisibility(visible?View.VISIBLE:View.GONE);
-            if(visible&&ValueAnimator.areAnimatorsEnabled()){
-                setAlpha(.58f);
-                animate().alpha(1f).setDuration(160).setInterpolator(new DecelerateInterpolator()).start();
-            }else setAlpha(1f);
-            if(frost!=null)frost.refresh(visible);
+            if(frost != null) frost.refresh(visible);
+            if(pip || !isLaidOut() || !ValueAnimator.areAnimatorsEnabled()){
+                setVisibility(visible ? VISIBLE : GONE);
+                setAlpha(visible ? 1f : 0f);
+                return;
+            }
+            if(visible) setVisibility(VISIBLE);
+            animate().alpha(visible ? 1f : 0f).setDuration(visible ? 205 : 145)
+                    .setInterpolator(ease).withEndAction(() -> {
+                        if(!shown) setVisibility(GONE);
+                    }).start();
         }
         void requestFrame(){if(frost!=null)frost.requestFrame();}
         void setMoving(boolean moving){if(frost!=null)frost.setMoving(moving);}
         void release(){
             animate().cancel();
+            setAlpha(shown ? 1f : 0f);
+            setVisibility(shown ? VISIBLE : GONE);
             if(frost!=null)frost.refresh(false);
         }
         @Override protected void onAttachedToWindow(){
             super.onAttachedToWindow();
-            if(frost!=null)frost.refresh(getVisibility()==View.VISIBLE);
+            if(frost!=null)frost.refresh(shown && getVisibility()==View.VISIBLE);
         }
         @Override protected void onWindowVisibilityChanged(int visibility){
             super.onWindowVisibilityChanged(visibility);
-            if(frost!=null)frost.refresh(visibility==View.VISIBLE&&getVisibility()==View.VISIBLE);
+            if(frost!=null)frost.refresh(shown && visibility==View.VISIBLE&&getVisibility()==View.VISIBLE);
         }
         @Override protected void onDetachedFromWindow(){
             release();
