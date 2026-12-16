@@ -96,7 +96,12 @@ public final class PlaybackEngine {
     };
    }
   };
-  player=new ExoPlayer.Builder(this.context,renderers).setMediaSourceFactory(new DefaultMediaSourceFactory(data)).setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),false).setHandleAudioBecomingNoisy(false).setWakeMode(C.WAKE_MODE_NETWORK).build();
+  ExoPlayer.Builder builder=new ExoPlayer.Builder(this.context,renderers);
+  // Only music starts with a shorter buffer. Keep the recovery thresholds for slow networks.
+  if(musicEqualizer)builder.setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+      .setBufferDurationsMsForStreaming(50000,50000,400,2000)
+      .setBufferDurationsMsForLocalPlayback(1000,50000,150,1000).build());
+  player=builder.setMediaSourceFactory(new DefaultMediaSourceFactory(data)).setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),false).setHandleAudioBecomingNoisy(false).setWakeMode(C.WAKE_MODE_NETWORK).build();
   player.addListener(events);main.post(ticker);
  }
  /** UI-owned facade over a scoped MediaController. It never requests a second audio focus. */

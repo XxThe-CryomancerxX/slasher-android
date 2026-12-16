@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 4.4.1
+
+- O player começa a preparar o áudio online enquanto salva a fila. A música pode começar com menos áudio em memória.
+- A próxima música é preparada antes do fim da atual, sem esperar a capa. A transição padrão dura dois segundos e preserva a duração já escolhida, inclusive zero.
+- Ao tocar em Próxima, o player faz uma transição curta se a faixa já estiver pronta. Caso contrário, suaviza a saída e a entrada do áudio.
+
 ## 4.4
 
 - Ao tocar em uma música na busca, o Slasher prepara até 15 próximas faixas em segundo plano. A posição nos resultados não define a sequência.

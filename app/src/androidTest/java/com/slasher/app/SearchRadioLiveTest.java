@@ -20,7 +20,10 @@ public class SearchRadioLiveTest {
             AtomicReference<MainActivity.Bridge> bridge=new AtomicReference<>();
             rig.activity.onActivity(activity->bridge.set(activity.new Bridge()));
             seed.put("radioCandidates",rows);
+            long tapped=android.os.SystemClock.elapsedRealtime();
             assertTrue(new JSONObject(bridge.get().playOnlineTrack(seed.toString())).getBoolean("ok"));
+            waitForSong(key,false);
+            android.util.Log.i("RadioTest","Tap to playing ms="+(android.os.SystemClock.elapsedRealtime()-tapped));
             waitForSong(key,true);
             QueueStore store=new QueueStore(rig.context,profile);
             JSONArray queue=store.window(store.current().queueId,0,16);
@@ -33,19 +36,24 @@ public class SearchRadioLiveTest {
                 PlaybackTestRig.until(()->PlaybackTestRig.value(()->client.snapshot().optBoolean("connected")),"connected");
                 int duration=PlaybackService.nowPlaying().optInt("duration");
                 assertTrue(duration>2000);
-                PlaybackTestRig.main(()->client.command("seek",Jsons.of("positionMs",duration-1200)));
+                PlaybackTestRig.main(()->client.command("seek",Jsons.of("positionMs",duration-18000)));
                 waitForSong(next,false);
             } finally { PlaybackTestRig.main(client::close); }
         }
     }
+    private boolean overlap;
     private void waitForSong(String key,boolean expanded)throws Exception{
         long end=android.os.SystemClock.elapsedRealtime()+70000;
         while(android.os.SystemClock.elapsedRealtime()<end){
             JSONObject now=PlaybackService.nowPlaying();
+            if(now.optBoolean("crossfadeActive") && now.optBoolean("secondaryPlaying") && !overlap){
+                overlap=true;
+                android.util.Log.i("RadioTest","Both decoders playing");
+            }
             assertTrue(now.optString("error"),now.optString("error").isEmpty());
             if(key.equals(now.optString("currentTrackKey")) && now.optBoolean("playing")
                     && (!expanded || now.optInt("queueTotal")>1))return;
-            Thread.sleep(200);
+            Thread.sleep(50);
         }
         fail("Expected playing track "+key+" expanded="+expanded);
     }

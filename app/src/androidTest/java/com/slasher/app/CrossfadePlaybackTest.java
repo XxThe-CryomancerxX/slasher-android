@@ -7,6 +7,33 @@ public class CrossfadePlaybackTest {
  PlaybackTestRig rig;Object extraClient;
  @Before public void setup(){rig=new PlaybackTestRig();}
  @After public void close(){if(extraClient!=null)PlaybackTestRig.closeClient(extraClient);rig.context.getSharedPreferences("slasher_audio_device_v1",0).edit().clear().commit();rig.close();}
+ @Test public void defaultFadeHonorsExplicitOff(){
+  AudioSettings settings=new AudioSettings(rig.context);
+  rig.context.getSharedPreferences(AudioSettings.PREFERENCES,0).edit().remove("crossfadeSeconds").commit();
+  assertEquals(2,settings.crossfadeSeconds());
+  settings.setCrossfadeSeconds(0);
+  assertEquals(0,new AudioSettings(rig.context).crossfadeSeconds());
+ }
+ @Test public void manualNextStartsSecondTrackWithoutLosingPlayback()throws Exception{
+  String scope=rig.profile("manual-next");
+  JSONArray tracks=new JSONArray();
+  MediaFileStore files=new MediaFileStore(rig.context);
+  for(String id:new String[]{"FadeTrack01","FadeTrack02"}){
+   JSONObject track=Jsons.of("uri","https://www.youtube.com/watch?v="+id,"title",id,"artist","Synthetic audio","durationMs",60000,"mime","audio/mpeg");
+   files.publish(TrackKeys.canonical(track),rig.uri(rig.fixture()),track);
+   tracks.put(track);
+  }
+  new QueueStore(rig.context,scope).replace(tracks,"youtube:FadeTrack01");
+  Object client=extraClient=PlaybackTestRig.client(rig.context,scope);
+  PlaybackTestRig.connect(client);
+  PlaybackTestRig.command(client,"play",new JSONObject());
+  PlaybackTestRig.until(()->PlaybackTestRig.snapshot(client).optBoolean("playing"),"first track");
+  PlaybackTestRig.command(client,"next",new JSONObject());
+  PlaybackTestRig.until(()->{
+   JSONObject now=PlaybackTestRig.snapshot(client);
+   return now.optBoolean("playing") && "youtube:FadeTrack02".equals(now.optString("currentTrackKey"));
+  },"manual next");
+ }
  private void enable()throws Exception{try{Class<?> settings=Class.forName("com.slasher.app.AudioSettings");settings.getMethod("setCrossfadeSeconds",int.class).invoke(settings.getConstructor(android.content.Context.class).newInstance(rig.context),5);}catch(ClassNotFoundException missing){fail("Crossfade audio settings are not implemented");}}
  @Test public void actualOverlapHandsOffOnceAndPauseStopsBothDecoders()throws Exception{
   enable();String scope=rig.profile("crossfade");JSONArray tracks=new JSONArray();MediaFileStore files=new MediaFileStore(rig.context);

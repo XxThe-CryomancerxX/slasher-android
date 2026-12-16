@@ -24,7 +24,7 @@ public final class AudioSettings {
 
     public AudioSettings(Context context) { prefs = context.getSharedPreferences(PREFERENCES, 0); }
 
-    public int crossfadeSeconds() { return Math.max(0, Math.min(10, prefs.getInt("crossfadeSeconds", 0))); }
+    public int crossfadeSeconds() { return Math.max(0, Math.min(10, prefs.getInt("crossfadeSeconds", 2))); }
     public void setCrossfadeSeconds(int value) {
         prefs.edit().putInt("crossfadeSeconds", Math.max(0, Math.min(10, value))).apply();
     }

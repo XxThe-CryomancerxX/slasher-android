@@ -4,6 +4,20 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 /** Catches double credit, early ownership, unsafe overlaps and secondary audio left running. */
 public class CrossfadePolicyTest {
+ @Test public void shortRampUsesAvailableTimeAndKeepsConfiguredDuration()throws Exception{
+  Probe probe=new Probe();
+  CrossfadeCoordinator fade=(CrossfadeCoordinator)create(probe);
+  fade.setDurationSeconds(2);
+  assertFalse(fade.tryStart(1000,true,true,false,false,100));
+  assertTrue(fade.tryStart(1000,true,true,false,false,420));
+  fade.tick(1210,true);
+  assertTrue(probe.switched);
+  assertEquals(1,probe.out*probe.out+probe.in*probe.in,.001);
+  fade.tick(1420,true);
+  assertFalse(fade.active());
+  assertEquals(420,probe.outgoing+probe.incoming);
+  assertEquals(2,fade.durationSeconds());
+ }
  static final class Probe implements InvocationHandler {
   long outgoing,incoming;boolean first=true,second,switched,stopped;float out=1,in;
   public Object invoke(Object p,Method m,Object[] a){switch(m.getName()){case "startIncoming":second=true;break;case "volumes":out=(float)a[0];in=(float)a[1];break;case "handoff":switched=true;break;case "stopSecondary":second=false;stopped=true;break;case "pauseBoth":first=second=false;break;case "credit":if((boolean)a[0])incoming+=(long)a[2];else outgoing+=(long)a[2];break;}return null;}

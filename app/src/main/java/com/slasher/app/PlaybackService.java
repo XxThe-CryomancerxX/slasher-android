@@ -323,15 +323,14 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             streamTask=streamWork.submit(()->{
                 if(!activeSource(generation))return;
                 try{
-                    // Search neighbors become saved metadata only when actually selected for playback.
-                    new MusicRepository(this,capturedScope).registerOnlineTrack(track.json());
+                    MusicStart start=MusicStart.take(this,capturedScope,track.uri);
                     if(!activeSource(generation))return;
-                    JSONObject downloaded=preferredDownload(track.uri);
+                    JSONObject downloaded=start.local;
                     if(downloaded!=null){main.post(()->{if(activeSource(generation)){
                         useDownloadedSource(downloaded,generation);
-                        prepareRadio(track.json(),null,generation);
+                        prepareRadio(track.json(),null,sourceGeneration);
                     }});return;}
-                    OnlineAudioResolver.Result resolved=OnlineAudioResolver.resolve(track.uri);
+                    OnlineAudioResolver.Result resolved=start.online;
                     if(!activeSource(generation))return;
                     main.post(()->{
                         if(!activeSource(generation))return;
@@ -483,15 +482,25 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             if(secondary==null||!engine.wantsPlayback()||!engine.isAudiblePlayback()||!(secondary.isPlaying()||crossfade.switched()&&secondary.getState()==PlaybackEngine.State.ENDED)){cancelFade();}
             else crossfade.tick(SystemClock.elapsedRealtime(),true);
             if(!crossfade.active())updateCached();
-        }else if(audioSettings.crossfadeSeconds()>0&&engine.isPlaying()&&engine.getDuration()>0&&remainingMusicWallMs()<=audioSettings.crossfadeSeconds()*1000+10000){
+        }else if(audioSettings.crossfadeSeconds()>0&&engine.isPlaying()&&engine.getDuration()>0&&remainingMusicWallMs()<=audioSettings.crossfadeSeconds()*1000+20000){
             maybePrepareFade();
             if(!(sleepTimer!=null&&sleepTimer.endOfSong())&&secondary!=null&&secondary.prepared()&&remainingMusicWallMs()<=audioSettings.crossfadeSeconds()*1000&&engine.getDuration()>engine.getPosition()){
-                flushListening();if(listeningClock!=null)listeningClock.resetAnchor(SystemClock.elapsedRealtime(),System.currentTimeMillis(),false,engine.getPosition());
-                long now=SystemClock.elapsedRealtime();fadeWallOffset=System.currentTimeMillis()-now;crossfade.tryStart(now,engine.isAudiblePlayback(),secondary.prepared(),"one".equals(savedQueue.repeatMode),false);updateCached();
+                startBlend(remainingMusicWallMs());
             }
         }
-        main.postDelayed(this,50);
+        main.postDelayed(this,crossfade.active()?16:50);
     }};
+    private boolean startBlend(long availableMs){
+        if(secondary==null || !secondary.prepared() || !engine.isAudiblePlayback()
+                || crossfade.active() || availableMs<200 || "one".equals(savedQueue.repeatMode))return false;
+        flushListening();
+        long now=SystemClock.elapsedRealtime();
+        if(listeningClock!=null)listeningClock.resetAnchor(now,System.currentTimeMillis(),false,engine.getPosition());
+        fadeWallOffset=System.currentTimeMillis()-now;
+        boolean started=crossfade.tryStart(now,true,true,false,false,availableMs);
+        updateCached();
+        return started;
+    }
     private long remainingMusicWallMs(){return Math.max(0,Math.round((engine.getDuration()-engine.getPosition())/(double)engine.getSpeed()));}
     private void maybePrepareFade(){
         if(sleepTimer!=null&&sleepTimer.endOfSong())return;
@@ -501,12 +510,21 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             JSONArray rows=new QueueStore(this,scope).window(before.queueId,index,1);JSONObject row=rows.optJSONObject(0);if(row==null)return;JSONObject metadata=Jsons.copy(row);String key=row.optString("trackKey"),uri=row.optString("uri");JSONObject local=new MediaFileStore(this).preferred(key);java.util.Map<String,String> headers=java.util.Collections.emptyMap();
             String source=local==null?uri:local.optString("uri");
             if(local==null&&OnlineTrack.isOnlineUri(uri)){OnlineAudioResolver.Result resolved=OnlineAudioResolver.resolve(uri);source=resolved.url;headers=resolved.headers;Jsons.put(metadata,"title",resolved.title);Jsons.put(metadata,"artist",resolved.artist);Jsons.put(metadata,"artworkUrl",resolved.artworkUrl);}
-            ArtworkStore.Metadata cover=source.startsWith("content://")?ArtworkStore.read(this,Uri.parse(source)):ArtworkStore.readOnline(this,metadata);
             final String address=source;final java.util.Map<String,String> requestHeaders=headers;
             main.post(()->{if(!sessionActive()||token!=fadeGeneration||!scope.equals(queueScope)||!before.currentEntryId.equals(activeEntryId)||!engine.wantsPlayback())return;preloadTask=null;
-                fadeNext=metadata;fadeNextUri=address;fadeArtwork=cover;secondary=new PlaybackEngine(this,new PlaybackEngine.Listener(){public void onPrepared(int d,int w,int h){}public void onStateChanged(PlaybackEngine.State state){}public void onError(String message){releaseSecondary();}public void onCompletion(){}},false,true);
+                fadeNext=metadata;fadeNextUri=address.startsWith("content://")?address:uri;fadeArtwork=null;secondary=new PlaybackEngine(this,new PlaybackEngine.Listener(){public void onPrepared(int d,int w,int h){}public void onStateChanged(PlaybackEngine.State state){}public void onError(String message){releaseSecondary();}public void onCompletion(){}},false,true);
                 secondary.setEqualizer(audioSettings.equalizerEnabled(),audioSettings.levels());secondary.requirePcm(true);secondary.setLogicalTrack(metadata);secondary.setVolume(0);secondary.setSpeed(engine.getSpeed());
                 if(address.startsWith("content://"))secondary.setSource(Uri.parse(address),0,false);else{secondary.beginResolving(0,false);secondary.setResolvedAudioSource(address,requestHeaders);}
+            });
+            // Artwork must never delay preparing the second decoder.
+            ArtworkStore.Metadata cover=address.startsWith("content://")?ArtworkStore.read(this,Uri.parse(address)):ArtworkStore.readOnline(this,metadata);
+            main.post(()->{
+                if(!sessionActive() || !scope.equals(queueScope))return;
+                if(token==fadeGeneration)fadeArtwork=cover;
+                if(metadata.optString("entryId").equals(activeEntryId)){
+                    int active=sourceGeneration;
+                    work.execute(()->postArtwork(cover,active,!address.startsWith("content://")));
+                }
             });
         }catch(Exception unavailable){main.post(()->{if(token==fadeGeneration)preloadTask=null;});}});
     }
@@ -528,8 +546,9 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private void cancelFade(){boolean wasActive=crossfade!=null&&crossfade.active();if(crossfade!=null)crossfade.cancel();fadeAttemptEntry="";if(wasActive)updateCached();}
     @Override public void onFocusSuspended(){cancelFade();}
     private boolean activeSource(int generation){return !destroyed&&!stopping&&generation==sourceGeneration&&queueScope.equals(AccountStore.scope(this))&&!Thread.currentThread().isInterrupted();}
-    private JSONObject preferredDownload(String uri){
-        String key=TrackKeys.canonical(Jsons.of("uri",uri));MediaFileStore files=new MediaFileStore(this);JSONObject local=files.preferred(key);if(local!=null)return local;JSONObject legacy=new DownloadRepository(this).downloadedAudio(uri);if(legacy!=null){files.publish(key,Uri.parse(legacy.optString("uri")),legacy);return files.preferred(key);}return null;
+    private JSONObject preferredDownload(String uri){return preferredDownload(this,uri);}
+    static JSONObject preferredDownload(Context context,String uri){
+        String key=TrackKeys.canonical(Jsons.of("uri",uri));MediaFileStore files=new MediaFileStore(context);JSONObject local=files.preferred(key);if(local!=null)return local;JSONObject legacy=new DownloadRepository(context).downloadedAudio(uri);if(legacy!=null){files.publish(key,Uri.parse(legacy.optString("uri")),legacy);return files.preferred(key);}return null;
     }
     private void checkDownloadedSource(){
         Track track=current();if(track==null||!track.online||!track.uri.equals(playbackUri)||destroyed||stopping)return;
@@ -574,7 +593,30 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     void pausePlayback(){playbackIntentRevision++;if(crossfade!=null)crossfade.pauseAll();engine.pause();publish(true);}
     public void toggle(){if(engine.isPlaying()||engine.wantsPlayback())pausePlayback();else requestPlay();}
     public void seek(int position){cancelFade();flushListening();engine.seekTo(position);if(listeningClock!=null)listeningClock.resetAnchor(SystemClock.elapsedRealtime(),System.currentTimeMillis(),false,engine.getPosition());publish(false);}
-    public void next(){queueCommand(Jsons.of("action","next"),engine.wantsPlayback(),false);}
+    public void next(){
+        boolean canAdvance=savedQueue.globalIndex+1<savedQueue.total || "all".equals(savedQueue.repeatMode);
+        if(canAdvance && audioSettings.crossfadeSeconds()>0 && engine.isAudiblePlayback() && !crossfade.active()){
+            if(startBlend(Math.min(420,remainingMusicWallMs())))return;
+            // No prepared decoder yet. Soften the cut without waiting for network resolution.
+            cancelFade();
+            int token=fadeGeneration;
+            long started=SystemClock.elapsedRealtime();
+            main.post(new Runnable(){
+                @Override public void run(){
+                    if(token!=fadeGeneration || !sessionActive())return;
+                    float fraction=Math.min(1f,(SystemClock.elapsedRealtime()-started)/120f);
+                    engine.setVolume((float)Math.cos(fraction*Math.PI/2));
+                    if(fraction<1f)main.postDelayed(this,16);
+                    else{
+                        engine.pause();
+                        queueCommand(Jsons.of("action","next"),true,false);
+                    }
+                }
+            });
+            return;
+        }
+        queueCommand(Jsons.of("action","next"),engine.wantsPlayback(),false);
+    }
     public void previous(){if(engine.getPosition()>3000)seek(0);else queueCommand(Jsons.of("action","previous"),engine.wantsPlayback(),false);}
     public void select(int index){if(index>=0&&index<sessionWindow.length())selectEntry(sessionWindow.optJSONObject(index).optString("entryId"),0);}
     public void setSpeed(float speed){engine.setSpeed(speed);queueCommand(Jsons.of("action","speed","speed",speed),engine.wantsPlayback(),false);}
@@ -589,7 +631,27 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         for(Observer observer:new ArrayList<>(observers))observer.onMusicChanged(new Snapshot(this));observers.clear();
         stopForeground(STOP_FOREGROUND_REMOVE);foreground=false;if(notifications!=null)notifications.cancel(NOTIFICATION_ID);stopSelf();
     }
-    @Override public void onPrepared(int duration,int width,int height){pendingOnline=false;releaseResolvingWake();publish(true);}
+    @Override public void onPrepared(int duration,int width,int height){
+        pendingOnline=false;
+        releaseResolvingWake();
+        if(audioSettings.crossfadeSeconds()>0 && engine.wantsPlayback() && !crossfade.active()){
+            int token=fadeGeneration;
+            engine.setVolume(.05f);
+            main.post(new Runnable(){
+                long began;
+                @Override public void run(){
+                    if(!sessionActive() || token!=fadeGeneration || crossfade.active())return;
+                    if(!engine.wantsPlayback()){engine.setVolume(1);return;}
+                    long now=SystemClock.elapsedRealtime();
+                    if(began==0)began=now;
+                    float fraction=Math.min(1f,(now-began)/160f);
+                    engine.setVolume(.05f+.95f*(float)Math.sin(fraction*Math.PI/2));
+                    if(fraction<1f)main.postDelayed(this,16);
+                }
+            });
+        }
+        publish(true);
+    }
     @Override public void onStateChanged(PlaybackEngine.State state){
         if(destroyed||stopping)return;
         sampleListening();
