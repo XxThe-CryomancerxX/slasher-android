@@ -17,6 +17,34 @@ public class QueuePanelTest {
  private final Context context=ApplicationProvider.getApplicationContext();
  private String scope(){String s=UUID.randomUUID().toString().replace("-","");return "google_"+s+s;}
  private JSONArray tracks()throws Exception{return new JSONArray().put(new JSONObject().put("trackKey","youtube:aaaaaaaaaaa").put("title","A")).put(new JSONObject().put("trackKey","youtube:bbbbbbbbbbb").put("title","B")).put(new JSONObject().put("trackKey","youtube:ccccccccccc").put("title","C"));}
+ @Test public void radioKeepsCurrentAndAdvancesToSimilarSong()throws Exception{
+  String profile=scope();
+  QueueStore store=new QueueStore(context,profile);
+  JSONObject seed=OnlineTrack.clean(Jsons.of("url","https://www.youtube.com/watch?v=aaaaaaaaaaa","artist","Sol","title","Dia","durationSeconds",180));
+  JSONArray rows=new JSONArray().put(Jsons.of("url","https://www.youtube.com/watch?v=bbbbbbbbbbb","uploader","Outro","title","Entrevista","durationSeconds",190))
+      .put(Jsons.of("url","https://www.youtube.com/watch?v=ccccccccccc","uploader","Lua","title","Noite","durationSeconds",190));
+  QueueSnapshot first=store.replace(new JSONArray().put(seed),TrackKeys.canonical(seed),false,rows);
+  store.edit(Jsons.of("action","position","positionMs",12000));
+  List<JSONObject> picks=new DiscoveryRepository(context,profile).searchRadio(seed,store.pendingRadio(first.queueId),rows,"test");
+  QueueSnapshot expanded=store.finishRadio(first.queueId,first.currentEntryId,picks);
+  assertEquals(2,expanded.total);
+  assertEquals(first.currentEntryId,expanded.currentEntryId);
+  assertEquals(12000,expanded.positionMs);
+  assertNull(store.finishRadio(first.queueId,first.currentEntryId,picks));
+  assertEquals("youtube:ccccccccccc",store.edit(Jsons.of("action","advance")).currentTrackKey);
+ }
+ @Test public void radioRespectsManualChangesAndQueueReplacement()throws Exception{
+  QueueStore store=new QueueStore(context,scope());
+  JSONArray rows=tracks();
+  QueueSnapshot old=store.replace(new JSONArray().put(rows.get(0)),"youtube:aaaaaaaaaaa",false,rows);
+  List<JSONObject> picks=Collections.singletonList(rows.getJSONObject(2));
+  store.edit(Jsons.of("action","playNext","entry",rows.getJSONObject(1)));
+  assertNull(store.finishRadio(old.queueId,old.currentEntryId,picks));
+  assertEquals(2,store.current().total);
+  store.replace(rows,"youtube:bbbbbbbbbbb");
+  assertNull(store.finishRadio(old.queueId,old.currentEntryId,picks));
+  assertEquals("youtube:bbbbbbbbbbb",store.current().currentTrackKey);
+ }
  private Class<?> controllerType()throws Exception{try{return Class.forName("com.slasher.app.QueuePanel$Controller");}catch(ClassNotFoundException missing){fail("Scoped queue panel controls are not implemented");return null;}}
  @Test public void talkBackMoveActionPreservesCurrentEntryAndPosition()throws Exception{
   String scope=scope();QueueStore store=new QueueStore(context,scope);QueueSnapshot before=store.replace(tracks(),"youtube:aaaaaaaaaaa");store.edit(new JSONObject().put("action","position").put("positionMs",12000));JSONArray rows=store.window(before.queueId,0,50);Object controller=controllerType().getConstructor(Context.class,String.class,Supplier.class).newInstance(context,scope,(Supplier<String>)()->scope);

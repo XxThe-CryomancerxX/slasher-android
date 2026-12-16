@@ -327,7 +327,10 @@ public final class PlaybackService extends MediaLibraryService implements Playba
                     new MusicRepository(this,capturedScope).registerOnlineTrack(track.json());
                     if(!activeSource(generation))return;
                     JSONObject downloaded=preferredDownload(track.uri);
-                    if(downloaded!=null){main.post(()->{if(activeSource(generation))useDownloadedSource(downloaded,generation);});return;}
+                    if(downloaded!=null){main.post(()->{if(activeSource(generation)){
+                        useDownloadedSource(downloaded,generation);
+                        prepareRadio(track.json(),null,generation);
+                    }});return;}
                     OnlineAudioResolver.Result resolved=OnlineAudioResolver.resolve(track.uri);
                     if(!activeSource(generation))return;
                     main.post(()->{
@@ -336,6 +339,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
                         engine.setResolvedAudioSource(resolved.url,resolved.headers);
                         updateQueue();publish(true);
                         final JSONObject reference=track.json();
+                        prepareRadio(reference,resolved,generation);
                         metadataTask=work.submit(()->{
                             if(!activeSource(generation))return;
                             new MusicRepository(this,capturedScope).registerOnlineTrack(reference);
@@ -378,6 +382,46 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             });
         });
         publish(true);
+    }
+
+    // Called after handing the current source to the engine. Never wait for discovery to start audio.
+    private void prepareRadio(JSONObject seed, OnlineAudioResolver.Result source, int generation){
+        if(savedQueue.total!=1)return;
+        String scope=queueScope,id=fullQueueId,entry=activeEntryId;
+        streamWork.execute(()->{
+            try {
+                QueueStore queues=new QueueStore(this,scope);
+                JSONArray search=queues.pendingRadio(id);
+                if(search==null || !activeSource(generation))return;
+                JSONArray related=null;
+                if(source!=null && source.related!=null){
+                    try { related=MediaSearch.results("",source.related,false).optJSONArray("items"); }
+                    catch(Exception ignored){ /* Local and search candidates remain available. */ }
+                }
+                DiscoveryRepository discovery=new DiscoveryRepository(this,scope);
+                java.util.List<JSONObject> picks=discovery.searchRadio(seed,search,related,id);
+                if(picks.isEmpty() && source!=null && activeSource(generation)){
+                    String artist=LyricsLookup.track(seed.optString("title"),seed.optString("artist"),"",0).artist;
+                    if(!artist.isEmpty()){
+                        JSONArray more=MediaSearch.searchYoutube(artist+" official audio").optJSONArray("items");
+                        if(more!=null)for(int i=0;i<more.length();i++)search.put(more.optJSONObject(i));
+                        picks=discovery.searchRadio(seed,search,related,id);
+                    }
+                }
+                final java.util.List<JSONObject> ready=picks;
+                main.post(()->{
+                    if(!activeSource(generation)||!id.equals(fullQueueId)||!entry.equals(activeEntryId))return;
+                    int token=queueEditGeneration;
+                    libraryWork.execute(()->{
+                        if(!activeSource(generation))return;
+                        try {
+                            QueueSnapshot saved=queues.finishRadio(id,entry,ready);
+                            if(saved!=null)postQueue(scope,token,saved,queues.window(id,0,50),false,false);
+                        } catch(RuntimeException unavailable){android.util.Log.w("Slasher","Radio queue unavailable");}
+                    });
+                });
+            } catch(Exception unavailable){android.util.Log.w("Slasher","Radio suggestions unavailable");}
+        });
     }
 
     private Uri resolveLocalTrackUri(Track track, String trackKey) {

@@ -13,6 +13,9 @@ public final class QueueStore {
   return replace(tracks,selectedKey,false);
  }
  QueueSnapshot replace(JSONArray tracks,String selectedKey,boolean playOnce){
+  return replace(tracks,selectedKey,playOnce,null);
+ }
+ QueueSnapshot replace(JSONArray tracks,String selectedKey,boolean playOnce,JSONArray candidates){
   if(tracks==null||tracks.length()>100000)throw new IllegalArgumentException("Fila muito grande.");
   return store.db.runInTransaction(()->{
    QueueSnapshot before=current();if(!before.queueId.isEmpty())dao.clearQueue(before.queueId);String queueId=UUID.randomUUID().toString(),chosen="";int chosenIndex=0;JSONArray baseOrder=new JSONArray();Set<String> entryIds=new HashSet<>();
@@ -24,7 +27,38 @@ public final class QueueStore {
    }
    if(chosen.isEmpty()&&tracks.length()>0){List<QueueRow> first=dao.queuePage(queueId,0,1);chosen=first.get(0).id;chosenIndex=0;}
    JSONObject state=Jsons.of("queueId",queueId,"currentEntryId",chosen,"globalIndex",chosenIndex,"total",tracks.length(),"positionMs",0L,"repeatMode",playOnce?"off":before.repeatMode,"speed",before.speed,"shuffle",false,"revision",before.revision+1);
+   store.setSetting("pendingRadio",candidates==null?"":Jsons.of("queueId",queueId,"items",candidates).toString());
    store.setSetting("queueBaseOrder",baseOrder.toString());save(state);return current();
+  });
+ }
+ JSONArray pendingRadio(String queueId){
+  JSONObject request=Jsons.object(store.setting("pendingRadio",""));
+  return !queueId.isEmpty() && queueId.equals(request.optString("queueId")) ? request.optJSONArray("items") : null;
+ }
+
+ // Late recommendations must never replace a new selection or a hand-edited queue.
+ QueueSnapshot finishRadio(String queueId,String entryId,List<JSONObject> picks){
+  return store.db.runInTransaction(()->{
+   QueueSnapshot before=current();
+   if(!queueId.equals(before.queueId)||!entryId.equals(before.currentEntryId)
+       ||before.total!=1||before.shuffle||pendingRadio(queueId)==null)return null;
+   store.setSetting("pendingRadio","");
+   if(picks.isEmpty())return null;
+   JSONArray order=new JSONArray().put(entryId);
+   for(JSONObject track:picks){
+    String key=TrackKeys.canonical(track);
+    JSONObject metadata=TrackKeys.portable(track);
+    String id=UUID.randomUUID().toString();
+    put(queueId,new QueueEntry(id,key,order.length()*1024L,"",metadata));
+    order.put(id);
+    if(dao.track(key)==null)store.commit("track",key,"upsert",metadata);
+   }
+   JSONObject state=before.json();
+   Jsons.put(state,"total",order.length());
+   Jsons.put(state,"revision",before.revision+1);
+   store.setSetting("queueBaseOrder",order.toString());
+   save(state);
+   return current();
   });
  }
  public JSONArray window(String queueId,int offset,int limit){
@@ -37,6 +71,8 @@ public final class QueueStore {
  }
  public QueueSnapshot edit(JSONObject command){return store.db.runInTransaction(()->{
   QueueSnapshot before=current();JSONObject state=before.json();String action=command.optString("action");if(before.queueId.isEmpty()&&!"clear".equals(action))throw new IllegalArgumentException("A fila está vazia.");
+  if(Arrays.asList("add","playNext","move","moveBy","remove","shuffle","clear").contains(action))
+   store.setSetting("pendingRadio","");
   switch(action){
    case "position":Jsons.put(state,"positionMs",Math.max(0,command.optLong("positionMs")));break;
    case "speed":{double speed=command.optDouble("speed",1);if(!Double.isFinite(speed)||speed<0.25||speed>3)throw new IllegalArgumentException("Velocidade inválida.");Jsons.put(state,"speed",speed);break;}

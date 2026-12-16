@@ -25,6 +25,7 @@ public final class OnlineAudioResolver {
     public static final class Result {
         public final String uri, url, mime, title, artist, album, artworkUrl;
         final JSONArray genreTags;
+        final List<org.schabi.newpipe.extractor.InfoItem> related;
         final String uploaderUrl;
         public final long durationMs;
         public final int bitrate;
@@ -34,6 +35,7 @@ public final class OnlineAudioResolver {
             title = OnlineTrack.text(info.getName(), 300); artist = OnlineTrack.text(info.getUploaderName(), 160);
             uploaderUrl = OnlineTrack.text(info.getUploaderUrl(), 512);
             genreTags = new JSONArray();
+            related = info.getRelatedItems();
             List<String> tags = info.getTags();
             if (tags != null) {
                 for (int i = 0; i < Math.min(tags.size(), 64); i++) genreTags.put(tags.get(i));

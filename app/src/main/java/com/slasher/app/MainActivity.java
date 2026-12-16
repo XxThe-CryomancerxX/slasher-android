@@ -562,7 +562,7 @@ public final class MainActivity extends ComponentActivity {
             }
             // Use the selected track for canonical key, or the context if only one track
             JSONObject canonicalSource=selectedTrack!=null?selectedTrack:context;
-            QueueSnapshot saved=new QueueStore(this,scope).replace(tracks,TrackKeys.canonical(canonicalSource));Jsons.put(context,"queueId",saved.queueId);Jsons.put(context,"currentEntryId",saved.currentEntryId);Jsons.put(context,"globalIndex",saved.globalIndex);Jsons.put(context,"queueTotal",saved.total);
+            QueueSnapshot saved=new QueueStore(this,scope).replace(tracks,TrackKeys.canonical(canonicalSource),false,context.optJSONArray("radioCandidates"));Jsons.put(context,"queueId",saved.queueId);Jsons.put(context,"currentEntryId",saved.currentEntryId);Jsons.put(context,"globalIndex",saved.globalIndex);Jsons.put(context,"queueTotal",saved.total);
         }catch(Exception invalid){error("Não foi possível salvar a fila de reprodução.");return;}
         handler.post(()->{if(!scope.equals(AccountStore.scope(this)))return;try{Intent intent=new Intent(this,PlayerActivity.class).setData(Uri.parse(uri));intent.putExtra("accountScope",scope);intent.putExtra("title",context.optString("title"));intent.putExtra("mime",context.optString("mime"));intent.putExtra("queueId",context.optString("queueId"));intent.putExtra("currentEntryId",context.optString("currentEntryId"));intent.putExtra("queueTotal",context.optInt("queueTotal"));if(context.has("positionMs"))intent.putExtra("position",(int)Math.min(Integer.MAX_VALUE,context.optLong("positionMs")));intent.putExtra("recoveredPositionMs",context.optInt("recoveredPositionMs"));intent.putExtra("autoplay",context.optBoolean("autoplay",true));JSONArray queue=context.optJSONArray("queue");if(queue!=null)intent.putExtra("queue",queue.toString());if("content".equals(Uri.parse(uri).getScheme()))intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(intent);}catch(Exception unavailable){error("Não foi possível abrir o player.");}});}
     private JSONObject onlineRegistration(String raw,String scope){try{if(raw==null||raw.length()>16384)throw new IllegalArgumentException();JSONObject input=new JSONObject(raw);String uri=OnlineTrack.canonicalUri(input.optString("uri",input.optString("url")));String cover=thumbnails.sourceForVideo(uri);if(!cover.isEmpty())DownloadRepository.put(input,"artworkUrl",cover);return new MusicRepository(this,scope).registerOnlineTrack(input);}catch(Exception invalid){JSONObject answer=new JSONObject();DownloadRepository.put(answer,"ok",false);DownloadRepository.put(answer,"error","Não foi possível reconhecer esta música do YouTube.");return answer;}}
@@ -856,8 +856,17 @@ public final class MainActivity extends ComponentActivity {
             try{
                 if(raw==null||raw.length()>128*1024)throw new IllegalArgumentException();
                 JSONObject input=new JSONObject(raw);JSONArray candidates=input.optJSONArray("queue");input.remove("queue");
+                JSONArray radio=input.optJSONArray("radioCandidates");
+                input.remove("radioCandidates");
                 JSONObject answer=onlineRegistration(input.toString(),scope);
-                if(answer.optBoolean("ok")){JSONObject track=answer.optJSONObject("track");if(track!=null)launchPlayer(onlineContext(track,candidates),track.optString("uri"),scope);event("music",null);}
+                if(answer.optBoolean("ok")){JSONObject track=answer.optJSONObject("track");if(track!=null){
+                    JSONObject context=onlineContext(track,candidates);
+                    if(radio!=null && candidates==null){
+                        // Only the selected song goes into the queue. The rest are unranked evidence.
+                        Jsons.put(context,"radioCandidates",onlineContext(track,radio).optJSONArray("queue"));
+                    }
+                    launchPlayer(context,track.optString("uri"),scope);
+                }event("music",null);}
                 return answer.toString();
             }catch(Exception invalid){JSONObject answer=new JSONObject();DownloadRepository.put(answer,"ok",false);DownloadRepository.put(answer,"error","Não foi possível abrir esta fila de músicas.");return answer.toString();}
         }

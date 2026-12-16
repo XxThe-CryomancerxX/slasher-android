@@ -193,6 +193,18 @@ public final class DiscoveryRepository {
         return values;
     }
 
+    List<JSONObject> searchRadio(JSONObject seed, JSONArray search, JSONArray related, String rotation) {
+        Map<String,JSONObject> pool=new LinkedHashMap<>();
+        Set<String> links=new HashSet<>();
+        Set<String> tracks=hidden(TRACK_EXCLUSION), artists=hidden(ARTIST_EXCLUSION);
+        addPage(pool,library.page("favorites","","recent",0,100));
+        addPage(pool,library.page("tracks","","recent",0,160));
+        SearchRadio.collect(pool,related,links);
+        SearchRadio.collect(pool,search,null);
+        addIndexedGenres(pool,tracks,artists,4);
+        return SearchRadio.rank(seed,pool.values(),links,tracks,artists,listening.tasteWeights(),rotation);
+    }
+
     private List<JSONObject> recommend(JSONObject seed, String day, int limit) {
         Map<String, JSONObject> pool = new LinkedHashMap<>();
         Map<String, Double> history = listening.tasteWeights();

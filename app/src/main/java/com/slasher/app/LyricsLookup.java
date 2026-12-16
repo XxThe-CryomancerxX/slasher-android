@@ -13,6 +13,7 @@ import org.json.JSONObject;
 final class LyricsLookup {
     private static final String MEDIA_TAG = "(?:(?:official\\s+)?(?:music\\s+video|video|audio|lyrics?|lyrics?\\s+video)"
             + "|official|v[ií]deo oficial|clipe oficial|[aá]udio oficial|v[ií]deo com letra|letra|letra e m[uú]sica|letra e tradu[çc][ãa]o|official visualizer"
+            + "|official (?:hd|4k) video|letra oficial|visualizer oficial|v[ií]deo letra|legendado|tradu[çc][ãa]o"
             + "|visualizer|official clip|videoclipe oficial|official audio|[aá]udio|hd|4k|1080p|720p)";
     private static final Pattern MEDIA_LABEL = Pattern.compile("(?iu)\\s*[\\[(]" + MEDIA_TAG + "[\\])]\\s*");
     private static final Pattern MEDIA_TRAILER = Pattern.compile("(?iu)\\s*(?:[|–—]|\\s-\\s)\\s*" + MEDIA_TAG + "$");

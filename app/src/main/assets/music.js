@@ -434,7 +434,7 @@
   function playResult(item, queue) {
     if (nowPlaying && nowPlaying.uri === item.url && !nowPlaying.error && !['error', 'loading', 'preparing', 'resolving'].includes(String(nowPlaying.status).toLowerCase())) { const answer = mutate('musicCommand', 'toggle'); if (answer) setTimeout(() => read(), 120); return; }
     const payload = JSON.parse(resultPayload(item));
-    if (Array.isArray(queue) && queue.some(candidate => candidate.url === item.url)) payload.queue = queue.map(resultTrack);
+    if (Array.isArray(queue) && queue.some(candidate => candidate.url === item.url)) payload.radioCandidates = queue.map(resultTrack);
     const answer = mutate('playOnlineTrack', JSON.stringify(payload)); if (answer) { ui.toast('Preparando música…'); setTimeout(() => read(), 120); }
   }
   function saveResult(item) {

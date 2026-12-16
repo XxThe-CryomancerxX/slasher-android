@@ -1,5 +1,12 @@
 # Slasher changelog
 
+## 4.4
+
+- Ao tocar em uma música na busca, o Slasher prepara até 15 próximas faixas em segundo plano. A posição nos resultados não define a sequência.
+- A seleção combina sugestões da faixa, gênero, favoritos, histórico de escuta e variedade de artistas. Filtra versões repetidas e respeita músicas e artistas ocultos.
+- Escolhas manuais têm prioridade. Se não houver opções compatíveis, a reprodução termina sem acrescentar resultados aleatórios.
+- A busca de letras reconhece mais rótulos de vídeos e traduções.
+
 ## 4.3.5
 
 - A ilha do player de música agora fica abaixo da barra de status e do recorte da câmera, com uma margem extra de 10 dp.
