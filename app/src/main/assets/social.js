@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const native = window.SlasherNative;
   const ui = window.SlasherUI;
-  const presets = { bolt: 'ϟ', wave: '≈', star: '✦', headphones: '♫', moon: '☾' };
+  const presets = { bolt: 'ϟ', wave: '≈', star: '✦', headphones: '♫', moon: '☾' }; // taste-skill-ignore: Existing user-selected avatar glyphs.
   const active = () => location.hash === '#perfil';
   const node = (tag, text = '', cls = '') => {
     const el = document.createElement(tag);
@@ -41,6 +41,29 @@
     b.addEventListener('click', callback);
     return b;
   }
+  // Leave both columns visible together on large screens. On a phone, changing
+  // the active section keeps unsaved fields and the selected mix intact.
+  const sections = $('social-content');
+  const switcher = node('div', '', 'social-switcher');
+  switcher.setAttribute('role', 'group');
+  switcher.setAttribute('aria-label', 'Seções do perfil');
+  const friendTotal = node('span', '0', 'social-total num');
+  const friendsButton = button('Amigos', () => selectSection('friends'));
+  friendsButton.setAttribute('aria-controls', 'social-friend-panel social-listening');
+  $('social-friends-title').closest('section').id = 'social-friend-panel';
+  friendsButton.append(friendTotal);
+  const editButton = button('Editar perfil', () => selectSection('edit'));
+  editButton.setAttribute('aria-controls', 'social-edit-panel');
+  $('social-edit-title').closest('section').id = 'social-edit-panel';
+  switcher.append(friendsButton, editButton);
+  sections.prepend(switcher);
+  function selectSection(name) {
+    sections.dataset.section = name;
+    friendsButton.setAttribute('aria-pressed', String(name === 'friends'));
+    editButton.setAttribute('aria-pressed', String(name === 'edit'));
+  }
+  selectSection('friends');
+
   function busy(value) {
     $('screen-perfil').setAttribute('aria-busy', String(value));
     for (const el of $('social-content').querySelectorAll('button, select, input')) el.disabled = value;
@@ -80,8 +103,24 @@
       identity.append(node('strong', title(person)));
       if (person.displayName && person.displayName !== person.username) identity.append(node('small', handle(person)));
       const controls = node('span', '', 'social-row-actions');
-      controls.append(...rowActions(person));
+      const [primary, ...secondary] = rowActions(person);
+      primary.setAttribute('aria-label', primary.textContent + ' · ' + title(person));
+      controls.append(primary);
       row.append(mark, identity, controls);
+      if (secondary.length) {
+        const more = node('span', '', 'social-person-more');
+        more.append(...secondary);
+        more.hidden = true;
+        const toggle = button('•••', () => {
+          more.hidden = !more.hidden;
+          toggle.setAttribute('aria-expanded', String(!more.hidden));
+        });
+        toggle.className = 'social-more';
+        toggle.setAttribute('aria-label', 'Outras ações para ' + title(person));
+        toggle.setAttribute('aria-expanded', 'false');
+        controls.append(toggle);
+        row.append(more);
+      }
       return row;
     });
     $(id).replaceChildren(...(rows.length ? rows : [node('li', empty, 'meta social-empty')]));
@@ -111,6 +150,7 @@
     }
     const safe = key => Array.isArray(data[key]) ? data[key] : [];
     const friends = safe('friends');
+    friendTotal.textContent = String(friends.length);
     friendRows('social-friends', friends, friend => [
       button('Mais ouvidas', () => openTaste(friend)),
       button('Remover', () => action('remove', friend, 'Amizade removida.')),
@@ -156,6 +196,7 @@
     const next = actualAccount();
     if (next.scope !== account?.scope) {
       overview = null;
+      selectSection('friends');
       pending = null;
       dirty = false;
       resetTaste();
@@ -172,6 +213,7 @@
     }
     account = next;
     const person = next.user;
+    $('social-avatar').closest('.social-hero').hidden = !person?.username;
     if (!person?.username) {
       message('Entre com a Conta Slasher para abrir seu perfil.');
       return;

@@ -36,6 +36,26 @@ public class SearchRadioTest {
                 song(8,"Sol - Mar (Extended Version) [Official Lyric Video]","Sol","pop"),
                 song(9,"Cowboy montage","Sol","pop"),Jsons.put(familiar,"durationMs",3600000)).isEmpty());
     }
+    @Test public void avoidsNamedRemixesAndReissuesOfSearchSelection(){
+        assertTrue(rank(song(10,"Mar (DJ Lua Remix)","Sol","pop"),
+                song(11,"Mar [2025 Remaster]","Sol","pop"),
+                song(12,"Mar - 2025 Remastered","Sol","pop"),
+                song(13,"Mar (Versão Acústica)","Sol","pop"),
+                song(14,"Mar (Instrumental)","Sol","pop")).isEmpty());
+    }
+    @Test public void playsOneVersionPerSongAndKeepsDistinctTitles(){
+        JSONObject reissue=song(15,"Noite (2024 Remaster)","Lua","pop");
+        JSONObject remix=song(16,"Noite [DJ Lua Remix]","Lua","pop");
+        JSONObject separate=song(17,"Noite (Parte II)","Lua","pop");
+        List<JSONObject> picks=rank(alternative,reissue,remix,separate);
+        assertEquals(2,picks.size());
+        assertTrue(picks.contains(separate));
+    }
+    @Test public void aRemixSeedAlsoSkipsTheOriginal(){
+        JSONObject remix=song(18,"Noite (Duo Solar Remix)","Lua","pop");
+        assertEquals(List.of(familiar),SearchRadio.rank(remix,List.of(alternative,familiar),Set.of(),
+                Set.of(),Set.of(),Map.of(),"test"));
+    }
     @Test public void respectsHiddenArtistsAndTracks(){
         assertTrue(SearchRadio.rank(seed,List.of(alternative,familiar),Set.of(),
                 Set.of(alternative.optString("trackKey")),Set.of("name:sol"),Map.of(),"test").isEmpty());

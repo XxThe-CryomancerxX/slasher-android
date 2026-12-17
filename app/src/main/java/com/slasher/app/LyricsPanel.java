@@ -7,12 +7,10 @@ import android.app.Dialog;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -59,6 +57,7 @@ public final class LyricsPanel {
     private float textScale=1;private boolean expanded;private int presentationVersion;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final Appearance palette;
     private final int ground,ink,muted,surface,accent,onAccent;
     private final boolean dark;
     private final Typeface normal,display;
@@ -89,7 +88,7 @@ public final class LyricsPanel {
         this.activity=activity;this.listener=listener;accountScope=AccountStore.scope(activity);
         this.dark=dark;
         touchSlop=ViewConfiguration.get(activity).getScaledTouchSlop();
-        Appearance palette=new Appearance(dark,new DownloadRepository(activity).settings().optString("accent"));
+        palette=Appearance.get(activity,dark);
         ground=palette.background;ink=palette.text;muted=palette.muted;
         surface=palette.raised;accent=palette.accent;onAccent=palette.onAccent;
         normal=Appearance.interfaceTypeface(activity);display=Appearance.displayTypeface(activity);
@@ -99,10 +98,18 @@ public final class LyricsPanel {
         if(closed)return;if(!accountScope.equals(AccountStore.scope(activity))){close();return;}if(isShowing())return;
         dialog=new Dialog(activity);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         root=new LinearLayout(activity);root.setId(R.id.lyrics_root);root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16),dp(6),dp(16),dp(8));root.setBackgroundColor(ground);
+        root.setPadding(dp(16),dp(6),dp(16),dp(8));
+        root.setBackgroundColor(palette.reducedTransparency?ground:PlaybackDesign.alpha(ground,241));
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
+            androidx.core.graphics.Insets safe=insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(dp(16)+safe.left,dp(6)+safe.top,dp(16)+safe.right,dp(8)+safe.bottom);
+            return insets;
+        });
         dialog.setContentView(root);dialog.setOnDismissListener(d->{viewGeneration++;main.removeCallbacks(pulse);cancelFollowMotion();if(confirmation!=null)confirmation.dismiss();});
         select(snapshot());buildReader();dialog.show();Window window=dialog.getWindow();
-        if(window!=null){window.setBackgroundDrawable(new ColorDrawable(ground));window.setLayout(-1,-1);window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);window.setStatusBarColor(ground);window.setNavigationBarColor(ground);if(!dark)window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+        if(window!=null){window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));window.setLayout(-1,-1);window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);window.setStatusBarColor(ground);window.setNavigationBarColor(ground);if(!dark)window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+        PlaybackDesign.reveal(root);
         main.post(pulse);
     }
     public void onHostPause(){paused=true;main.removeCallbacks(pulse);cancelFollowMotion();samplePosition=-1;snapNext=true;}
@@ -147,20 +154,20 @@ public final class LyricsPanel {
     }
     private void textOptions(){
         if(closed||!isShowing()||!accountScope.equals(AccountStore.scope(activity)))return;LinearLayout fields=new LinearLayout(activity);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),dp(12),dp(20),dp(12));
-        TextView value=text(Math.round(textScale*100)+"%",18,ink);fields.addView(value);SeekBar size=new SeekBar(activity);size.setMax(120);size.setProgress(Math.round(textScale*100)-80);size.setMinimumHeight(dp(48));size.setContentDescription("Tamanho das letras, de 80% a 200%");fields.addView(size);
+        TextView value=text(Math.round(textScale*100)+"%",18,ink);fields.addView(value);SeekBar size=new SeekBar(activity);PlaybackDesign.slider(size,accent,ink);size.setMax(120);size.setProgress(Math.round(textScale*100)-80);size.setMinimumHeight(dp(48));size.setContentDescription("Tamanho das letras, de 80% a 200%");fields.addView(size);
         size.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar view,int progress,boolean user){value.setText((progress+80)+"%");}public void onStartTrackingTouch(SeekBar view){}public void onStopTrackingTouch(SeekBar view){}});
         Switch reading=new Switch(activity);reading.setText("Leitura expandida");reading.setTextColor(ink);reading.setTextSize(16);reading.setMinimumHeight(dp(48));reading.setChecked(expanded);fields.addView(reading);TextView explanation=text("O tamanho também respeita a fonte do Android. A leitura expandida oferece mais espaço para a letra.",14,muted);fields.addView(explanation);
         ScrollView scroll=new ScrollView(activity);scroll.addView(fields);AlertDialog options=new AlertDialog.Builder(activity,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("Texto das letras").setView(scroll).setPositiveButton("Aplicar",(d,w)->{
             if(!accountScope.equals(AccountStore.scope(activity)))return;final float scale=(size.getProgress()+80)/100f;final boolean full=reading.isChecked();presentationVersion++;textScale=scale;expanded=full;rebuildReaderPreservingAnchor();
             worker.execute(()->{try{LyricsSettings settings=new LyricsSettings(activity);settings.setTextScale(accountScope,scale);settings.setExpanded(accountScope,full);main.post(()->{if(!closed)lastRead=0;});}catch(Exception failed){main.post(()->{if(!closed){toast("Não foi possível salvar o texto das letras.");lastRead=0;}});}});
-        }).setNegativeButton("Cancelar",null).create();confirmation=options;options.setOnDismissListener(d->{if(confirmation==options)confirmation=null;});options.show();
+        }).setNegativeButton("Cancelar",null).create();confirmation=options;options.setOnDismissListener(d->{if(confirmation==options)confirmation=null;});PlaybackDesign.show(activity,options,palette);
     }
     private void buildReader(){
         cancelFollowMotion();viewGeneration++;editing=false;root.removeAllViews();
         LinearLayout header=row();LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);
-        TextView label=text("Letras",18,ink);heading.addView(label,new LinearLayout.LayoutParams(-1,-2));
-        title=text(listener.title(),12,muted);title.setId(R.id.lyrics_title);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));
-        header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));TextView close=button(R.id.lyrics_close,"×",()->dialog.dismiss());close.setTextSize(26);close.setContentDescription("Fechar letras");header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setMinimumHeight(dp(52));root.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        TextView label=text("Letras",23,ink);PlaybackDesign.heading(label);heading.addView(label,new LinearLayout.LayoutParams(-1,-2));
+        title=text(listener.title(),13,muted);title.setId(R.id.lyrics_title);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));
+        header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));TextView close=button(R.id.lyrics_close,"×",()->dialog.dismiss());close.setTextSize(24);close.setBackground(PlaybackDesign.ripple(activity,surface,ink,24));close.setContentDescription("Fechar letras");header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setMinimumHeight(dp(52));root.addView(header,new LinearLayout.LayoutParams(-1,-2));
         status=text("Lendo letra…",12,muted);status.setId(R.id.lyrics_status);status.setMaxLines(2);status.setPadding(0,dp(3),0,dp(3));status.setVisibility(expanded?View.GONE:View.VISIBLE);root.addView(status,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout actions=row();if(!expanded){weight(actions,button(R.id.lyrics_search,"Buscar",this::search));weight(actions,button(R.id.lyrics_edit,"Editar",this::edit));}follow=button(R.id.lyrics_follow,"Seguir",()->{following=true;snapNext=false;updateFollowing();highlight(LyricsFollowMotion.Reason.FOLLOW);});weight(actions,follow);TextView textOptions=button(R.id.lyrics_text_size,"Texto",this::textOptions);textOptions.setContentDescription("Tamanho do texto e leitura expandida");weight(actions,textOptions);root.addView(actions,new LinearLayout.LayoutParams(-1,-2));
         FrameLayout body=new FrameLayout(activity);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
@@ -181,7 +188,7 @@ public final class LyricsPanel {
         ScrollView plainScroll=new ScrollView(activity);plainScroll.setFillViewport(false);plain=text("",20,ink);plain.setTextSize(20*textScale);plain.setId(R.id.lyrics_plain);plain.setTextIsSelectable(true);plain.setLineSpacing(dp(7),1f);plain.setPadding(dp(8),dp(16),dp(8),dp(24));plainScroll.addView(plain,new ScrollView.LayoutParams(-1,-2));body.addView(plainScroll,new FrameLayout.LayoutParams(-1,-1));plainScroll.setTag("plain");
         notice=text("Lendo letra…",16,muted);notice.setGravity(Gravity.CENTER);notice.setPadding(dp(20),dp(20),dp(20),dp(20));body.addView(notice,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout adjustment=row();minus=button(R.id.lyrics_offset_minus,"−0,5 s",()->offset(-500,false));minus.setContentDescription("Adiantar letras em meio segundo");plus=button(R.id.lyrics_offset_plus,"+0,5 s",()->offset(500,false));plus.setContentDescription("Atrasar letras em meio segundo");reset=button(R.id.lyrics_offset_reset,"Zerar",()->offset(0,true));offsetValue=text("0,0 s",12,muted);offsetValue.setId(R.id.lyrics_offset_value);offsetValue.setGravity(Gravity.CENTER);weight(adjustment,minus);weight(adjustment,offsetValue);weight(adjustment,plus);weight(adjustment,reset);offsetRow=adjustment;root.addView(adjustment,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout transport=row();weight(transport,button(R.id.lyrics_previous,"Anterior",listener::previous));play=button(R.id.lyrics_play_pause,listener.playing()?"Pausar":"Ouvir",listener::toggle);play.setBackground(background(surface));weight(transport,play);weight(transport,button(R.id.lyrics_next,"Próxima",listener::next));transport.setVisibility(expanded?View.GONE:View.VISIBLE);root.addView(transport,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout transport=row();weight(transport,button(R.id.lyrics_previous,"Anterior",listener::previous));play=button(R.id.lyrics_play_pause,listener.playing()?"Pausar":"Ouvir",listener::toggle);play.setTextColor(ground);play.setBackground(PlaybackDesign.ripple(activity,ink,ground,24));weight(transport,play);weight(transport,button(R.id.lyrics_next,"Próxima",listener::next));transport.setVisibility(expanded?View.GONE:View.VISIBLE);root.addView(transport,new LinearLayout.LayoutParams(-1,-2));
         renderedDocument=null;active=-1;samplePosition=-1;snapNext=true;render();
     }
     private void render(){
@@ -216,7 +223,7 @@ public final class LyricsPanel {
     }
     private static void setTextIfChanged(TextView view,CharSequence value){if(!TextUtils.equals(view.getText(),value))view.setText(value);}
     private static void setDescriptionIfChanged(View view,CharSequence value){if(!TextUtils.equals(view.getContentDescription(),value))view.setContentDescription(value);}
-    private void updateFollowing(){if(follow==null)return;setTextIfChanged(follow,"Seguir");if(follow.isSelected()!=following){follow.setSelected(following);follow.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33888888),background(following?surface:Color.TRANSPARENT),background(Color.WHITE)));}follow.setTextColor(following?ink:muted);setDescriptionIfChanged(follow,following?"Acompanhando a linha atual":"Acompanhar a linha atual");}
+    private void updateFollowing(){if(follow==null)return;setTextIfChanged(follow,"Seguir");if(follow.isSelected()!=following){follow.setSelected(following);follow.setBackground(PlaybackDesign.ripple(activity,following?surface:Color.TRANSPARENT,ink,24));}follow.setTextColor(following?ink:muted);setDescriptionIfChanged(follow,following?"Acompanhando a linha atual":"Acompanhar a linha atual");}
     private void stopFollowing(){cancelFollowMotion();if(following){following=false;updateFollowing();}}
     private void cancelFollowMotion(){
         if(postedList!=null&&alignTask!=null)postedList.removeCallbacks(alignTask);postedList=null;alignTask=null;
@@ -266,7 +273,7 @@ public final class LyricsPanel {
     }
     private final class LineTag {
         int position=-1,state=-1;
-        final android.graphics.drawable.Drawable selected=background(surface),idle=new ColorDrawable(Color.TRANSPARENT);
+        final android.graphics.drawable.Drawable selected=background(palette.reducedTransparency?surface:PlaybackDesign.alpha(ink,14)),idle=new ColorDrawable(Color.TRANSPARENT);
     }
     private final class Lines extends BaseAdapter{
         @Override public int getCount(){return document==null?0:document.lines.size();}
@@ -274,11 +281,34 @@ public final class LyricsPanel {
         @Override public long getItemId(int position){return position;}
         @Override public View getView(int position,View recycled,ViewGroup parent){
             TextView line;if(recycled instanceof TextView&&recycled.getTag() instanceof LineTag)line=(TextView)recycled;
-            else{line=text("",22,muted);line.setId(R.id.lyrics_line);line.setMinHeight(dp(48));line.setPadding(dp(12),dp(12),dp(12),dp(12));line.setLineSpacing(dp(5),1f);line.setFocusable(false);line.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);line.setTag(new LineTag());}
+            else{line=text("",22,muted);line.setTypeface(display);line.setLetterSpacing(-.012f);line.setId(R.id.lyrics_line);line.setMinHeight(dp(48));line.setPadding(dp(12),dp(12),dp(12),dp(12));line.setLineSpacing(dp(5),1f);line.setFocusable(false);line.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);line.setTag(new LineTag());}
             bind(line,position);return line;
         }
-        void bind(TextView view,int position){if(document==null||position<0||position>=document.lines.size())return;((LineTag)view.getTag()).position=position;view.setTextSize(22*textScale);String words=document.lines.get(position).text;setTextIfChanged(view,words.isEmpty()?"…":words);style(view,position);}
-        void style(TextView view,int position){if(document==null||position<0||position>=document.lines.size())return;LineTag tag=(LineTag)view.getTag();boolean current=position==active;int state=current?1:0;if(tag.state!=state){tag.state=state;view.setTextColor(current?ink:muted);view.setBackground(current?tag.selected:tag.idle);view.setSelected(current);}describe(view,position);}
+        void bind(TextView view,int position){if(document==null||position<0||position>=document.lines.size())return;LineTag tag=(LineTag)view.getTag();
+            if(tag.position!=position){
+                view.animate().cancel();
+                view.setAlpha(1f);
+                tag.position=position;
+                tag.state=-1;
+            }
+            view.setTextSize(22*textScale);String words=document.lines.get(position).text;setTextIfChanged(view,words.isEmpty()?"…":words);style(view,position);}
+        void style(TextView view,int position){
+            if(document==null||position<0||position>=document.lines.size())return;
+            LineTag tag=(LineTag)view.getTag();
+            boolean current=position==active;
+            int state=current?1:0;
+            if(tag.state!=state){
+                boolean animate=current&&tag.state==0&&view.isLaidOut()&&motionAllowed();
+                tag.state=state;
+                view.animate().cancel();
+                view.setTextColor(current?accent:muted);
+                view.setBackground(current?tag.selected:tag.idle);
+                view.setSelected(current);
+                view.setAlpha(animate?.72f:1f);
+                if(animate)view.animate().alpha(1f).setDuration(180).setInterpolator(PlaybackDesign.EASE).start();
+            }
+            describe(view,position);
+        }
         void describe(TextView view,int position){if(document==null||position<0||position>=document.lines.size())return;LyricsDocument.Line line=document.lines.get(position);setDescriptionIfChanged(view,(position==active?"Verso atual. ":"")+"Reproduzir a partir de "+clock(Math.max(0,line.timeMs+document.offsetMs))+". "+(line.text.isEmpty()?"Intervalo sem letra":line.text));}
     }
     private void offset(int delta,boolean zero){
@@ -296,9 +326,10 @@ public final class LyricsPanel {
         if(!original.isEmpty())weight(actions,button(R.id.lyrics_remove,"Remover",()->{
             confirmation=new AlertDialog.Builder(activity).setTitle("Remover letra salva?").setMessage("A música será preservada. Você poderá buscar ou adicionar outra letra.").setNegativeButton("Cancelar",null).setPositiveButton("Remover",(d,w)->{
                 worker.execute(()->{JSONObject result=LyricsRepository.clear(activity,target.scope,target.uri);main.post(()->{if(closed||form!=viewGeneration)return;if(result.optBoolean("ok")){reader();lastRead=0;}else input.setError(result.optString("error","Não foi possível remover a letra."));});});
-            }).show();
+            }).create();
+            PlaybackDesign.show(activity,confirmation,palette);
         }));
-        TextView save=button(R.id.lyrics_save,"Salvar",()->{});save.setBackground(background(surface));save.setOnClickListener(v->{String value=input.getText().toString();if(value.trim().isEmpty()){input.setError("Adicione a letra ou use Remover para apagar a letra salva.");return;}save.setEnabled(false);worker.execute(()->{JSONObject result=LyricsRepository.saveManual(activity,target.scope,target.uri,value);main.post(()->{if(closed||form!=viewGeneration)return;if(result.optBoolean("ok")){hideKeyboard(input);reader();lastRead=0;toast("Letra salva para “"+target.title+"”.");}else{save.setEnabled(true);input.setError(result.optString("error","Não foi possível salvar a letra."));}});});});weight(actions,save);root.addView(actions,new LinearLayout.LayoutParams(-1,dp(52)));
+        TextView save=button(R.id.lyrics_save,"Salvar",()->{});save.setTextColor(ground);save.setBackground(PlaybackDesign.ripple(activity,ink,ground,24));save.setOnClickListener(v->{String value=input.getText().toString();if(value.trim().isEmpty()){input.setError("Adicione a letra ou use Remover para apagar a letra salva.");return;}save.setEnabled(false);worker.execute(()->{JSONObject result=LyricsRepository.saveManual(activity,target.scope,target.uri,value);main.post(()->{if(closed||form!=viewGeneration)return;if(result.optBoolean("ok")){hideKeyboard(input);reader();lastRead=0;toast("Letra salva para “"+target.title+"”.");}else{save.setEnabled(true);input.setError(result.optString("error","Não foi possível salvar a letra."));}});});});weight(actions,save);root.addView(actions,new LinearLayout.LayoutParams(-1,dp(52)));
     }
     private void search(){
         if(closed||!accountScope.equals(AccountStore.scope(activity))){close();return;}
@@ -329,13 +360,13 @@ public final class LyricsPanel {
             });
         });
     }
-    private void formHeader(String name,String song){LinearLayout header=row();LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);TextView title=text(name,18,ink);title.setTypeface(display);copy.addView(title,new LinearLayout.LayoutParams(-1,-2));TextView sub=text(song,12,muted);sub.setMaxLines(1);sub.setEllipsize(TextUtils.TruncateAt.END);copy.addView(sub,new LinearLayout.LayoutParams(-1,-2));header.addView(copy,new LinearLayout.LayoutParams(-1,-2));root.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));}
+    private void formHeader(String name,String song){LinearLayout header=row();LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);TextView title=text(name,21,ink);PlaybackDesign.heading(title);copy.addView(title,new LinearLayout.LayoutParams(-1,-2));TextView sub=text(song,12,muted);sub.setMaxLines(1);sub.setEllipsize(TextUtils.TruncateAt.END);copy.addView(sub,new LinearLayout.LayoutParams(-1,-2));header.addView(copy,new LinearLayout.LayoutParams(-1,-2));root.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));}
     private EditText field(LinearLayout parent,int id,String label,String value){TextView name=text(label,13,muted);name.setLabelFor(id);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(18);parent.addView(name,lp);EditText input=new EditText(activity);input.setId(id);input.setTextSize(16);input.setTextColor(ink);input.setHintTextColor(muted);input.setTypeface(normal);input.setSingleLine(true);input.setText(value);input.setSelectAllOnFocus(true);input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(300)});input.setBackground(background(surface));input.setPadding(dp(12),dp(8),dp(12),dp(8));LinearLayout.LayoutParams field=new LinearLayout.LayoutParams(-1,dp(48));field.topMargin=dp(8);parent.addView(input,field);return input;}
     private void reader(){hideKeyboard(root);buildReader();lastRead=0;}
     private void hideKeyboard(View view){android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)activity.getSystemService(Activity.INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(view.getWindowToken(),0);}
     private LinearLayout row(){LinearLayout view=new LinearLayout(activity);view.setGravity(Gravity.CENTER_VERTICAL);return view;}
     private TextView text(String value,int size,int color){TextView view=new TextView(activity);view.setText(value);view.setTextColor(color);view.setTypeface(normal);view.setTextSize(size);view.setIncludeFontPadding(false);view.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);return view;}
-    private TextView button(int id,String label,Runnable click){android.widget.Button view=new android.widget.Button(activity,null,0);view.setAllCaps(false);view.setText(label);view.setTextColor(ink);view.setTypeface(normal);view.setTextSize(12);view.setIncludeFontPadding(false);view.setId(id);view.setGravity(Gravity.CENTER);view.setMinHeight(dp(48));view.setMinWidth(dp(48));view.setPadding(dp(4),0,dp(4),0);view.setMaxLines(2);view.setEllipsize(TextUtils.TruncateAt.END);view.setFocusable(true);view.setClickable(true);view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33888888),new ColorDrawable(Color.TRANSPARENT),background(Color.WHITE)));view.setOnClickListener(v->click.run());return view;}
+    private TextView button(int id,String label,Runnable click){android.widget.Button view=new android.widget.Button(activity,null,0);view.setAllCaps(false);view.setText(label);view.setTextColor(ink);view.setTypeface(normal);view.setTextSize(13);view.setIncludeFontPadding(false);view.setId(id);view.setGravity(Gravity.CENTER);view.setMinHeight(dp(48));view.setMinWidth(dp(48));view.setPadding(dp(4),0,dp(4),0);view.setMaxLines(2);view.setEllipsize(TextUtils.TruncateAt.END);view.setFocusable(true);view.setClickable(true);view.setBackground(PlaybackDesign.ripple(activity,Color.TRANSPARENT,ink,24));PlaybackDesign.press(view);view.setOnClickListener(v->click.run());return view;}
     private GradientDrawable background(int color){GradientDrawable value=new GradientDrawable();value.setColor(color);value.setCornerRadius(dp(12));return value;}
     private void weight(LinearLayout row,View view){row.addView(view,new LinearLayout.LayoutParams(0,-2,1));}
     private int dp(float value){return Math.round(value*activity.getResources().getDisplayMetrics().density);}

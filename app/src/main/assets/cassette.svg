@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 150">
+  <defs>
+    <g id="reel" fill="none" stroke="#dedede">
+      <circle r="15" stroke-width="4"/>
+      <circle r="10" stroke-width="7" stroke-dasharray="4 6.472"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="230" height="146" rx="12" fill="#ddd" stroke="#b5b5b5" stroke-width="4"/>
+  <rect x="9" y="9" width="216" height="103" rx="6" fill="#f1f1ef"/>
+  <path fill="#26272a" d="M9 43h216v62H9z"/>
+  <path fill="#191a1a" d="M26 18h6l-7 17h-6zm12 0h5l-7 17h-5z"/>
+  <path stroke="#666" d="M50 25h148M50 34h148"/>
+  <path stroke="#222" stroke-width="3" fill="none" d="m205 34 6-16 6 16m-10-6h8"/>
+  <rect x="24" y="51" width="186" height="46" rx="23" fill="#0d0d0f" stroke="#585858" stroke-width="2"/>
+  <use href="#reel" x="49" y="74"/><use href="#reel" x="185" y="74"/>
+  <rect x="83" y="60" width="68" height="28" rx="4" fill="#aaa"/>
+  <path fill="#333" d="M83 60h20q5 14 0 28H83zm68 0h-8q-5 14 0 28h8Z"/>
+  <path stroke="#eee" stroke-width="2" d="M111 65v4m6-4v7m6-7v4m6-4v4"/>
+  <path fill="#aaa" d="m37 147 8-26q1-4 6-4h132q5 0 6 4l8 26z"/>
+  <g fill="#444"><circle cx="68" cy="135" r="6"/><circle cx="166" cy="135" r="6"/>
+    <circle cx="92" cy="131" r="4"/><circle cx="142" cy="131" r="4"/></g>
+</svg>

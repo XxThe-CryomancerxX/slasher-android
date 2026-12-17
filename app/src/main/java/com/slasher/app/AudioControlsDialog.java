@@ -4,12 +4,10 @@ package com.slasher.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -69,7 +67,14 @@ final class AudioControlsDialog {
 
         enabled.setText("Equalizador");
         enabled.setTextSize(18);
-        enabled.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        PlaybackDesign.heading(enabled);
+        enabled.setTextColor(palette.text);
+        enabled.setThumbTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked},{}},
+                new int[]{palette.accent,palette.muted}));
+        enabled.setTrackTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked},{}},
+                new int[]{PlaybackDesign.alpha(palette.accent,91),PlaybackDesign.alpha(palette.text,42)}));
         enabled.setMinimumHeight(dp(48));
         enabled.setChecked(settings.equalizerEnabled());
         content.addView(enabled);
@@ -91,7 +96,9 @@ final class AudioControlsDialog {
         for (int index = 0; index < controls.length; index++) addBand(content, index);
         LinearLayout actions = new LinearLayout(activity);
         actions.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        actions.addView(saveCurve, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(0, -2, 1);
+        saveParams.setMarginEnd(dp(8));
+        actions.addView(saveCurve, saveParams);
         actions.addView(removeCurve, new LinearLayout.LayoutParams(0, -2, 1));
         content.addView(actions);
         saveCurve.setOnClickListener(view -> {
@@ -128,7 +135,7 @@ final class AudioControlsDialog {
         content.addView(editor);
 
         TextView transition = label("Transição entre músicas", 17, palette.text);
-        transition.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        PlaybackDesign.heading(transition);
         transition.setPadding(0, dp(16), 0, 0);
         content.addView(transition);
         TextView duration = label(fadeLabel(settings.crossfadeSeconds()), 14, palette.muted);
@@ -155,9 +162,10 @@ final class AudioControlsDialog {
         scroll.addView(content);
         AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Áudio").setView(scroll)
                 .setPositiveButton("Concluído", null).create();
-        dialog.show();
+        scroll.setVerticalScrollBarEnabled(false);
+        PlaybackDesign.show(activity,dialog,palette);
         Window window = dialog.getWindow();
-        if (window != null) window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+        if (window != null) window.setLayout(window.getAttributes().width,
                 Math.min(dp(640), (int)(activity.getResources().getDisplayMetrics().heightPixels * .86)));
         return dialog;
     }
@@ -220,13 +228,19 @@ final class AudioControlsDialog {
         presets.setEnabled(on);
         saveCurve.setEnabled(on);
         removeCurve.setEnabled(on && presets.getSelectedItemPosition() > factory.length());
+        saveCurve.setAlpha(on ? 1f : .45f);
+        removeCurve.setAlpha(removeCurve.isEnabled() ? 1f : .45f);
         if (!on) editor.setVisibility(View.GONE);
-        for (SeekBar control : controls) if (control != null) control.setEnabled(on);
+        for (SeekBar control : controls) if (control != null) {
+            control.setEnabled(on);
+            control.setAlpha(on ? 1f : .45f);
+        }
     }
 
     private void showGain(int index, int gain) {
         String text = (gain > 0 ? "+" : "") + number.format(gain / 100.0) + " dB";
         values[index].setText(text);
+        values[index].setTextColor(gain == 0 ? palette.muted : palette.accent);
         SeekBar control = controls[index];
         if (control != null && android.os.Build.VERSION.SDK_INT >= 30) control.setStateDescription(text);
     }
@@ -242,6 +256,8 @@ final class AudioControlsDialog {
         view.setText(text);
         view.setTextSize(size);
         view.setTextColor(color);
+        view.setTypeface(Appearance.interfaceTypeface(activity));
+        view.setFontFeatureSettings("tnum");
         return view;
     }
 
@@ -250,13 +266,17 @@ final class AudioControlsDialog {
         button.setAllCaps(false);
         button.setText(text);
         button.setMinHeight(dp(48));
+        button.setTextColor(palette.text);
+        button.setTextSize(14);
+        button.setTypeface(Appearance.interfaceTypeface(activity));
+        button.setBackground(PlaybackDesign.ripple(activity, palette.raised, palette.text, 18));
+        PlaybackDesign.press(button);
         return button;
     }
 
     private SeekBar slider(String description) {
         SeekBar seek = new SeekBar(activity);
-        seek.setThumbTintList(ColorStateList.valueOf(palette.accent));
-        seek.setProgressTintList(ColorStateList.valueOf(palette.accent));
+        PlaybackDesign.slider(seek, palette.accent, palette.text);
         seek.setContentDescription(description);
         return seek;
     }

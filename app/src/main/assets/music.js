@@ -34,7 +34,10 @@
   };
   function button(text, action, cls = 'text-button', iconName) { const b = n('button', cls, iconName ? undefined : text); b.type = 'button'; if (iconName) { b.append(svg(iconName)); b.setAttribute('aria-label', text); b.title = text; } b.addEventListener('click', action); return b; }
   function call(method, ...args) { try { if (!bridge || typeof bridge[method] !== 'function') { ui.toast('Abra o APK atualizado do Slasher para usar sua música.'); return null; } return bridge[method](...args); } catch (_) { ui.toast('Não foi possível concluir a ação. Tente de novo.'); return null; } }
-  function mutate(method, ...args) { mutationError = ''; const raw = call(method, ...args); if (raw === null) { mutationError = 'Não foi possível concluir a ação.'; return null; } try { const answer = JSON.parse(raw); if (!answer.ok) { mutationError = answer.error || 'Não foi possível salvar a alteração.'; ui.toast(mutationError); return null; } read(true);
+  function mutate(method, ...args) { mutationError = ''; const raw = call(method, ...args); if (raw === null) { mutationError = 'Não foi possível concluir a ação.'; return null; } try { const answer = JSON.parse(raw); if (!answer.ok) { mutationError = answer.error || 'Não foi possível salvar a alteração.'; ui.toast(mutationError); return null; }
+    // Playback state is small. Native "music" events refresh the library when it changes.
+    if (method === 'playOnlineTrack') return answer;
+    read(true);
     if (['addToCollection','removeFromCollection','moveCollectionTrack','createCollection','renameCollection','customizePlaylist','deleteCollection'].includes(method)
         && ['playlist','album'].includes(tab) && paged.status === 'ready'
         && (paged.kind.startsWith('collection:') || ['playlists','albums'].includes(paged.kind))) requestPage(paged.kind);
@@ -143,7 +146,11 @@
     copy.append(n('strong', '', text(current.title, 'Música sem título')),
       n('span', 'meta', failed ? 'Falha na reprodução' : preparing ? 'Carregando áudio…' : text(current.artist || 'Áudio')));
     const albumArt = cover(current);
-    open.append(albumArt, copy);
+    const meter = n('span', 'music-meter');
+    meter.setAttribute('aria-hidden', 'true');
+    meter.hidden = !current.playing || failed || preparing;
+    meter.append(n('i'), n('i'), n('i'));
+    open.append(albumArt, copy, meter);
     const image = albumArt.querySelector('img');
     dockArt.replaceChildren();
     if (image) {
@@ -185,6 +192,7 @@
   }
   function renderLocal() {
     const suggestions = (data.suggestions.length ? data.suggestions : data.tracks).slice(0, 4);
+    $('#music-local-cards').classList.toggle('is-empty', !suggestions.length);
     $('#music-local-cards').replaceChildren(...(suggestions.length ? suggestions.map(track => {
       const card = button('', () => playTrack(track), 'music-cover-card'); card.setAttribute('aria-label', 'Reproduzir ' + text(track.title, 'música')); card.append(cover(track), n('strong', '', text(track.title, 'Música sem título')), n('span', 'meta', text(track.artist, 'Artista não informado'))); return card;
     }) : [empty('Sua música no aparelho', 'Suas faixas baixadas ficam disponíveis aqui.', 'Adicionar arquivo', () => call('importFile'))]));
@@ -251,7 +259,25 @@
     }
     if(paged.status==='loading'){const status=n('p','music-page-status meta','Carregando músicas…');status.setAttribute('role','status');rows.push(status);}
     else if(paged.status==='error')rows.push(empty('Não foi possível carregar',paged.error,'Tentar novamente',()=>requestPage(paged.kind,paged.offset)));
-    else if(!rows.length)rows.push(empty(paged.kind==='favorites'?'Suas favoritas ficam aqui':'Nenhuma música por aqui',paged.query?'Tente outro título ou artista.':'Salve uma música pela busca ou adicione um arquivo.'));
+    else if (!rows.length) {
+      if (isGroups) {
+        rows.push(empty(paged.kind === 'albums' ? 'Seu primeiro álbum' : 'Sua primeira playlist',
+          'Crie uma coleção para reunir suas músicas.'));
+      } else if (isCollection) {
+        rows.push(empty('Adicione a primeira música', 'Escolha faixas da biblioteca ou salve uma música pela busca.'));
+      } else if (paged.query) {
+        rows.push(empty('Nenhuma música por aqui', 'Tente outro título ou artista.', 'Limpar filtro', () => {
+          $('#music-filter').value = '';
+          requestPage();
+        }));
+      } else if (paged.kind === 'duplicates') {
+        rows.push(empty('Nenhuma cópia encontrada', 'Arquivos com o mesmo conteúdo aparecem aqui.'));
+      } else {
+        rows.push(empty(paged.kind === 'favorites' ? 'Suas favoritas ficam aqui' : 'Nenhuma música por aqui',
+          paged.kind === 'favorites' ? 'Marque uma música como favorita no menu de opções.' : 'Salve uma música pela busca ou adicione um arquivo.',
+          'Buscar música', () => { showTab('suggestions'); $('#music-query').focus(); }));
+      }
+    }
     if(paged.status==='ready'&&paged.nextOffset>=0)rows.push(button('Mostrar mais músicas',()=>requestPage(paged.kind,paged.nextOffset,true),'text-button music-show-more'));
     root.setAttribute('aria-busy',String(paged.status==='loading'));root.replaceChildren(...rows);
     const loadedEnd=paged.status==='ready'?(paged.nextOffset<0?paged.total:paged.nextOffset):paged.offset;
@@ -297,6 +323,7 @@
     $('#music-create').textContent = type === 'album' ? 'Criar álbum' : 'Criar playlist';
     $('#music-collection-count').textContent = count(list.length, type === 'album' ? 'álbum' : 'playlist', type === 'album' ? 'álbuns' : 'playlists');
     $('#music-collection-help').textContent = type === 'album' ? 'Álbuns são grupos de músicas que você organiza aqui.' : 'Monte uma sequência e ajuste a ordem das músicas.';
+    $('#music-collection-help').hidden = !list.length;
     const map = tracks();
     if (detail) {
       $('#music-collection-name').textContent = text(item.name);
@@ -323,9 +350,21 @@
     $('#music-collection-tracks').replaceChildren(...(uris.length ? uris.map(uri => trackRow(map.get(uri) || { uri }, { collection: item, missing: !map.has(uri) })) : [empty('Escolha as músicas deste ' + (type === 'album' ? 'álbum' : 'playlist'), 'Pesquise para adicionar uma música online ou escolha da sua biblioteca.', 'Adicionar músicas', () => addTracks(item))]));
   }
   function render() { renderLocal(); renderCollections(); }
+  function revealSelection(control) {
+    const strip = control.parentElement;
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    const item = control.getBoundingClientRect();
+    const viewport = strip.getBoundingClientRect();
+    if (item.left >= viewport.left && item.right <= viewport.right) return;
+    strip.scrollBy({
+      left: item.left + item.width / 2 - viewport.left - viewport.width / 2,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  }
   function showTab(value) {
     tab = ['suggestions', 'downloaded', 'album', 'playlist', 'capsule'].includes(value) ? value : 'suggestions'; selected = null;
     $$('[data-music-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.musicTab === tab)));
+    revealSelection($('[data-music-tab][aria-pressed="true"]'));
     $('#music-suggestions').hidden = tab !== 'suggestions'; $('#music-downloaded').hidden = tab !== 'downloaded'; $('#music-collections').hidden = !['album', 'playlist'].includes(tab); $('#music-capsule').hidden = tab !== 'capsule'; render();
     if (tab === 'downloaded') requestPage();
     if (tab === 'suggestions' && location.hash.startsWith('#musica')) {
@@ -334,8 +373,10 @@
     }
     if (tab === 'capsule') {
       window.dispatchEvent(new CustomEvent('slasher-capsule-open'));
-      loadAvailableMonths();
-      loadCurrentCapsule();
+      // journey.js owns these controls on devices with the unified capsule API.
+      if (typeof bridge?.getTimeCapsuleState !== 'function') {
+        loadAvailableMonths();
+      }
     }
     if (tab !== 'suggestions') cancelDiscovery();
   }
@@ -432,10 +473,13 @@
   function resultTrack(item) { return { uri: item.url, title: text(item.title, 'Música sem título'), artist: text(item.uploader, 'Artista não informado'), uploaderUrl: text(item.uploaderUrl), durationMs: Math.max(0, Number(item.durationSeconds) || 0) * 1000, mime: 'audio/mp4', thumbnailPath: item.thumbnailPath }; }
   function resultPayload(item) { return JSON.stringify({ url: item.url, title: text(item.title), uploader: text(item.uploader), uploaderUrl: text(item.uploaderUrl), durationSeconds: Math.max(0, Number(item.durationSeconds) || 0), thumbnailPath: item.thumbnailPath }); }
   function playResult(item, queue) {
-    if (nowPlaying && nowPlaying.uri === item.url && !nowPlaying.error && !['error', 'loading', 'preparing', 'resolving'].includes(String(nowPlaying.status).toLowerCase())) { const answer = mutate('musicCommand', 'toggle'); if (answer) setTimeout(() => read(), 120); return; }
+    if (nowPlaying && nowPlaying.uri === item.url && !nowPlaying.error && !['error', 'loading', 'preparing', 'resolving'].includes(String(nowPlaying.status).toLowerCase())) { playbackCommand('toggle'); return; }
     const payload = JSON.parse(resultPayload(item));
     if (Array.isArray(queue) && queue.some(candidate => candidate.url === item.url)) payload.radioCandidates = queue.map(resultTrack);
-    const answer = mutate('playOnlineTrack', JSON.stringify(payload)); if (answer) { ui.toast('Preparando música…'); setTimeout(() => read(), 120); }
+    if (mutate('playOnlineTrack', JSON.stringify(payload))) {
+      ui.toast('Preparando música…');
+      setTimeout(() => { if (!readPlayback()) read(); }, 120);
+    }
   }
   function saveResult(item) {
     const answer = mutate('registerOnlineTrack', resultPayload(item)); if (!answer) return;
@@ -449,6 +493,7 @@
     const current = nowPlaying && nowPlaying.uri === control.dataset.listen ? nowPlaying : null;
     const pending = current && ['loading', 'preparing', 'resolving'].includes(String(current.status).toLowerCase());
     const playing = current && current.playing && !current.error;
+    control.dataset.playing = String(Boolean(playing));
     const label = pending ? 'Preparando…' : playing ? 'Pausar' : 'Ouvir';
     control.disabled = Boolean(pending); control.setAttribute('aria-label', label + ' ' + control.dataset.songTitle); control.setAttribute('aria-busy', String(Boolean(pending)));
     control.replaceChildren(svg(playing ? 'pause' : 'play'), n('span', '', label));
@@ -467,7 +512,26 @@
     }, 'music-dialog-row'));
     dialog('Opções da música', text(item.title, 'Música'), content);
   }
+  function resetDiscovery() {
+    cancelDiscovery();
+    discovery = { status: 'idle', query: '', requestId: '', items: [], error: '' };
+    $('#music-query').value = '';
+    $('#music-search-error').hidden = true;
+    renderDiscovery();
+    $('#music-query').focus();
+  }
+  const clearSearch = button('Limpar', resetDiscovery);
+  clearSearch.id = 'music-search-clear';
+  clearSearch.setAttribute('aria-label', 'Limpar busca de músicas');
+  $('#music-search-cancel').after(clearSearch);
   function renderDiscovery() {
+    const idle = discovery.status === 'idle';
+    clearSearch.parentElement.hidden = idle;
+    clearSearch.hidden = idle || discovery.status === 'loading';
+    $('.music-connection-note').hidden = !discovery.items.length;
+    $$('[data-music-query]').forEach(b => {
+      b.classList.toggle('is-selected', b.dataset.musicQuery === discovery.query);
+    });
     const loading = discovery.status === 'loading'; $('#music-search-cancel').hidden = !loading; $('#music-discovery-results').setAttribute('aria-busy', String(loading)); $('#music-discovery-summary').textContent = loading ? 'Pesquisando no YouTube…' : discovery.status === 'ready' ? count(discovery.items.length, 'resultado') : ''; $('#music-discovery-limit').hidden = discovery.status !== 'ready' || discovery.items.length < 20;
     const status = $('#music-discovery-status');
     if (loading) { const box = n('div', 'loading-row'); box.append(n('span', 'loader'), n('span', '', 'Buscando músicas…')); status.replaceChildren(box); }
@@ -478,7 +542,10 @@
     $('#music-discovery-results').replaceChildren(...(discovery.status === 'ready' ? discovery.items.map(item => {
       const row = n('article', 'music-search-song'); row.dataset.url = item.url; row.setAttribute('role', 'listitem'); row.setAttribute('aria-label', text(item.title, 'Música sem título'));
       const body = n('div', 'music-song-copy'); body.append(n('p', 'music-song-title', text(item.title, 'Música sem título')), n('p', 'music-song-artist', text(item.uploader, 'Canal não informado')));
-      const meta = [Number(item.durationSeconds) > 0 ? clock(Number(item.durationSeconds) * 1000) : '', 'YouTube · Online'].filter(Boolean).join(' · '); body.append(n('p', 'music-song-meta num', meta));
+      const duration = Number(item.durationSeconds) > 0 ? clock(Number(item.durationSeconds) * 1000) + ' · ' : '';
+      const meta = n('p', 'music-song-meta num', duration + 'YouTube');
+      meta.append(n('span', 'music-source-mode', ' · Online'));
+      body.append(meta);
       const actions = n('div', 'music-song-actions'), save = button('', () => saveResult(item), 'music-save'); save.append(svg('add'), n('span', '', 'Playlist')); save.setAttribute('aria-label', 'Adicionar ' + text(item.title, 'música') + ' a uma playlist'); actions.append(listeningButton(item), save);
       row.append(cover(resultTrack(item)), body, actions, button('Mais opções de ' + text(item.title, 'música'), () => resultOptions(item), 'icon-button music-song-more', 'more')); return row;
     }) : []));
@@ -489,7 +556,12 @@
   $('#music-library-kind')?.addEventListener('change',()=>requestPage());
   $('#music-library-sort')?.addEventListener('change',()=>requestPage());
   $('#music-refresh').addEventListener('click', () => { read(true); if(tab==='downloaded')requestPage(); if (tab === 'suggestions') { loadDailyMix(); loadGenreMixes(); if (discovery.query) search(discovery.query); } });
-  $('#music-search-form').addEventListener('submit', event => { event.preventDefault(); search($('#music-query').value); }); $('#music-query').addEventListener('input', () => { $('#music-search-error').hidden = true; }); $('#music-search-cancel').addEventListener('click', cancelDiscovery);
+  $('#music-search-form').addEventListener('submit', event => { event.preventDefault(); search($('#music-query').value); });
+  $('#music-query').addEventListener('input', event => {
+    $('#music-search-error').hidden = true;
+    if (!event.target.value && discovery.status !== 'idle') resetDiscovery();
+  });
+  $('#music-search-cancel').addEventListener('click', cancelDiscovery);
   $$('[data-music-query]').forEach(b => b.addEventListener('click', () => search(b.dataset.musicQuery)));
   $('#music-create').addEventListener('click', () => collectionName(tab === 'playlist' ? 'playlist' : 'album'));
   $('#music-offline-toggle').addEventListener('change',()=>{const item=collection();if(!item)return;const toggle=$('#music-offline-toggle');toggle.disabled=true;call('setOfflinePlaylist',pageScope,item.id,toggle.checked);});
@@ -570,6 +642,10 @@
     const container = $('#music-daily-mix');
     const play = $('#music-mix-play');
     const artwork = $('#music-mix-art');
+    const subtitle = $('.mix-heading-copy p');
+    const artist = dailyMix.items.find(track => track.artist)?.artist;
+    subtitle.hidden = !dailyMix.items.length;
+    subtitle.textContent = [count(dailyMix.items.length, 'faixa'), text(artist)].filter(Boolean).join(' · ');
     artwork.hidden = !dailyMix.items.length;
     artwork.replaceChildren(...dailyMix.items.slice(0, 3).map(track => cover(track)));
     play.disabled = !dailyMix.items.length;
@@ -584,8 +660,25 @@
         button('Buscar música', () => $('#music-query').focus()));
     } else {
       const rows = n('ol', 'mix-rows');
-      for (const track of dailyMix.items.slice(0, 4)) rows.append(mixTrackRow(track, () => playMix('', track.trackKey)));
-      container.replaceChildren(n('p', 'meta', count(dailyMix.items.length, 'faixa na fila', 'faixas na fila')), rows);
+      rows.id = 'music-mix-tracks';
+      const preview = 4;
+      const addTrack = track => rows.append(mixTrackRow(track, () => playMix('', track.trackKey)));
+      dailyMix.items.slice(0, preview).forEach(addTrack);
+      container.replaceChildren(rows);
+      if (dailyMix.items.length > preview) {
+        const label = 'Ver todas as faixas';
+        const toggle = button(label, () => {
+          const expand = toggle.getAttribute('aria-expanded') === 'false';
+          if (expand) dailyMix.items.slice(preview).forEach(addTrack);
+          else while (rows.childElementCount > preview) rows.lastElementChild.remove();
+          toggle.setAttribute('aria-expanded', String(expand));
+          toggle.textContent = expand ? 'Mostrar menos' : label;
+          if (!expand) toggle.scrollIntoView({ block: 'nearest' });
+        }, 'text-button music-show-more');
+        toggle.setAttribute('aria-controls', rows.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        container.append(toggle);
+      }
     }
   }
 
@@ -771,6 +864,7 @@
           buttons.append(control);
         }
         content.append(buttons);
+        if (active) revealSelection(active);
         if (refocus) active?.focus({ preventScroll: true });
       }
       const rows = n('div', 'genre-playlists');
@@ -818,12 +912,24 @@
   // Capsule state
   let capsules = { availableMonths: [], currentMonth: null, detail: null, status: 'idle', error: '' };
 
+  // Legacy bridges either return JSON immediately or emit a later native event.
+  function legacyCapsuleRequest(method, reply, month) {
+    const raw = month ? call(method, month) : call(method);
+    if (raw === undefined) return;
+    let value;
+    try { value = JSON.parse(raw); } catch (_) { value = null; }
+    reply(value || { month, error: 'Não foi possível carregar a cápsula.' });
+  }
+
+  if (typeof bridge?.getTimeCapsuleState !== 'function' && typeof bridge?.getAvailableMonths === 'function') {
+    $('#capsule-refresh').addEventListener('click', loadAvailableMonths);
+  }
   function loadAvailableMonths() {
     if (capsules.status === 'loading') return;
-    capsules = { ...capsules, status: 'loading', availableMonths: [], error: '' };
+    capsules = { ...capsules, status: 'loading', currentMonth: null, detail: null, availableMonths: [], error: '' };
     renderCapsuleMonths();
     if (bridge && typeof bridge.getAvailableMonths === 'function') {
-      call('getAvailableMonths');
+      legacyCapsuleRequest('getAvailableMonths', availableMonthsReply);
     } else {
       capsules = { ...capsules, status: 'error', error: 'Abra o APK atualizado do Slasher para ver suas cápsulas.' };
       renderCapsuleMonths();
@@ -835,7 +941,7 @@
     capsules = {
       ...capsules,
       status: result.error ? 'error' : 'ready',
-      availableMonths: Array.isArray(result.months) ? result.months : [],
+      availableMonths: Array.isArray(result.months) ? result.months.filter(month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month)) : [],
       error: typeof result.error === 'string' ? result.error : ''
     };
     renderCapsuleMonths();
@@ -855,7 +961,7 @@
     capsules = { ...capsules, status: 'loading', currentMonth: yearMonth, detail: null, error: '' };
     renderCapsuleDetail();
     if (bridge && typeof bridge.getCapsule === 'function') {
-      call('getCapsule', yearMonth);
+      legacyCapsuleRequest('getCapsule', capsuleReply, yearMonth);
     } else {
       capsules = { ...capsules, status: 'error', error: 'Não foi possível carregar a cápsula.' };
       renderCapsuleDetail();
@@ -863,6 +969,11 @@
   }
 
   function capsuleReply(result) {
+    if (typeof bridge?.getTimeCapsuleState === 'function') return;
+    if (capsules.status === 'ready' && capsules.availableMonths.includes(result.month)) {
+      capsuleComparisonReply(result);
+      return;
+    }
     if (capsules.status !== 'loading' || result.month !== capsules.currentMonth) return;
     capsules = {
       ...capsules,
@@ -871,25 +982,20 @@
       detail: result.error ? null : result,
       error: typeof result.error === 'string' ? result.error : ''
     };
+    renderCapsuleMonths();
     renderCapsuleDetail();
-    renderCapsuleComparison();
-  }
-
-  function loadCurrentCapsule() {
-    if (bridge && typeof bridge.getCurrentCapsule === 'function') {
-      call('getCurrentCapsule');
-    }
+    if (!result.error) renderCapsuleComparison();
   }
 
   function currentCapsuleReply(result) {
+    if (typeof bridge?.getTimeCapsuleState === 'function') return;
     if (!capsules.currentMonth) {
       capsules.currentMonth = result.month;
     }
     capsuleReply(result);
   }
 
-  function generateMonthlyPlaylist(yearMonth, limit = 50) {
-    const btn = event?.target;
+  function generateMonthlyPlaylist(yearMonth, limit = 50, btn) {
     if (btn) btn.disabled = true;
     if (bridge && typeof bridge.generateMonthlyPlaylist === 'function') {
       const result = call('generateMonthlyPlaylist', yearMonth, limit);
@@ -960,8 +1066,7 @@
     dialog('Recap ' + yearMonth, 'Compartilhe seu mês em músicas', content);
   }
 
-  function saveCapsuleCard(yearMonth) {
-    const btn = event?.target;
+  function saveCapsuleCard(yearMonth, btn) {
     if (btn) btn.disabled = true;
     if (bridge && typeof bridge.saveCapsuleCard === 'function') {
       const fileName = 'capsula-' + yearMonth.replace('-', '');
@@ -984,8 +1089,7 @@
     if (btn) btn.disabled = false;
   }
 
-  function generatePdfReport(yearMonth) {
-    const btn = event?.target;
+  function generatePdfReport(yearMonth, btn) {
     if (btn) btn.disabled = true;
     if (bridge && typeof bridge.generatePdfReport === 'function') {
       const fileName = 'capsula-' + yearMonth.replace('-', '');
@@ -1011,9 +1115,11 @@
   function renderCapsuleMonths() {
     const container = $('#capsule-months');
     if (!container) return;
+    $('#capsule-content').hidden = false;
+    $('#capsule-status').hidden = true;
 
     if (capsules.status === 'loading') {
-      container.replaceChildren(n('div', 'loading-row', n('span', 'loader'), n('span', '', 'Carregando meses…')));
+      container.replaceChildren(n('div', 'loading-row', 'Carregando meses…'));
       $('#capsule-detail').hidden = true;
       return;
     }
@@ -1031,6 +1137,7 @@
     }
 
     const currentMonth = new Date().toISOString().split('T')[0].substring(0, 7);
+    $('#capsule-detail').hidden = false;
     const monthsHtml = capsules.availableMonths.map(month => {
       const isCurrent = month === currentMonth;
       const isSelected = month === capsules.currentMonth;
@@ -1050,7 +1157,7 @@
     if (!container) return;
 
     if (capsules.status === 'loading') {
-      container.replaceChildren(n('div', 'loading-row', n('span', 'loader'), n('span', '', 'Carregando cápsula…')));
+      container.replaceChildren(n('div', 'loading-row', 'Carregando cápsula…'));
       return;
     }
 
@@ -1059,113 +1166,69 @@
       return;
     }
 
+    // Older native bridges deliver one month at a time. Treat titles as text.
     const detail = capsules.detail;
-    const totalMs = detail.totalMs || 0;
-    const totalPlays = detail.totalPlays || 0;
-    const trackCount = detail.trackCount || 0;
-    const artistCount = detail.artistCount || 0;
-    const topTracks = detail.topTracks || [];
-    const topArtists = detail.topArtists || [];
-    const trends = detail.trends || [];
-
-    let html = '';
-
-    // Header stats
-    html += `
-      <div class="capsule-header">
-        <h3>${formatMonth(detail.month)}</h3>
-        <div class="capsule-stats">
-          <div class="stat"><strong>${formatDuration(totalMs)}</strong><span>Ouvido</span></div>
-          <div class="stat"><strong>${trackCount}</strong><span>Faixas</span></div>
-          <div class="stat"><strong>${artistCount}</strong><span>Artistas</span></div>
-          <div class="stat"><strong>${totalPlays}</strong><span>Reproduções</span></div>
-        </div>
-      </div>
-    `;
-
-    // Top tracks
-    if (topTracks.length > 0) {
-      html += '<div class="capsule-section"><h4>Top faixas</h4><div class="capsule-tracks">';
-      for (let i = 0; i < Math.min(10, topTracks.length); i++) {
-        const t = topTracks[i];
-        const rank = t.rank || i + 1;
-        const rankClass = rank <= 3 ? 'top-3' : '';
-        html += `
-          <div class="capsule-track ${rankClass}" data-track-key="${t.trackKey || ''}">
-            <span class="rank">${rank}</span>
-            <div class="track-info">
-              <strong>${text(t.title, 'Desconhecido')}</strong>
-              <span>${text(t.artist, 'Desconhecido')}</span>
-            </div>
-            <span class="duration">${formatDuration(t.ms || 0)}</span>
-          </div>
-        `;
-      }
-      html += '</div></div>';
+    const header = n('div', 'capsule-header');
+    const stats = n('div', 'capsule-stats');
+    for (const [label, value] of [['Tempo ouvido', formatDuration(detail.totalMs)],
+        ['Faixas', detail.trackCount], ['Artistas', detail.artistCount], ['Reproduções', detail.totalPlays]]) {
+      const stat = n('div', 'stat');
+      stat.append(n('strong', '', value || 0), n('span', '', label));
+      stats.append(stat);
     }
-
-    // Top artists
-    if (topArtists.length > 0) {
-      html += '<div class="capsule-section"><h4>Top artistas</h4><div class="capsule-artists">';
-      for (let i = 0; i < Math.min(5, topArtists.length); i++) {
-        const a = topArtists[i];
-        const rank = a.rank || i + 1;
-        html += `
-          <div class="capsule-artist" data-artist-id="${a.artistId || ''}">
-            <span class="rank">${rank}</span>
-            <div class="artist-info">
-              <strong>${text(a.artist, 'Desconhecido')}</strong>
-              <span>${formatDuration(a.ms || 0)} · ${a.plays || 0} plays</span>
-            </div>
-          </div>
-        `;
-      }
-      html += '</div></div>';
+    header.append(n('h3', '', formatMonth(detail.month)), stats);
+    container.replaceChildren(header);
+    function section(title, className, rows) {
+      if (!rows.length) return;
+      const group = n('section', 'capsule-section');
+      const list = n('div', className);
+      list.append(...rows);
+      group.append(n('h4', '', title), list);
+      container.append(group);
     }
-
-    // Trends
-    if (trends.length > 0) {
-      html += '<div class="capsule-section"><h4>Tendências</h4><div class="capsule-trends">';
-      for (const trend of trends.slice(0, 5)) {
-        const type = trend.type;
-        let trendText = '';
-        switch (type) {
-          case 'new_track':
-            trendText = '🆕 Nova faixa: ' + text(trend.title) + ' — ' + text(trend.artist);
-            break;
-          case 'rising_track':
-            trendText = '📈 ' + text(trend.title) + ' subiu ' + trend.changePct + '%';
-            break;
-          case 'new_artist':
-            trendText = '🎤 Novo artista: ' + text(trend.artist);
-            break;
-          case 'rising_artist':
-            trendText = '📈 ' + text(trend.artist) + ' subiu ' + trend.changePct + '%';
-            break;
-          case 'listening_volume':
-            const dir = trend.changePct >= 0 ? '⬆️' : '⬇️';
-            trendText = dir + ' Volume de audição ' + (trend.changePct >= 0 ? 'aumentou' : 'diminuiu') + ' ' + Math.abs(trend.changePct) + '%';
-            break;
-        }
-        if (trendText) {
-          html += '<div class="trend-item">' + trendText + '</div>';
-        }
-      }
-      html += '</div></div>';
-    }
-
-    // Actions
-    html += `
-      <div class="capsule-actions">
-        <button class="secondary-button" onclick="window.slasherGeneratePlaylist('${detail.month}')">Gerar playlist do mês</button>
-        <button class="secondary-button" onclick="window.slasherGenerateRecap('${detail.month}')">Compartilhar recap</button>
-        <button class="text-button" onclick="window.slasherSaveCapsuleCard('${detail.month}')">Salvar card de imagem</button>
-        <button class="text-button" onclick="window.slasherGeneratePdf('${detail.month}')">Gerar PDF</button>
-      </div>
-    `;
-
-    container.innerHTML = html;
+    const tracks = Array.isArray(detail.topTracks) ? detail.topTracks.slice(0, 10) : [];
+    section('Faixas mais ouvidas', 'capsule-tracks', tracks.map((track, i) => {
+      const row = n('div', 'capsule-track' + (i < 3 ? ' top-3' : ''));
+      row.dataset.trackKey = track.trackKey || '';
+      const info = n('div', 'track-info');
+      info.append(n('strong', '', text(track.title, 'Sem título')), n('span', '', text(track.artist, 'Artista desconhecido')));
+      row.append(n('span', 'rank', track.rank || i + 1), info, n('span', 'duration', formatDuration(track.ms)));
+      return row;
+    }));
+    const artists = Array.isArray(detail.topArtists) ? detail.topArtists.slice(0, 5) : [];
+    section('Artistas mais ouvidos', 'capsule-artists', artists.map((artist, i) => {
+      const row = n('div', 'capsule-artist');
+      row.dataset.artistId = artist.artistId || '';
+      const info = n('div', 'artist-info');
+      info.append(n('strong', '', text(artist.artist, 'Artista desconhecido')),
+        n('span', '', formatDuration(artist.ms) + ' · ' + count(Number(artist.plays) || 0, 'reprodução', 'reproduções')));
+      row.append(n('span', 'rank', artist.rank || i + 1), info);
+      return row;
+    }));
+    const trends = Array.isArray(detail.trends) ? detail.trends.slice(0, 5) : [];
+    section('Tendências', 'capsule-trends', trends.map(trend => {
+      const change = Number(trend.changePct) || 0;
+      const description = {
+        new_track: 'Nova faixa · ' + text(trend.title) + ' · ' + text(trend.artist),
+        rising_track: text(trend.title) + ' subiu ' + change + '%',
+        new_artist: 'Novo artista · ' + text(trend.artist),
+        rising_artist: text(trend.artist) + ' subiu ' + change + '%',
+        listening_volume: 'O tempo de escuta ' + (change >= 0 ? 'aumentou' : 'diminuiu') + ' ' + Math.abs(change) + '%'
+      }[trend.type];
+      return description ? n('div', 'trend-item', description) : null;
+    }).filter(Boolean));
+    const actions = n('div', 'capsule-actions');
+    actions.append(button('Gerar playlist do mês', event => generateMonthlyPlaylist(detail.month, 50, event.currentTarget), 'secondary-button'),
+      button('Compartilhar resumo', () => generateRecap(detail.month), 'secondary-button'),
+      button('Salvar imagem', event => saveCapsuleCard(detail.month, event.currentTarget)),
+      button('Gerar PDF', event => generatePdfReport(detail.month, event.currentTarget)));
+    container.append(actions);
     $('#capsule-content').hidden = false;
+  }
+
+  function formatDuration(value) {
+    const minutes = Math.round(Math.max(0, Number(value) || 0) / 60000);
+    return minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min';
   }
 
   function renderCapsuleComparison() {
@@ -1177,47 +1240,33 @@
       return;
     }
 
-    // Get data for all available months to build comparison
-    const months = capsules.availableMonths.slice().reverse(); // Most recent first
-    let html = '<div class="capsule-bars">';
-    for (const month of months.slice(0, 12)) {
-      // We'll fetch each month's data on demand or use cached
-      // For now, show placeholder
-      html += `
-        <div class="bar-row" data-month="${month}">
-          <span class="bar-month">${formatMonth(month)}</span>
-          <div class="bar-container"><div class="bar-fill"></div></div>
-          <span class="bar-value">—</span>
-        </div>
-      `;
+    const months = capsules.availableMonths.slice().reverse().slice(0, 12);
+    const bars = n('div', 'capsule-bars');
+    for (const month of months) {
+      const row = n('div', 'bar-row');
+      row.dataset.month = month;
+      const bar = n('div', 'bar-container');
+      bar.append(n('div', 'bar-fill'));
+      row.append(n('span', 'bar-month', formatMonth(month)), bar, n('span', 'bar-value', '—'));
+      bars.append(row);
     }
-    html += '</div>';
-    container.innerHTML = html;
-
-    // Load data for each month to fill bars
-    if (bridge && typeof bridge.getCapsule === 'function') {
-      for (const month of months.slice(0, 12)) {
-        call('getCapsule', month);
-      }
+    container.replaceChildren(bars);
+    for (const month of months) {
+      if (month === capsules.currentMonth && capsules.detail) capsuleComparisonReply(capsules.detail);
+      else if (typeof bridge?.getCapsule === 'function') legacyCapsuleRequest('getCapsule', capsuleComparisonReply, month);
     }
   }
 
   function capsuleComparisonReply(result) {
-    if (result.error || !result.exists) return;
-    const barRow = $('#capsule-bars .bar-row[data-month="' + result.month + '"]');
-    if (!barRow) return;
-    const totalMs = result.totalMs || 0;
-    const barFill = barRow.querySelector('.bar-fill');
-    const barValue = barRow.querySelector('.bar-value');
-    // We'll normalize against the max found so far
-    // For simplicity, just show the value
-    if (barValue) barValue.textContent = formatDuration(totalMs);
-    // Width will be set after we know the max
-    // For now, use a reasonable scale
-    const maxMs = 20 * 60 * 60 * 1000; // 20 hours as reference
-    const pct = Math.min(100, (totalMs / maxMs) * 100);
-    if (barFill) {
-      barFill.style.transform = 'scaleX(' + pct / 100 + ')';
+    if (result.error || result.exists === false) return;
+    const rows = $$('#capsule-bars .bar-row');
+    const row = rows.find(item => item.dataset.month === result.month);
+    if (!row) return;
+    row.dataset.ms = Math.max(0, Number(result.totalMs) || 0);
+    $('.bar-value', row).textContent = formatDuration(row.dataset.ms);
+    const max = Math.max(1, ...rows.map(item => Number(item.dataset.ms) || 0));
+    for (const item of rows) {
+      $('.bar-fill', item).style.transform = 'scaleX(' + (Number(item.dataset.ms) || 0) / max + ')';
     }
   }
 
@@ -1230,7 +1279,7 @@
     return months[month - 1] + ' ' + year;
   }
 
-  // Expose functions to global scope for onclick handlers
+  // Retain the public actions used by older native builds.
   window.slasherLoadCapsule = loadCapsule;
   window.slasherGeneratePlaylist = generateMonthlyPlaylist;
   window.slasherGenerateRecap = generateRecap;

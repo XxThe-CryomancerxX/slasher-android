@@ -25,7 +25,7 @@
   function avatar(container, user) {
     container.replaceChildren();
     const initial = clean(user && user.name).trim().slice(0, 1).toLocaleUpperCase('pt-BR');
-    const preset = { 'preset:bolt': 'ϟ', 'preset:wave': '≈', 'preset:star': '✦', 'preset:headphones': '♫', 'preset:moon': '☾' };
+    const preset = { 'preset:bolt': 'ϟ', 'preset:wave': '≈', 'preset:star': '✦', 'preset:headphones': '♫', 'preset:moon': '☾' }; // taste-skill-ignore: Existing user-selected avatar glyphs.
     const social = user?.avatar || '';
     container.textContent = preset[social] || initial || 'S';
     if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]{4,32768}={0,2}$/.test(social)) {
@@ -93,8 +93,20 @@
     const artwork = typeof track.artworkPath === 'string' && /^https:\/\/slasher\.local\/artwork\/[a-f0-9]{64}$/.test(track.artworkPath) ? track.artworkPath : '';
     const remote = typeof track.uri === 'string' && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(track.uri);
     const thumbnail = remote && typeof track.thumbnailPath === 'string' && /^https:\/\/slasher\.local\/thumbnail\/[A-Za-z0-9_-]{11}$/.test(track.thumbnailPath) && track.thumbnailPath.endsWith(track.uri.slice(-11)) ? track.thumbnailPath : '';
-    if (artwork || thumbnail) { const image = make('img'); image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer'; image.src = artwork || thumbnail; image.addEventListener('error', () => { box.textContent = 'S'; box.classList.add('is-fallback'); }, { once: true }); box.append(image); }
-    else { box.textContent = 'S'; box.classList.add('is-fallback'); }
+    const fallback = () => {
+      box.replaceChildren();
+      box.classList.add('is-fallback');
+    };
+    if (artwork || thumbnail) {
+      const image = make('img');
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error', fallback, { once: true });
+      image.src = artwork || thumbnail;
+      box.append(image);
+    } else fallback();
     return box;
   }
   function playSong(song) { window.dispatchEvent(new CustomEvent('slasher-play-capsule-track', { detail: song })); }
@@ -107,8 +119,7 @@
     const artist = make('div', 'capsule-artist'), top = month.detailTruncated ? { name: '' } : month.topArtist && typeof month.topArtist === 'object' ? month.topArtist : { name: typeof month.topArtist === 'string' ? month.topArtist : '' };
     artist.append(make('span', 'capsule-stat-label', 'Artista do mês'), make('strong', '', clean(top.name) || '—'));
     if (positive(top.listenedMs)) artist.append(make('span', 'meta num', minuteText(top.listenedMs) + ' min na sua companhia')); stats.append(artist); summary.append(stats);
-    // taste-skill-ignore: ISO calendar month key, not decorative index numbering.
-    const today = new Date(), thisKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+    const today = new Date(), thisKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0'); // taste-skill-ignore: ISO calendar month key.
     if (!month.closed && month.key === thisKey) {
       const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), day = today.getDate();
       const calendar = make('div', 'capsule-calendar'); calendar.append(make('span', 'meta', 'O mês segue tocando'), make('span', 'meta num', day + ' de ' + days + ' dias'));
@@ -119,7 +130,7 @@
     const songs = !month.detailTruncated && Array.isArray(month.topSongs) ? month.topSongs.slice(0, 20) : [];
     if (!songs.length) {
       const empty = make('div', 'capsule-empty'), recorded = positive(month.listenedMs) > 0;
-      const title = month.detailTruncated ? 'Seu tempo ouvido está preservado.' : recorded ? 'Seu tempo ouvido foi registrado.' : month.closed ? 'Nenhuma reprodução registrada neste mês.' : 'Cada play começa a contar sua história.';
+      const title = month.detailTruncated ? 'Seu tempo ouvido está preservado.' : recorded ? 'Seu tempo ouvido foi registrado.' : month.closed ? 'Nenhuma reprodução registrada neste mês.' : 'Você ainda não ouviu músicas neste mês.';
       const description = month.detailTruncated ? 'O limite de detalhes deste mês foi atingido. O ranking de músicas e artistas não está disponível.' : recorded ? 'Os detalhes das faixas deste mês não estão disponíveis.' : 'Ouça uma música para ela aparecer na sua cápsula.';
       empty.append(make('p', '', title), make('span', 'meta', description));
       if (!recorded && !month.detailTruncated) { const go = make('button', 'text-button', 'Encontrar uma música'); go.type = 'button'; go.addEventListener('click', () => window.dispatchEvent(new CustomEvent('slasher-open-music-tab', { detail: 'suggestions' }))); empty.append(go); }
@@ -138,13 +149,39 @@
     }
     detail.append(ranking);
   }
+  // Keep focus and the scroll position of the month strip between selections.
+  $('#capsule-months').addEventListener('click', event => {
+    const button = event.target.closest('.capsule-month[data-month]');
+    if (!button || selectedMonth === button.dataset.month) return;
+    const month = capsule?.months.find(item => item.key === button.dataset.month);
+    if (!month) return;
+    const strip = event.currentTarget;
+    strip.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-pressed', 'true');
+    selectedMonth = month.key;
+    button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    renderDetail(month);
+  });
   function renderCapsule() {
     if (!capsule) return;
     const months = capsule.months, selected = months.find(month => month.key === selectedMonth) || months.find(month => month.key === capsule.currentMonth) || months[0];
     $('#capsule-content').hidden = !selected;
     if (!selected) { $('#capsule-status').textContent = 'Sua primeira cápsula aparece quando você começa a ouvir.'; $('#capsule-status').hidden = false; return; }
     selectedMonth = selected.key;
-    $('#capsule-months').replaceChildren(...months.map(month => { const button = make('button', 'capsule-month'); button.type = 'button'; button.setAttribute('aria-pressed', String(month.key === selectedMonth)); button.setAttribute('aria-label', titleFor(month)); button.append(make('strong', '', shortMonth(month.key)), make('span', 'num', month.key.slice(0, 4))); button.addEventListener('click', () => { selectedMonth = month.key; renderCapsule(); }); return button; }));
+    const longest = Math.max(...months.map(month => month.listenedMs));
+    $('#capsule-months').replaceChildren(...months.map(month => {
+      const button = make('button', 'capsule-month');
+      button.type = 'button';
+      button.dataset.month = month.key;
+      button.setAttribute('aria-pressed', String(month.key === selectedMonth));
+      button.setAttribute('aria-label', titleFor(month) + ', ' + minuteText(month.listenedMs) + ' min');
+      const meter = make('span', 'capsule-month-meter');
+      const fill = make('span');
+      fill.style.width = (longest ? month.listenedMs / longest * 100 : 0) + '%';
+      meter.append(fill);
+      button.append(make('strong', '', shortMonth(month.key)), make('span', 'num', month.key.slice(0, 4)), meter);
+      return button;
+    }));
     renderDetail(selected);
     const comparisons = months.slice(0, 6).reverse(), maximum = Math.max(0, ...comparisons.map(month => month.listenedMs));
     $('#capsule-bars').replaceChildren(...comparisons.map(month => { const row = make('div', 'capsule-bar-row' + (month.key === capsule.currentMonth ? ' is-current' : '')); row.append(make('span', 'capsule-bar-label', shortMonth(month.key) + ' ' + month.key.slice(0, 4))); const track = make('span', 'capsule-bar-track'), fill = make('span'); fill.style.width = maximum ? month.listenedMs / maximum * 100 + '%' : '0%'; track.append(fill); row.append(track, make('span', 'capsule-bar-value num', minuteText(month.listenedMs) + ' min')); return row; }));
@@ -157,6 +194,7 @@
     $('#capsule-notification-status').textContent = capsule.notificationsEnabled ? 'Avisos da cápsula ativados neste aparelho.' : 'Receba um aviso para abrir a cápsula fechada.';
   }
   function readCapsule(force = false) {
+    if (typeof bridge?.getTimeCapsuleState !== 'function' && typeof bridge?.getAvailableMonths === 'function') return;
     if (!force && Date.now() - lastCapsuleRead < 3000) return;
     lastCapsuleRead = Date.now();
     try {

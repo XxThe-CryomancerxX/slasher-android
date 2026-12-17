@@ -50,6 +50,19 @@
     bandcamp: query => 'https://bandcamp.com/search?q=' + encodeURIComponent(query)
   };
   const icons = {
+    yt: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
+    sc: '<svg viewBox="0 0 24 24"><path d="M2 12v3m3-6v9m3-12v12m3 0V6a6 6 0 0 1 7 6h1a3 3 0 1 1 0 6z"/></svg>',
+    bc: '<svg viewBox="0 0 24 24"><path d="M2 18 9 6h13l-7 12z"/></svg>',
+    pt: '<svg viewBox="0 0 24 24"><path d="M4 2v20l9-5V7zm0 10 9-5 8 5-8 5z"/></svg>',
+    ccc: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M10 9l-2 2 2 2m4-4 2 2-2 2M8 21h8"/></svg>',
+    ia: '<svg viewBox="0 0 24 24"><path d="M2 8h20L12 3zM5 11v6m5-6v6m4-6v6m5-6v6M3 20h18"/></svg>',
+    v: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="4"/><path d="m16 10 6-3v10l-6-3"/></svg>',
+    tt: '<svg viewBox="0 0 24 24"><path d="M14 17V3q2 5 6 5"/><circle cx="9.5" cy="16.5" r="4.5"/></svg>',
+    ig: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.2"/></svg>',
+    fb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 6h-1q-3 0-3 3v12M9 12h6"/></svg>',
+    slate: '<g transform="rotate(-7 72 58)"><rect x="29" y="39" width="86" height="57" rx="9" fill="var(--surface)"/><path d="M30 53h84M48 40l-9 13m30-13-9 13m30-13-9 13m30-13-9 13"/><g transform="rotate(-13 29 39)"><path d="M29 39V28q0-4 5-4h76q5 0 5 4v11z" fill="var(--surface)"/><path d="M40 24l10 15m11-15 10 15m11-15 10 15m11-15 10 15"/></g><path d="M65 64v21l18-10.5z" fill="var(--accent)" stroke="var(--accent)"/></g>',
+    tray: '<g transform="rotate(6 72 56)"><path d="M40 60L23 79v12q0 7 8 7h82q8 0 8-7V79l-17-19z" fill="var(--surface)"/><path d="M23 79h32l5 8h24l5-8h32M55 29h34" /><path d="M72 10v58M54 50l18 18 18-18" stroke="var(--accent)" stroke-width="6"/></g>',
+    folders: '<g transform="rotate(-7 72 58)"><path d="M27 83V28q0-6 6-6h24l12 11h38q9 0 9 8v42z" fill="var(--surface)"/><path d="M40 66V21h52v46z" fill="var(--ground)" transform="rotate(18 66 45)"/><circle cx="83" cy="43" r="26" stroke="var(--accent)" fill="var(--accent)"/><circle cx="83" cy="43" r="9" fill="var(--surface)" stroke="none"/><rect x="27" y="46" width="90" height="50" rx="8" fill="var(--surface)"/><path d="M39 59h20"/></g>',
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
     audio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 7l11-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="16" rx="3" ry="3"/></svg>',
     file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5"/></svg>',
@@ -153,7 +166,6 @@
     const color = (tint || (dark ? '#080808' : '#f6f6f6')).slice(1).match(/../g).map(c => parseInt(c, 16));
     const ground = '#' + color.map(c => Math.round((3 * c + 17 * base) / 20).toString(16).padStart(2, '0')).join('');
     root.style.setProperty('--ground', ground);
-    root.style.setProperty('--studio-tint', tint ? 'rgba(' + color.join(',') + ',0.14)' : 'transparent');
     $('meta[name="theme-color"]').content = ground;
   }
   function validAccent(value) {
@@ -183,10 +195,21 @@
     if (actionText) root.append(button(actionText, action));
     return root;
   }
+  function illustrateEmpty(root, kind) {
+    const art = node('span', 'empty-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = '<svg viewBox="0 0 144 112">' + icons[kind] + '</svg>';
+    root.prepend(art);
+    return root;
+  }
   function updateRows(root, items, createRow, createEmpty) {
     if (!items.length) {
       renderedRows.delete(root);
-      root.replaceChildren(createEmpty());
+      const empty = createEmpty();
+      const kind = { 'downloads-list':'tray', 'library-list':'folders', 'videos-list':'slate' }[root.id];
+      if (kind) illustrateEmpty(empty, kind);
+      if (root.childElementCount !== 1 || !root.firstElementChild.isEqualNode(empty))
+        root.replaceChildren(empty);
       return;
     }
     const previous = renderedRows.get(root) || new Map();
@@ -230,6 +253,13 @@
     actions.append(button(`Reproduzir ${file.title || 'arquivo'}`, () => invoke('open', file.uri), 'icon-button', 'play'));
     if (allowShare) actions.append(button(`Compartilhar ${file.title || 'arquivo'}`, () => invoke('share', file.uri), 'icon-button', 'share'));
     if (Object.hasOwn(mediaExtensions, file.mime)) actions.append(button(`Salvar cópia de ${file.title || 'arquivo'}`, () => { invoke('exportCopy', file.uri); toast('Salvando uma cópia na pasta escolhida.'); }, 'icon-button', 'down'));
+    body.classList.add('play-file');
+    const open = node('button','open-file');
+    open.type = 'button';
+    open.setAttribute('aria-label', 'Abrir ' + title.textContent);
+    open.append(title);
+    open.addEventListener('click', () => invoke('open', file.uri));
+    body.prepend(open);
     row.append(body, node('span', 'file-size num', bytes(file.size)), actions);
     return row;
   }
@@ -270,10 +300,11 @@
   function renderHome() {
     const recent = [...state.library].sort((a, b) => (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0)).slice(0, 3);
     updateRows($('#recent-list'), recent, mediaRow, () =>
-      emptyState('Sua biblioteca começa aqui', 'Adicione um arquivo do aparelho ou salve seu primeiro link.', 'Adicionar arquivo', () => invoke('importFile')));
+      emptyState('Nenhum arquivo recente', 'Comece com um arquivo do aparelho.', 'Adicionar', () => invoke('importFile')));
     const tasks = (Array.isArray(state.activeDownloads)?state.activeDownloads:state.downloads.filter(active)).slice(0,2);
     updateRows($('#home-queue'), tasks, file => downloadRow(file, true), () =>
       emptyState('Nenhum download em andamento', '', null, null, true));
+    $('.home-queue-section').hidden = tasks.length === 0;
     $('#library-total').textContent = plural(state.library.length, 'arquivo');
     $('#active-total').textContent = plural(activeCount(), 'download');
     const total = Number(state.storage.total) || 0, available = Number(state.storage.available) || 0;
@@ -290,7 +321,7 @@
       if (inAppSearch) { location.hash = 'busca'; setTimeout(() => $('#search-query').focus(), 40); }
       else invoke('openBrowser', site.url);
     }, compact ? 'quick-site' : 'site-row');
-    const mark = node('span', 'site-monogram', site.monogram);
+    const mark = icon(site.monogram, 'site-monogram');
     mark.setAttribute('aria-hidden', 'true');
     const text = node('span', 'site-copy');
     text.append(node('strong', '', site.name));
@@ -393,6 +424,7 @@
     if (route === renderedRoute) return;
     if (renderedRoute) routeScroll.set(renderedRoute, window.scrollY);
     renderedRoute = route;
+    document.body.dataset.screen = route;
     const searchPanel = $('#video-search-panel');
     if (route === 'videos') $('#video-discovery').append(searchPanel);
     if (route === 'busca') $('#screen-busca').append(searchPanel);
@@ -590,6 +622,7 @@
     $('#search-limit-note').hidden = search.status !== 'ready' || !search.items.length;
     $('#search-limit-note').textContent = search.hasMore ? 'Mostrando até 20 vídeos. Refine sua busca para encontrar outros resultados.' : 'Assista online ou escolha um formato para baixar.';
     const status = $('#search-status');
+    $('#video-search-panel .search-results-toolbar').hidden = !loading && search.status !== 'ready';
     if (loading) {
       const progress = node('div', 'loading-row'); progress.append(node('span', 'loader'), node('span', '', 'Buscando vídeos…')); status.replaceChildren(progress);
     } else if (search.status === 'error') {
@@ -598,7 +631,8 @@
     }
     else if (search.status === 'canceled') status.replaceChildren(emptyState('Busca cancelada', 'Você pode tentar novamente ou pesquisar por outro nome.', 'Tentar novamente', () => startSearch(search.query)));
     else if (search.status === 'ready' && !search.items.length) status.replaceChildren(emptyState('Nenhum vídeo encontrado', 'Tente outro nome ou use palavras mais específicas.', 'Editar busca', () => { $('#search-query').focus(); $('#search-query').select(); }));
-    else if (search.status === 'idle') status.replaceChildren(emptyState('Encontre um vídeo', 'Pesquise no YouTube para assistir ou baixar.'));
+    else if (search.status === 'idle') status.replaceChildren(illustrateEmpty(
+      emptyState('Encontre um vídeo', 'Pesquise no YouTube ou explore outros sites no navegador do Slasher.', 'Explorar sites', () => { location.hash = 'sites'; }), 'slate'));
     else status.replaceChildren();
     status.hidden = !status.childElementCount;
   }
@@ -827,5 +861,16 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) readState(true); });
   const themeMedia = matchMedia('(prefers-color-scheme: dark)');
   if (themeMedia.addEventListener) themeMedia.addEventListener('change', applyTheme);
+  // Section shortcuts keep settings reachable even when the page grows.
+  for (const heading of $$('.settings-sections .setting-intro h2')) {
+    const jump = button(heading.textContent, () => {
+      const section = heading.closest('.setting-section');
+      if (!section) return;
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+      section.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }, 'jump-button');
+    $('.settings-jump').append(jump);
+  }
   navigate(); renderSearch(); readState();
 })();

@@ -1,5 +1,14 @@
 # Slasher changelog
 
+## 4.5
+
+- O Início reúne a busca, os arquivos recentes e os atalhos para o mix e a cápsula. A navegação flutuante acompanha o gesto de deslizar.
+- Música, playlists, álbuns, vídeos, sites, downloads e biblioteca ganharam novas listas, capas, filtros, ilustrações e controles.
+- O player de música e vídeo, a fila, as letras, os controles de áudio e o navegador usam o novo visual. O miniplayer mantém as ações de reprodução à mão.
+- Renovamos o acesso à conta, o perfil, a comunidade, as retrospectivas e os ajustes. Corrigimos um conflito que escondia os detalhes da cápsula.
+- A interface respeita o tema, as cores escolhidas e as preferências de movimento e transparência reduzidos.
+- A sequência após a busca reconhece mais versões da mesma faixa para evitar repetições. Tocar e pausar um resultado exige menos leituras da biblioteca.
+
 ## 4.4.1
 
 - O player começa a preparar o áudio online enquanto salva a fila. A música pode começar com menos áudio em memória.

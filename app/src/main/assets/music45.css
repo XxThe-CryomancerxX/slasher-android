@@ -1,0 +1,468 @@
+/* Música • Discover, browse and listen */
+#screen-musica .page-heading h1 { font-size: clamp(35px, 5vw, 46px); letter-spacing: -.055em; }
+#screen-musica .music-tabs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  background: none;
+  gap: clamp(16px, 4vw, 28px);
+  margin: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0;
+}
+#screen-musica .music-tabs,
+#music-genres,
+#screen-musica .music-cover-grid,
+.genre-mix-styles {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+#screen-musica :is(.music-tabs, .music-cover-grid, .genre-mix-styles, #music-genres)::-webkit-scrollbar { display: none; }
+#screen-musica .music-tabs button {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -.015em;
+  color: var(--muted);
+  white-space: nowrap;
+  scroll-snap-align: center;
+}
+#screen-musica .music-tabs button[aria-pressed='true'] {
+  background: none;
+  color: var(--text);
+  box-shadow: none;
+  font-weight: 650;
+}
+#screen-musica .music-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+}
+#screen-musica .music-tabs button[aria-pressed='true']::after { transform: scaleX(1); }
+#screen-musica :is(.music-tabs, .music-cover-grid, .genre-mix-styles, #music-genres) button:focus-visible { outline-offset: -2px; }
+#screen-musica #music-suggestions:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "search" "mix" "saved";
+  gap: 28px;
+}
+#screen-musica #music-suggestions .music-discovery { grid-area: search; margin: 0; }
+#screen-musica #music-suggestions .music-mix { grid-area: mix; border: none; border-radius: 0; padding: 0; background: none; margin: 0; }
+#screen-musica #music-suggestions .music-personal-side { grid-area: saved; display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
+
+/* Keep the headings and action names available to screen readers. */
+#screen-musica .music-discovery > .section-top,
+#music-search-form .submit-label,
+#music-discovery-results .music-song-actions button span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#screen-musica #music-search-form { max-width: none; margin: 0; }
+#music-search-form .url-field,
+#music-downloaded .search-field {
+  display: flex;
+  align-items: center;
+  background: var(--veil-strong);
+  border: 0;
+  border-radius: 28px;
+  padding: 6px 6px 6px 17px;
+  min-height: 57px;
+  gap: 10px;
+  box-shadow: none;
+}
+#screen-musica :is(#music-query, #music-filter) {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  background: transparent;
+  padding: 0;
+  height: 44px;
+}
+#music-search-form .url-field > svg, #music-downloaded .search-field > svg { display: block; color: var(--muted); width: 19px; height: 19px; }
+#music-search-form .url-field button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+#music-search-form .url-field button svg { display: block; width: 20px; height: 20px; }
+#music-genres { display: flex; flex-wrap: nowrap; gap: 6px; margin: 8px 0 0; }
+#music-genres button {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 0 13px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 550;
+  flex: none;
+  scroll-snap-align: start;
+}
+#music-genres button::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  border-radius: 18px;
+  background: var(--surface);
+  z-index: -1;
+}
+#music-genres button.is-selected { color: var(--on-primary); }
+#music-genres button.is-selected::before { background: var(--primary); }
+#music-suggestions .search-results-toolbar { min-height: 44px; margin: 8px 0; }
+#music-suggestions .search-results-toolbar .text-button { min-height: 44px; padding: 0 12px; }
+#music-suggestions .music-connection-note { margin-top: 14px; }
+#music-discovery-results:empty { display: none; }
+#music-discovery-results,
+#screen-musica .music-track-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+#screen-musica :is(.music-search-song, .music-track) {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0;
+  min-height: 70px;
+  position: relative;
+  padding: 8px 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 12px;
+}
+#screen-musica .music-search-song { grid-template-columns: 50px minmax(0, 1fr) auto 44px; }
+#screen-musica :is(.music-track, .music-search-song) > .music-art {
+  grid-area: 1 / 1;
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  aspect-ratio: 1;
+}
+#screen-musica :is(.music-track-body, .music-song-copy) { padding: 0 6px 0 12px; min-width: 0; grid-area: 1 / 2; }
+#screen-musica :is(.music-track-title, .music-song-title) {
+  font-size: 15px;
+  line-height: 1.32;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#screen-musica :is(.music-track-meta, .music-song-meta, .music-song-artist) {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#screen-musica .music-song-meta { margin: 0; color: var(--faint); }
+#screen-musica .music-track-offline { color: var(--accent-text); white-space: normal; }
+#screen-musica :is(.music-track-actions, .music-song-actions) { grid-area: 1 / 3; display: flex; align-items: center; gap: 0; }
+#screen-musica .music-song-more { grid-area: 1 / 4; margin: 0; }
+#screen-musica :is(.music-track-actions, .music-song-actions) button,
+#screen-musica .music-song-more,
+#screen-musica .mix-rows .icon-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: none;
+  color: var(--muted);
+}
+#screen-musica :is(.music-song-actions, .music-track-actions, .mix-rows .icon-button, .music-song-more) svg { width: 20px; height: 20px; }
+#screen-musica :is(.music-track-actions .music-play, .music-song-actions .music-listen) { color: var(--text); background: var(--surface); }
+#screen-musica .music-song-actions .music-listen[data-playing="true"] { background: var(--accent); color: var(--on-accent); }
+#screen-musica .music-song-actions .music-listen[aria-busy="true"] svg { display: none; }
+#screen-musica .music-listen[aria-busy="true"]::before {
+  content: "";
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+}
+/* Let the cover and title start playback too, without obscuring adjacent actions. */
+#screen-musica :is(.music-search-song .music-listen, .music-track .music-play) { position: static; }
+#screen-musica :is(.music-search-song .music-listen, .music-track .music-play)::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+#screen-musica :is(.music-song-more, .music-save, .music-track-actions button:not(.music-play)) { position: relative; }
+
+/* Daily mix. A real sleeve sits over a grooved record, even with one track. */
+#music-suggestions .mix-heading {
+  --sleeve: clamp(86px, 26vw, 116px);
+  display: grid;
+  align-items: center;
+  justify-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px clamp(14px, 4vw, 22px);
+}
+#screen-musica #music-mix-art {
+  width: calc(var(--sleeve) * 1.42);
+  height: var(--sleeve);
+  grid-area: 1 / 1 / 3 / 2;
+  isolation: isolate;
+  overflow: visible;
+}
+#music-mix-art::before {
+  content: "";
+  position: absolute;
+  inset: 1% 0 1% auto;
+  aspect-ratio: 1;
+  height: 98%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff28, 0 6px 15px #0002;
+  background: var(--accent) url("vinyl.svg") center / contain no-repeat;
+}
+#music-mix-art .music-art {
+  inset: 0 auto auto 0;
+  border: none;
+  width: var(--sleeve);
+  height: var(--sleeve);
+  border-radius: 9px;
+  box-shadow: 0 4px 14px #0003;
+}
+#music-mix-art .music-art:nth-child(2) { transform: translateX(4%) scale(.95); }
+#music-mix-art .music-art:nth-child(3) { transform: translateX(8%) scale(.9); }
+#music-mix-art .music-art.is-fallback { background: var(--raised); color: var(--accent-text); }
+#music-mix-art .music-art svg { width: 38%; height: 38%; }
+#music-suggestions .mix-heading-copy { grid-area: 1 / 2; align-self: end; }
+#music-suggestions .mix-heading-copy h2 { font: 680 clamp(24px, 6.5vw, 32px)/1.07 var(--display-font); letter-spacing: -.045em; }
+#music-suggestions .mix-heading-copy p { margin: 5px 0 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#screen-musica #music-mix-play {
+  grid-area: 2 / 2;
+  justify-self: start;
+  align-self: start;
+  margin: 0;
+  padding: 0 17px;
+  min-height: 44px;
+  border-radius: 24px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+}
+#music-mix-art[hidden] + .mix-heading-copy { grid-column: 1 / -1; }
+#music-mix-art[hidden] ~ #music-mix-play { display: none; }
+#music-suggestions #music-daily-mix { margin-top: 14px; }
+#music-suggestions .mix-status { font-size: 14px; line-height: 1.5; margin: 0 0 8px; }
+#music-suggestions .mix-rows li { min-height: 58px; border: 0; }
+#music-suggestions .mix-track {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 58px;
+  border-radius: 10px;
+  padding: 6px 4px 6px 0;
+}
+#music-suggestions .mix-track > .meta { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+#music-suggestions .mix-track .music-art { width: 42px; height: 42px; border-radius: 8px; }
+#music-suggestions .mix-track-copy strong { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+#screen-musica .music-show-more { grid-column: 1 / -1; justify-self: start; min-height: 44px; margin-top: 6px; padding: 0 16px; border-radius: 22px; background: var(--surface); }
+
+/* Saved shelves and collections */
+#screen-musica .music-personal-side > * { min-width: 0; margin: 0; }
+#screen-musica .music-personal-side .section-top { align-items: center; margin: 0; gap: 8px; }
+#screen-musica .music-personal-side .section-top h2 { font-size: clamp(19px, 5vw, 22px); }
+#screen-musica .music-personal-side .section-top .text-link { min-height: 44px; flex: none; font-size: 13px; }
+#screen-musica .music-cover-grid,
+#screen-musica .music-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(136px, 45%), 1fr));
+  gap: 20px 14px;
+  margin: 12px 0 0;
+}
+#screen-musica .music-cover-grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(118px, 36vw, 168px);
+  padding-bottom: 4px;
+  margin-top: 8px;
+}
+#screen-musica :is(.music-collection-card, .music-cover-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+#screen-musica :is(.music-collection-card, .music-cover-card) > .music-art,
+#music-collection-cover .music-art { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+#screen-musica :is(.music-collection-card, .music-cover-card) > strong { margin: 10px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
+#screen-musica :is(.music-collection-card, .music-cover-card) > .meta { font-size: 12px; line-height: 1.4; margin-top: 3px; }
+#screen-musica .music-cover-grid.is-empty { grid-template-columns: minmax(0, 1fr); }
+#screen-musica .music-empty, #screen-musica .music-page-status { grid-column: 1 / -1; }
+#screen-musica .music-empty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 0;
+  padding: 18px;
+  gap: 12px;
+  border: none;
+  border-radius: 18px;
+  text-align: start;
+  background: var(--veil);
+}
+#screen-musica .music-empty h3 { font: 650 18px/1.2 var(--display-font); letter-spacing: -.02em; }
+#screen-musica .music-empty p { margin: 5px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+#screen-musica .music-empty button { min-height: 44px; padding: 0 14px; background: var(--veil-strong); color: var(--text); }
+#music-exclusions { padding: 0; border: none; border-top: 1px solid var(--rule); background: none; border-radius: 0; }
+#music-exclusions summary { padding: 16px 0; font-size: 14px; font-weight: 550; }
+#music-downloaded .list-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 6px; }
+#music-downloaded .search-field, #music-track-count { grid-column: 1 / -1; max-width: none; width: 100%; min-width: 0; }
+#screen-musica #music-downloaded select { min-width: 0; padding-inline: 12px 18px; width: 100%; text-overflow: ellipsis; border: 0; border-radius: 15px; background: var(--veil); }
+#music-track-count { font-size: 13px; text-align: left; }
+#music-track-list :is(.music-artist-row, .music-duplicate-row) { padding: 14px 0; min-height: 58px; }
+#music-track-list .music-artist-row strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
+#music-track-list .music-artist-row .meta { flex: none; }
+#music-collections .list-toolbar { display: flex; justify-content: space-between; gap: 10px; }
+#music-create { flex: none; background: var(--primary); color: var(--on-primary); }
+#music-collections .music-collection-heading { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; gap: 12px; }
+#music-collection-detail .collection-identity { padding: 0; background: none; }
+#music-collection-back { justify-self: start; min-height: 44px; padding-inline: 0 14px; }
+#music-collection-name { font: 670 clamp(22px, 5vw, 32px)/1.1 var(--display-font); letter-spacing: -.035em; overflow-wrap: anywhere; }
+#music-collection-description { font-size: 14px; color: var(--muted); }
+#music-collection-detail .music-collection-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#music-collection-detail .music-collection-actions button { min-height: 44px; padding-inline: clamp(10px, 3vw, 16px); font-size: 13px; }
+#music-collection-delete { color: var(--negative); }
+#music-offline { border: 0; border-radius: 18px; padding: 16px; margin: 10px 0 16px; background: var(--veil); }
+#music-offline .setting-row { padding: 0; margin: 0; }
+#music-offline .music-offline-summary { margin-top: 12px; }
+#music-dialog .music-dialog-row { border: 0; border-radius: 12px; min-height: 50px; padding: 12px 8px; font-size: 15px; font-weight: 500; }
+#music-dialog-description { overflow-wrap: anywhere; }
+#music-dialog .music-name-form :is(input, textarea) { border: 1px solid var(--rule); border-radius: 14px; background: var(--veil); }
+#music-dialog .music-name-form :is(input, textarea):focus { outline: 2px solid var(--accent); }
+#music-dialog .music-name-form .primary-button { min-height: 46px; }
+#music-dialog .playlist-cover-editor .music-art { border-radius: 14px; flex: none; }
+#music-dialog .music-dialog-track { border-color: var(--rule); min-height: 50px; }
+
+/* Both resume controls and the persistent player use the same compact artwork. */
+#music-continue { padding: 8px 12px 8px 8px; border: 0; border-radius: 17px; background: var(--veil); gap: 8px; }
+#music-continue .music-continue-open { gap: 12px; }
+#music-continue .music-art { width: 50px; height: 50px; border-radius: 10px; }
+#music-continue .music-now-copy strong { font-size: 14px; }
+#music-continue > .icon-button { width: 44px; height: 44px; background: var(--primary); color: var(--on-primary); }
+#music-now-playing.playback-dock {
+  background: var(--chrome-background);
+  backdrop-filter: var(--chrome-blur);
+  border: 1px solid var(--rule);
+  border-radius: 19px;
+  box-shadow: 0 5px 24px #0002;
+}
+#music-now-playing .playback-dock-controls { gap: 6px; padding-inline: 6px; }
+#music-now-playing .music-now-open { min-width: 0; gap: 10px; }
+#music-now-playing .music-now-copy { flex: 1; }
+#music-now-playing .music-art { width: 40px; height: 40px; flex: none; border-radius: 11px; }
+#music-now-playing .music-now-toggle { background: var(--primary); color: var(--on-primary); }
+#music-now-playing .music-meter { display: inline-flex; align-items: center; gap: 2px; height: 15px; flex: none; }
+#music-now-playing .music-meter i { display: block; width: 2px; height: 100%; background: var(--accent); border-radius: 1px; }
+#music-now-playing .music-meter i:nth-child(1) { height: 62%; }
+#music-now-playing .music-meter i:nth-child(3) { height: 76%; }
+#music-now-playing .playback-progress { width: calc(100% - 28px); margin-inline: auto; }
+#music-now-playing .playback-progress::-webkit-progress-value { border-radius: 2px; background: var(--accent); }
+#screen-musica .music-art.is-fallback svg { opacity: .95; }
+#screen-musica :is(.mix-rows .icon-button, .music-song-more, .music-add) svg { stroke-width: 3.5; stroke-linecap: round; }
+
+@media (max-width: 519px) {
+  #music-collection-detail .music-collection-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  #music-collection-detail .music-collection-actions button { min-width: 0; white-space: normal; padding-inline: 6px; }
+  #screen-musica .collection-track {
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 2px 0;
+    padding-top: 12px;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+  }
+  #screen-musica .collection-track > .music-track-actions { grid-area: 2 / 1 / 3 / -1; justify-self: end; gap: 6px; }
+}
+@media (max-width: 359px) {
+  #music-genres button { padding-inline: 8px; }
+  #screen-musica .music-search-song { grid-template-columns: 40px minmax(0, 1fr) auto 44px; }
+  #screen-musica .music-search-song > .music-art { width: 40px; height: 40px; }
+  #screen-musica .music-song-copy { padding: 0 4px 0 8px; }
+  #screen-musica .music-song-title { font-size: 14px; }
+  #screen-musica .music-song-meta .music-source-mode { display: none; }
+  #screen-musica .music-personal-side .section-top { flex-wrap: wrap; gap: 0; }
+}
+@media (min-width: 680px) {
+  #music-downloaded .list-toolbar { grid-template-columns: minmax(0, 1fr) 155px 160px; }
+  #music-downloaded .search-field { grid-column: 1; }
+  #screen-musica .music-cover-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #screen-musica .music-collection-grid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 22px; }
+  #music-suggestions .mix-heading { grid-template-columns: auto minmax(0, 1fr) auto; }
+  #screen-musica #music-mix-art, #screen-musica #music-mix-play, #music-suggestions .mix-heading-copy { grid-row: 1; align-self: center; }
+  #screen-musica #music-mix-play { grid-column: 3; }
+}
+@media (min-width: 1150px) {
+  #screen-musica #music-suggestions:not([hidden]) {
+    grid-template-areas: "search search" "mix saved";
+    grid-template-columns: minmax(0, 3fr) minmax(270px, 2fr);
+    column-gap: 40px;
+  }
+  #screen-musica .music-personal-side .music-cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  #screen-musica .music-personal-side .music-cover-grid.is-empty { grid-template-columns: minmax(0, 1fr); }
+  #screen-musica .music-discovery .search-results { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #screen-musica :is(.music-track, .music-search-song, .music-artist-row):hover, #music-dialog .music-dialog-row:hover { background: var(--veil); }
+  #music-genres button:not(.is-selected):hover::before { background: var(--veil-strong); }
+  #screen-musica :is(.music-cover-card, .music-collection-card):hover > .music-art { filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #screen-musica .music-tabs button::after { transition: transform 220ms var(--spring); }
+  #screen-musica :is(.music-pane, #music-collection-overview, #music-collection-detail):not([hidden]),
+  #music-discovery-results:not(:empty), #music-suggestions .genre-playlists, #music-suggestions .genre-playlist .mix-rows:not([hidden]) {
+    animation: music-enter 260ms var(--spring) both;
+  }
+  #screen-musica :is(.music-track, .music-search-song, .music-dialog-row), #music-genres button::before { transition: background-color 180ms ease; }
+  #music-mix-art::before { animation: music-record 480ms var(--spring) both; }
+  #music-now-playing .music-meter i { animation: music-level 690ms ease-in-out infinite alternate; }
+  #music-now-playing .music-meter i:nth-child(2) { animation-delay: -420ms; }
+  #music-now-playing .music-meter i:nth-child(3) { animation-delay: -210ms; }
+  #screen-musica .music-listen[aria-busy="true"]::before { animation: music-pending 800ms linear infinite; }
+}
+@keyframes music-enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes music-record { from { transform: translateX(-26%) rotate(-35deg); } }
+@keyframes music-level { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+@keyframes music-pending { to { transform: rotate(1turn); } }

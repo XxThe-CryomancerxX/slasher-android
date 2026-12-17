@@ -5,7 +5,7 @@
   const nav = document.querySelector('.bottom-nav');
   const tabs = [...nav.querySelectorAll('[data-route]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  const ease = 'cubic-bezier(.18,.82,.22,1)';
   let drag, settling, pending, frame;
   const selected = () => tabs.findIndex(tab => tab.matches('[aria-current="page"]'));
   let previous = selected();
@@ -40,10 +40,10 @@
     settling?.cancel();
     const screen = document.querySelector('#screen-' + event.detail);
     if (!screen) return;
-    const x = direction * (swipe ? Math.min(116, innerWidth * .25) : 42);
+    const x = direction * (swipe ? Math.min(148, innerWidth * .34) : 28);
     settling = animate(screen, {
-      transform: 'translate3d(' + x + 'px,' + (direction ? 0 : 10) + 'px,0)', opacity: .56
-    }, { transform: 'none', opacity: 1 }, swipe?.duration || 265);
+      transform: 'translate3d(' + x + 'px,' + (direction ? 0 : 10) + 'px,0)', opacity: swipe ? .76 : .48
+    }, { transform: 'none', opacity: 1 }, swipe?.duration || 300);
   });
 
   function animate(element, from, to, duration) {
@@ -99,7 +99,7 @@
     frame = requestAnimationFrame(() => {
       if (!drag) return;
       const progress = Math.min(1, distance / (drag.width * .42));
-      const shift = drag.next ? dx * .44 : dx * .1;
+      const shift = drag.next ? dx * .62 : Math.sign(dx) * Math.sqrt(distance) * 1.35;
       drag.screen.style.transform = 'translate3d(' + shift + 'px,0,0)';
       drag.screen.style.opacity = String(1 - progress * (drag.next ? .32 : .05));
       const start = drag.offsets[drag.index];
@@ -117,7 +117,7 @@
     const flick = distance >= 38 && distance / Math.max(1, event.timeStamp - time) > .55;
     if (!next || (!flick && distance < Math.min(112, width * .23))) return cancel();
     cancel(true);
-    pending = { route: next.dataset.route, duration: flick ? 215 : 285 };
+    pending = { route: next.dataset.route, duration: flick ? 238 : 320 };
     location.hash = pending.route;
   }, { passive: false });
 

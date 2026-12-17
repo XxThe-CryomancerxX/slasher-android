@@ -312,6 +312,9 @@ final class SlasherAccountScreen {
         TextView secret = text(code, 16, palette.text);
         secret.setTypeface(Typeface.MONOSPACE);
         secret.setTextIsSelectable(true);
+        secret.setPadding(dp(16),dp(16),dp(16),dp(16));
+        secret.setBackground(rounded(palette.surface,16));
+        secret.setLineSpacing(dp(4),1f);
         add(secret, 12);
         Runnable dismiss = () -> {
             secret.setText("");
@@ -577,16 +580,21 @@ final class SlasherAccountScreen {
         screen = new ScrollView(activity);
         screen.setBackgroundColor(palette.background);
         screen.setFillViewport(true);
+        screen.setVerticalScrollBarEnabled(false);
+        screen.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         FrameLayout inset = new FrameLayout(activity);
-        inset.setPadding(dp(16), dp(22), dp(16), dp(28));
+        int margin = dp(activity.getResources().getConfiguration().screenWidthDp < 360 ? 18 : 26);
+        inset.setPadding(margin, dp(24), margin, dp(26));
         screen.addView(inset);
-        fields = new LinearLayout(activity);
+        fields = new LinearLayout(activity) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                int width = Math.min(MeasureSpec.getSize(widthSpec), dp(432));
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightSpec);
+            }
+        };
         fields.setOrientation(LinearLayout.VERTICAL);
-        fields.setBackground(rounded(palette.surface, 24));
-        fields.setPadding(dp(18), dp(18), dp(18), dp(14));
-        int width = Math.max(1, activity.getResources().getConfiguration().screenWidthDp - 32);
-        inset.addView(fields, new FrameLayout.LayoutParams(dp(Math.min(432, width)),
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        inset.addView(fields, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         fields.setFocusableInTouchMode(true);
         fields.requestFocus();
 
@@ -594,21 +602,28 @@ final class SlasherAccountScreen {
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(activity);
         logo.setImageResource(R.drawable.ic_slasher);
-        logo.setBackground(rounded(palette.raised, 10));
+        logo.setBackground(rounded(palette.surface, 11));
         logo.setClipToOutline(true);
         logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        brand.addView(logo, new LinearLayout.LayoutParams(dp(38), dp(38)));
+        brand.addView(logo, new LinearLayout.LayoutParams(dp(36), dp(36)));
         TextView wordmark = text("Slasher", 22, palette.text);
         wordmark.setTypeface(displayTypeface);
+        wordmark.setLetterSpacing(-.03f);
         wordmark.setPaddingRelative(dp(10), 0, 0, 0);
         brand.addView(wordmark);
         add(brand, 0);
 
-        TextView heading = text(title, 31, palette.text);
+        TextView heading = text(title, 32, palette.text);
         heading.setTypeface(displayTypeface);
+        heading.setLetterSpacing(-.025f);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            heading.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        }
         if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
-        add(heading, 24);
-        add(text(description, 15, palette.muted), 5);
+        add(heading, 28);
+        TextView caption = text(description, 15, palette.muted);
+        caption.setLineSpacing(dp(3),1f);
+        add(caption, 6);
         status = new TextView(activity);
         status.setTypeface(interfaceTypeface);
         status.setTextColor(palette.accent);
@@ -628,19 +643,20 @@ final class SlasherAccountScreen {
         field.setHintTextColor(palette.muted);
         field.setTextColor(palette.text);
         field.setTextSize(16);
-        field.setMinHeight(dp(50));
-        field.setPadding(dp(14), dp(10), dp(14), dp(10));
-        GradientDrawable shape = rounded(palette.background, 12);
-        shape.setStroke(dp(1), palette.outline);
+        field.setMinHeight(dp(52));
+        field.setPadding(dp(16), dp(12), dp(16), dp(12));
+        GradientDrawable shape = rounded(palette.surface, 16);
+        int edge = palette.reducedTransparency ? palette.outline : PlaybackDesign.alpha(palette.outline, 168);
+        shape.setStroke(dp(1), edge);
         field.setBackground(shape);
         field.setOnFocusChangeListener((view, focused) -> {
-            shape.setStroke(dp(focused ? 2 : 1), focused ? palette.accent : palette.outline);
+            shape.setStroke(dp(focused ? 2 : 1), focused ? palette.accent : edge);
             field.invalidate();
         });
         TextView caption = text(label, 14, palette.text);
         caption.setLabelFor(field.getId());
-        add(caption, 14);
-        add(field, 5);
+        add(caption, 18);
+        add(field, 6);
         return field;
     }
 
@@ -654,7 +670,10 @@ final class SlasherAccountScreen {
         button.setAllCaps(false);
         button.setTypeface(interfaceTypeface);
         button.setTextColor(palette.text);
+        button.setTextSize(14);
         button.setMinHeight(dp(48));
+        button.setBackground(PlaybackDesign.ripple(activity, Color.TRANSPARENT, palette.text, 22));
+        PlaybackDesign.press(button);
         button.setOnClickListener(view -> {
             if (submit != null && submit.isEnabled()) action.run();
         });
@@ -665,22 +684,25 @@ final class SlasherAccountScreen {
     private void open(String label, Runnable submit) {
         this.submit = new Button(activity, null, 0);
         this.submit.setText(label);
+        this.submit.setGravity(Gravity.CENTER);
         this.submit.setAllCaps(false);
         this.submit.setTextSize(16);
         this.submit.setTypeface(displayTypeface);
         int[][] states = {new int[]{-android.R.attr.state_enabled}, new int[]{}};
-        this.submit.setTextColor(new ColorStateList(states, new int[]{palette.muted, palette.onAccent}));
+        this.submit.setTextColor(new ColorStateList(states, new int[]{palette.muted, palette.background}));
         this.submit.setMinHeight(dp(52));
         this.submit.setPaddingRelative(dp(12), dp(7), dp(12), dp(7));
-        GradientDrawable fill = rounded(palette.accent, 12);
-        fill.setColor(new ColorStateList(states, new int[]{palette.raised, palette.accent}));
-        int feedback = (palette.onAccent & 0x00ffffff) | 0x25000000;
+        GradientDrawable fill = rounded(palette.text, 26);
+        fill.setColor(new ColorStateList(states, new int[]{palette.raised, palette.text}));
+        int feedback = PlaybackDesign.alpha(palette.background, 38);
         this.submit.setBackground(new RippleDrawable(ColorStateList.valueOf(feedback), fill,
-                rounded(Color.WHITE, 12)));
+                rounded(Color.WHITE, 26)));
+        PlaybackDesign.press(this.submit);
         this.submit.setOnClickListener(view -> submit.run());
-        add(this.submit, 14);
-        display.accept(screen);
+        add(this.submit, 20);
         add(status, 5);
+        display.accept(screen);
+        PlaybackDesign.reveal(fields);
     }
 
     private void backToLogin() {
@@ -698,10 +720,7 @@ final class SlasherAccountScreen {
     }
 
     private GradientDrawable rounded(int color, int radius) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color);
-        shape.setCornerRadius(dp(radius));
-        return shape;
+        return PlaybackDesign.shape(activity,color,radius);
     }
 
     private void add(View view, int marginTop) {

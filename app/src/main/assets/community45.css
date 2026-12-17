@@ -1,0 +1,139 @@
+/* Community 4.5. The shell sets the user's glass, contrast and palette preferences. */
+:is(#social-content, #music-capsule) :is(.social-switcher, .recap-mode) {
+  gap: 3px;
+  padding: 4px;
+  background: var(--ground);
+  border-radius: calc(var(--radius-control) + 4px);
+  border: 1px solid var(--rule);
+}
+.recap-mode { display: grid; grid-template-columns: 1fr 1fr; }
+:is(.social-switcher, .recap-mode) > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border-radius: var(--radius-control);
+}
+:is(.social-switcher, .recap-mode) > button[aria-pressed=true] {
+  background: var(--raised);
+  color: var(--text);
+}
+.social-switcher [aria-pressed=true] .social-total { color: var(--accent-text); }
+#screen-perfil .social-panel, #music-capsule :is(.capsule-summary, .recap-launcher), #account-modal .account-modal {
+  background: var(--sheet-background);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule);
+}
+#account-modal .account-modal { border-radius: var(--radius-sheet); padding: clamp(18px, 5vw, 32px); }
+#account-title { font: 680 clamp(26px, 6vw, 34px)/1.05 var(--display-font); letter-spacing: -.04em; }
+#account-identity .account-profile-face { width: 58px; height: 58px; background: var(--raised); color: var(--accent-text); }
+#account-identity strong { font: 650 22px/1.15 var(--display-font); }
+#account-description { line-height: 1.55; color: var(--muted); }
+#account-modal .account-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#music-capsule .recap-launcher { gap: 20px; padding: clamp(16px, 3vw, 26px); margin-bottom: 30px; }
+.recap-launch-copy p { font-size: 14px; line-height: 1.5; }
+#recap-open { flex: 1 0 auto; }
+#music-capsule .capsule-heading { align-items: center; margin-bottom: 14px; }
+#music-capsule .capsule-heading h2 { font: 680 clamp(22px, 4vw, 28px)/1.12 var(--display-font); letter-spacing: -.035em; }
+#music-capsule .capsule-heading p { color: var(--muted); margin-top: 5px; font-size: 14px; }
+#capsule-months { gap: 6px; margin-inline: -3px; padding: 3px; scroll-padding-inline: 4px; }
+#capsule-months .capsule-month {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 7px;
+  min-width: 88px;
+  padding: 10px 12px;
+  color: var(--muted);
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+}
+#capsule-months .capsule-month[aria-pressed=true] { color: var(--text); background: var(--raised); border-color: var(--rule); }
+#capsule-months .capsule-month strong { font-weight: 650; font-size: 16px; }
+.capsule-month-meter { grid-column: 1/-1; display: flex; height: 3px; background: var(--rule); border-radius: 3px; }
+.capsule-month-meter span { border-radius: inherit; background: var(--muted); }
+[aria-pressed=true] .capsule-month-meter span { background: var(--accent-text); }
+#capsule-detail .capsule-summary { padding: clamp(16px, 3vw, 24px); }
+#capsule-detail .capsule-month-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+#capsule-detail .capsule-month-heading h3 { font: 660 22px/1.15 var(--display-font); letter-spacing: -.035em; }
+#capsule-detail .capsule-month-heading .meta { margin-top: 0; }
+#capsule-detail .capsule-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+  border-top: 1px solid var(--rule);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+#capsule-detail .capsule-stat-label { font-size: 13px; }
+#capsule-detail .capsule-time-value { gap: 5px; flex-wrap: wrap; }
+#capsule-detail .capsule-time-value strong {
+  font: 720 clamp(32px, 7vw, 46px)/1 var(--display-font);
+  letter-spacing: -.05em;
+  color: var(--accent-text);
+}
+#capsule-detail .capsule-artist { display: block; padding: 0; background: none; }
+#capsule-detail .capsule-artist strong { font: 640 clamp(18px, 4vw, 23px)/1.12 var(--display-font); letter-spacing: -.024em; }
+#capsule-detail .capsule-artist .meta { font-size: 12px; line-height: 1.35; }
+#capsule-detail .capsule-calendar { margin-top: 20px; }
+#capsule-detail .capsule-calendar-track { background: var(--rule); height: 3px; }
+#capsule-detail .capsule-calendar-track > span { display: block; background: var(--muted); height: 100%; }
+#music-capsule :is(.capsule-ranking, .capsule-comparison, .capsule-delivery) h3 {
+  font: 660 20px/1.2 var(--display-font);
+  letter-spacing: -.025em;
+}
+#capsule-detail .capsule-song { min-height: 68px; padding-block: 8px; }
+#capsule-detail .capsule-art { border-radius: 9px; }
+#capsule-detail .capsule-art.is-fallback { display: grid; place-items: center; color: var(--accent-text); }
+#capsule-detail .capsule-art.is-fallback::before {
+  content: "";
+  width: 4px;
+  height: 36%;
+  border-inline: 3px solid;
+  transform: skew(-20deg);
+}
+#capsule-detail .capsule-month-heading h3::first-letter { text-transform: uppercase; }
+#capsule-detail .capsule-song-body strong { font-size: 14px; font-weight: 620; }
+#capsule-detail .capsule-song-body .meta, #capsule-detail .capsule-song-time { font-size: 12px; }
+#capsule-detail .capsule-song-play { background: var(--sheet-background); border-radius: 50%; }
+#music-capsule .capsule-comparison { border: 0; background: transparent; padding: 20px 0; }
+#capsule-bars .capsule-bar-track { height: 5px; background: var(--rule); }
+#capsule-bars .capsule-bar-track span { background: var(--muted); }
+#capsule-bars .is-current .capsule-bar-track span { background: var(--accent-text); }
+#capsule-bars .capsule-bar-label, #capsule-bars .capsule-bar-value { font-size: 12px; overflow-wrap: anywhere; }
+#music-capsule .capsule-delivery { border-top: 1px solid var(--rule); }
+#recap-dialog .recap-story-header { padding-top: max(12px, env(safe-area-inset-top)); }
+#recap-dialog .recap-story-footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+#recap-dialog .recap-story-heading h2 { font: 650 18px/1.15 var(--display-font); letter-spacing: -.02em; }
+#recap-dialog .recap-story-heading p { margin-top: 3px; }
+#recap-dialog .recap-card > * { animation: none; }
+#recap-dialog .recap-progress { padding: 2px 18px 12px; }
+#recap-dialog .recap-progress span { height: 3px; }
+@media (max-width: 849px) {
+  #capsule-detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  #recap-period, #recap-open { flex: 1 0 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes community-enter { from { opacity: 0; transform: translateY(7px); } }
+  @keyframes community-fill { from { transform: scaleX(0); } }
+  #social-content .social-panel, .social-person-more, .social-panel details[open] .social-list,
+  #capsule-detail .capsule-summary, #capsule-detail .capsule-ranking {
+    animation: community-enter 230ms cubic-bezier(.18,.75,.22,1) backwards;
+  }
+  .social-panel summary::after { transition: transform 180ms ease; }
+  #recap-dialog .recap-card > * { animation: recap-arrive 240ms cubic-bezier(.18,.75,.22,1) backwards; }
+  #recap-dialog .recap-card > :nth-child(2) { animation-delay: 26ms; }
+  #recap-dialog .recap-card > :nth-child(n+3) { animation-delay: 46ms; }
+  #recap-dialog .recap-bar span { transform-origin: bottom; animation: recap-rise 420ms 80ms ease-out backwards; }
+  .recap-rank-bar, .capsule-calendar-track span, .capsule-bar-track span {
+    transform-origin: left;
+    animation: community-fill 400ms 70ms cubic-bezier(.18,.75,.22,1) backwards;
+  }
+}

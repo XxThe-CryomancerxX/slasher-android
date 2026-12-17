@@ -22,8 +22,6 @@
   const amount = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
   let scope = '', kind = 'month', catalog, transaction, timer, counter = 0;
   let report, cards = [], position = 0, touch, preview = false, muted = false;
-  const accents = ['#fa9274', '#f3ca7d', '#94d8c2', '#c5b8ff'];
-  let accent = accents[0];
 
   function element(tag, css, content) {
     const node = document.createElement(tag);
@@ -126,11 +124,18 @@
   }
   function ranking(rows, artists) {
     const list = element('ol', 'recap-rank');
+    const maximum = Math.max(0, ...rows.map(row => amount(row.listenedMs)));
     rows.forEach((row, index) => {
       const item = element('li');
       const name = element('div', 'recap-rank-name');
       name.append(element('strong', '', artists ? row.name : row.title));
       if (!artists && row.artist) name.append(element('span', '', row.artist));
+      if (maximum) {
+        const bar = element('span', 'recap-rank-bar');
+        bar.setAttribute('aria-hidden', 'true');
+        bar.style.width = amount(row.listenedMs) / maximum * 100 + '%';
+        name.append(bar);
+      }
       const rank = element('span', 'recap-rank-number', index + 1);
       rank.setAttribute('aria-hidden', 'true');
       item.append(rank, name, element('span', 'recap-rank-time', timeText(row.listenedMs)));
@@ -192,6 +197,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const palette = getComputedStyle(stage.closest('.recap-story'));
+    const accent = palette.getPropertyValue('--recap-highlight').trim();
     const ink = palette.getPropertyValue('--recap-ink').trim();
     const muted = palette.getPropertyValue('--recap-muted').trim();
     const text = (value, y, size, color, weight = 500) => {
@@ -239,6 +245,8 @@
     const pages = [
       { name: 'overview', title: annual ? 'Seu ano em músicas' : 'Seu mês em músicas', content: card => {
         card.classList.toggle('is-year', annual);
+        const image = cover(report.topTracks[0]);
+        if (image) card.prepend(image);
         card.append(element('p', 'recap-period-display', annual ? report.period : titleCase(localized(report.period, monthOnly))));
         if (!report.closed) card.append(element('p', '', 'O que você ouviu até agora.'));
       } },
@@ -287,9 +295,10 @@
     } });
     return pages;
   }
-  function render() {
+  function render(direction = 1) {
     const page = cards[position];
     const card = element('article', 'recap-card recap-' + page.name);
+    card.style.setProperty('--recap-entry', direction < 0 ? '-18px' : '18px');
     card.append(element('h3', '', page.title)); page.content(card);
     stage.replaceChildren(card); stage.scrollTop = 0;
     progress.replaceChildren(...cards.map((_, index) => element('span', index <= position ? 'visited' : '')));
@@ -309,7 +318,7 @@
     if (!cards.length || preview || dialog.hidden || position + delta < 0) return;
     if (position + delta === cards.length) { closeStory(); return; }
     if (stage.contains(document.activeElement)) next.focus();
-    position += delta; render();
+    position += delta; render(delta);
   }
   function receive(event) {
     if (!transaction || event.scope !== transaction.scope || event.requestId !== transaction.requestId
@@ -331,8 +340,6 @@
     }
     report = { ...data, topTracks: (data.topTracks || []).slice(0, 5), topArtists: (data.topArtists || []).slice(0, 5),
       months: (data.months || []).filter(month => periodPattern.test(month.key) && month.key.length === 7).slice(0, 12) };
-    accent = accents[Number(report.period.replace('-', '')) % accents.length];
-    dialog.querySelector('.recap-story').style.setProperty('--recap-coral', accent);
     cards = makeCards(); position = 0; preview = false; render();
     if (report.topTracks[0]?.trackKey && typeof bridge.startRecapAudio === 'function') {
       muted = false;

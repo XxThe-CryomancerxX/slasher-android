@@ -12,8 +12,13 @@ final class SearchRadio {
     static final int LIMIT = 15;
     private static final Pattern TALK = Pattern.compile(
             "\\b(montage|gameplay|amv|fan edit|nightcore|sub thai|sub esp|traducao|legendado|podcast|entrevista|react|reaction|reagindo|tutorial|karaoke|review|making of|behind the scenes|shorts|full album|album completo|compilacao|playlist|aula|como tocar|type beat)\\b");
+    // Strip the whole edition credit before folding punctuation, so "DJ Lua"
+    // in "(DJ Lua Remix)" never becomes part of the song's identity.
+    private static final Pattern EDITION = Pattern.compile(
+            "(?iu)[(\\[][^()\\[\\]]*\\b(?:remix|remaster(?:ed|izad[oa])?|instrumental|demo|"
+                    + "ac[oú]stic[oa]|acoustic|vers[aã]o|version|radio edit|rework)\\b[^()\\[\\]]*[)\\]]");
     private static final Pattern VERSION = Pattern.compile(
-            "\\s+(?:extended version|extended mix|radio edit|slowed|sped up|speed up|lyrics?|letra|traducao|legendado|official|video oficial|audio oficial|visualizer|remix|cover|ao vivo|live|acoustic|acustico|feat|ft|remastered)\\b.*$");
+            "\\s+(?:extended version|extended mix|radio edit|slowed|sped up|speed up|lyrics?|letra|traducao|legendado|official|video oficial|audio oficial|visualizer|remix|cover|ao vivo|live|acoustic|acustico|feat|ft|(?:[12][0-9]{3} )?remaster(?:ed|izad[oa])?)\\b.*$");
 
     private static final class Song {
         final JSONObject track;
@@ -32,7 +37,7 @@ final class SearchRadio {
             official = channel.endsWith(" - Topic") || channel.endsWith("VEVO")
                     || GenreMetadata.fold(track.optString("title")).contains("official")
                     || GenreMetadata.fold(track.optString("title")).contains("oficial");
-            String name = GenreMetadata.fold(parsed.title);
+            String name = GenreMetadata.fold(EDITION.matcher(parsed.title).replaceAll(" "));
             if (!artist.isEmpty() && name.startsWith(artist + " ")) name = name.substring(artist.length()+1);
             title = VERSION.matcher(name).replaceFirst("");
             duration = track.optLong("durationMs");
