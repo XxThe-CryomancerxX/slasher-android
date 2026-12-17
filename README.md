@@ -10,6 +10,10 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
 3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
 
+### Slasher 4.5.2
+
+Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a versão anterior. Não há migração de dados. Deslize horizontalmente fora dos carrosséis para trocar de aba. O ajuste de fluidez é automático. Para usar uma taxa alta, deixe essa opção habilitada na tela do Android, se disponível. Vídeos mantêm o ritmo de reprodução original.
+
 ### Slasher 4.5.1
 
 Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a versão anterior. Não há migração de dados. No **Início**, deslize pelas capas abaixo da busca e toque para ouvir. Se a biblioteca estiver vazia, escolha um estilo para começar.
@@ -268,14 +272,14 @@ Depois das verificações, gere o APK versionado, o ZIP de fontes, os metadados 
 assinatura e os hashes de distribuição:
 
 ```sh
-python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-4.5.1.apk
+python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-4.5.2.apk
 ```
 
 O empacotador confere versão e assinatura reais do APK e preserva as versões
 anteriores em `dist/`. `dist/SHA256SUMS` permite conferir ambos os pacotes.
 
-A 4.5.1 mantém o certificado Android Debug das versões anteriores para permitir
-a atualização sobre a 4.5. O APK de distribuição tem a depuração desativada.
+A 4.5.2 mantém o certificado Android Debug das versões anteriores para permitir
+a atualização sobre a 4.5.1. O APK de distribuição tem a depuração desativada.
 Planeje a migração da assinatura antes de trocar a chave. A chave privada fica
 fora do pacote de fontes.
 

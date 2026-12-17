@@ -139,7 +139,9 @@ public final class PlayerUi {
                 return false;
             }
         });
-        root=new FrameLayout(activity);root.setId(R.id.player_root);root.setBackgroundColor(audio?controls.background:Color.BLACK);
+        // A video surface supplies its own frame pacing, including in picture-in-picture.
+        root=audio?new MotionFrame(activity.getWindow()):new FrameLayout(activity);
+        root.setId(R.id.player_root);root.setBackgroundColor(audio?controls.background:Color.BLACK);
         artworkBackdrop=audio&&translucent
                 ?new ArtworkBackdrop(activity,controls.dark):null;
         if(artworkBackdrop!=null)root.addView(artworkBackdrop,new FrameLayout.LayoutParams(-1,-1));
@@ -346,6 +348,7 @@ public final class PlayerUi {
             if(bitmap!=null&&heroArtwork.isLaidOut()&&ValueAnimator.areAnimatorsEnabled()){
                 heroArtwork.setAlpha(.72f);
                 heroArtwork.setScaleX(.975f);heroArtwork.setScaleY(.975f);
+                MotionFrame.animation(root);
                 heroArtwork.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(280)
                         .setInterpolator(new PathInterpolator(.2f,.8f,.2f,1f)).start();
             }else {heroArtwork.setAlpha(1f);heroArtwork.setScaleX(1f);heroArtwork.setScaleY(1f);}
@@ -372,6 +375,7 @@ public final class PlayerUi {
             play.symbol = symbol;
             play.invalidate();
             if (play.isShown() && play.isLaidOut() && ValueAnimator.areAnimatorsEnabled()) {
+                MotionFrame.animation(root);
                 play.animate().cancel();
                 play.setScaleX(.92f); play.setScaleY(.92f);
                 play.animate().scaleX(1f).scaleY(1f).setDuration(200)

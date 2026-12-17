@@ -11,6 +11,9 @@
   const minuteText = ms => { const minutes = positive(ms) / 60000; return minutes > 0 && minutes < .1 ? '<0,1' : minutes.toLocaleString('pt-BR', { maximumFractionDigits: minutes < 10 ? 1 : 0 }); };
   let account = { authenticated: false, user: null, legacyLibrary: false };
   let capsule = null, selectedMonth = '', lastCapsuleRead = 0;
+  let monthScroll, latestDetail = '';
+  const shortDate = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
+  const longDate = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
   function nativeJson(method) {
     if (!bridge || typeof bridge[method] !== 'function') throw new Error('Abra o APK atualizado do Slasher para usar esta área.');
@@ -85,9 +88,9 @@
   });
 
   function titleFor(month) {
-    return clean(month.title, 100) || new Date(month.key + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return clean(month.title, 100) || longDate.format(new Date(month.key + '-15T12:00:00'));
   }
-  function shortMonth(key) { return new Date(key + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); }
+  function shortMonth(key) { return shortDate.format(new Date(key + '-15T12:00:00')).replace('.', ''); }
   function art(track) {
     const box = make('span', 'music-art capsule-art'); box.setAttribute('aria-hidden', 'true');
     const artwork = typeof track.artworkPath === 'string' && /^https:\/\/slasher\.local\/artwork\/[a-f0-9]{64}$/.test(track.artworkPath) ? track.artworkPath : '';
@@ -111,7 +114,13 @@
   }
   function playSong(song) { window.dispatchEvent(new CustomEvent('slasher-play-capsule-track', { detail: song })); }
   function renderDetail(month) {
-    const detail = $('#capsule-detail'); detail.replaceChildren();
+    // Native progress changes on every read. Only redraw if visible content changed.
+    const today = new Date();
+    const contents = JSON.stringify([month.key, month.title, month.closed, month.detailTruncated,
+      month.listenedMs, month.topArtist, month.topSongs, today.toDateString()]);
+    if (latestDetail === contents) return;
+    const detail = $('#capsule-detail');
+    detail.replaceChildren();
     const summary = make('section', 'capsule-summary'), heading = make('div', 'capsule-month-heading');
     heading.append(make('h3', '', titleFor(month)), make('span', 'meta', month.closed ? 'Cápsula fechada' : 'Em andamento')); summary.append(heading);
     const stats = make('div', 'capsule-stats'), time = make('div', 'capsule-time');
@@ -119,7 +128,7 @@
     const artist = make('div', 'capsule-artist'), top = month.detailTruncated ? { name: '' } : month.topArtist && typeof month.topArtist === 'object' ? month.topArtist : { name: typeof month.topArtist === 'string' ? month.topArtist : '' };
     artist.append(make('span', 'capsule-stat-label', 'Artista do mês'), make('strong', '', clean(top.name) || '—'));
     if (positive(top.listenedMs)) artist.append(make('span', 'meta num', minuteText(top.listenedMs) + ' min na sua companhia')); stats.append(artist); summary.append(stats);
-    const today = new Date(), thisKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0'); // taste-skill-ignore: ISO calendar month key.
+    const thisKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0'); // taste-skill-ignore: ISO calendar month key.
     if (!month.closed && month.key === thisKey) {
       const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), day = today.getDate();
       const calendar = make('div', 'capsule-calendar'); calendar.append(make('span', 'meta', 'O mês segue tocando'), make('span', 'meta num', day + ' de ' + days + ' dias'));
@@ -148,6 +157,7 @@
       }); ranking.append(list);
     }
     detail.append(ranking);
+    latestDetail = contents;
   }
   // Keep focus and the scroll position of the month strip between selections.
   $('#capsule-months').addEventListener('click', event => {
@@ -159,15 +169,37 @@
     strip.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     selectedMonth = month.key;
-    button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     renderDetail(month);
+    cancelAnimationFrame(monthScroll);
+    monthScroll = requestAnimationFrame(() => {
+      if (!button.isConnected || $('#music-capsule').hidden) return;
+      button.scrollIntoView({ inline: 'nearest', block: 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
   });
-  function renderCapsule() {
+  function renderCapsule(prior) {
     if (!capsule) return;
     const months = capsule.months, selected = months.find(month => month.key === selectedMonth) || months.find(month => month.key === capsule.currentMonth) || months[0];
     $('#capsule-content').hidden = !selected;
     if (!selected) { $('#capsule-status').textContent = 'Sua primeira cápsula aparece quando você começa a ouvir.'; $('#capsule-status').hidden = false; return; }
     selectedMonth = selected.key;
+    // Keep DOM focus and horizontal scrolling stable across background refreshes.
+    const sameStrip = prior?.months.length === months.length && months.every((month, index) => {
+      const old = prior.months[index];
+      return month.key === old.key && month.title === old.title && month.listenedMs === old.listenedMs;
+    });
+    if (!sameStrip) renderMonths(months);
+    renderDetail(selected);
+    if (!sameStrip || prior.currentMonth !== capsule.currentMonth) renderBars(months);
+    $('#capsule-comparison-note').textContent = account.user && account.user.username
+      ? 'O mês atual ainda está em andamento. O tempo inclui o histórico sincronizado neste perfil.'
+      : 'O mês atual ainda está em andamento. O tempo reflete o que você ouviu neste aparelho.';
+    const current = months.find(month => month.key === capsule.currentMonth);
+    if (current) $('#home-capsule-caption').textContent = minuteText(current.listenedMs) + ' min em ' + shortMonth(current.key) + '.';
+    $('#capsule-notifications').hidden = capsule.notificationsEnabled !== false || !bridge || typeof bridge.enableCapsuleNotifications !== 'function';
+    $('#capsule-notification-status').textContent = capsule.notificationsEnabled ? 'Avisos da cápsula ativados neste aparelho.' : 'Receba um aviso para abrir a cápsula fechada.';
+  }
+  function renderMonths(months) {
     const longest = Math.max(...months.map(month => month.listenedMs));
     $('#capsule-months').replaceChildren(...months.map(month => {
       const button = make('button', 'capsule-month');
@@ -182,16 +214,10 @@
       button.append(make('strong', '', shortMonth(month.key)), make('span', 'num', month.key.slice(0, 4)), meter);
       return button;
     }));
-    renderDetail(selected);
+  }
+  function renderBars(months) {
     const comparisons = months.slice(0, 6).reverse(), maximum = Math.max(0, ...comparisons.map(month => month.listenedMs));
     $('#capsule-bars').replaceChildren(...comparisons.map(month => { const row = make('div', 'capsule-bar-row' + (month.key === capsule.currentMonth ? ' is-current' : '')); row.append(make('span', 'capsule-bar-label', shortMonth(month.key) + ' ' + month.key.slice(0, 4))); const track = make('span', 'capsule-bar-track'), fill = make('span'); fill.style.width = maximum ? month.listenedMs / maximum * 100 + '%' : '0%'; track.append(fill); row.append(track, make('span', 'capsule-bar-value num', minuteText(month.listenedMs) + ' min')); return row; }));
-    $('#capsule-comparison-note').textContent = account.user && account.user.username
-      ? 'O mês atual ainda está em andamento. O tempo inclui o histórico sincronizado neste perfil.'
-      : 'O mês atual ainda está em andamento. O tempo reflete o que você ouviu neste aparelho.';
-    const current = months.find(month => month.key === capsule.currentMonth);
-    if (current) $('#home-capsule-caption').textContent = minuteText(current.listenedMs) + ' min em ' + shortMonth(current.key) + '.';
-    $('#capsule-notifications').hidden = capsule.notificationsEnabled !== false || !bridge || typeof bridge.enableCapsuleNotifications !== 'function';
-    $('#capsule-notification-status').textContent = capsule.notificationsEnabled ? 'Avisos da cápsula ativados neste aparelho.' : 'Receba um aviso para abrir a cápsula fechada.';
   }
   function readCapsule(force = false) {
     if (typeof bridge?.getTimeCapsuleState !== 'function' && typeof bridge?.getAvailableMonths === 'function') return;
@@ -201,7 +227,10 @@
       const value = nativeJson('getTimeCapsuleState');
       if (!monthKey(value.currentMonth) || !Array.isArray(value.months)) throw new Error('Não foi possível abrir sua cápsula. Tente atualizar.');
       const seen = new Set(); const months = value.months.filter(month => month && monthKey(month.key) && !seen.has(month.key) && seen.add(month.key)).slice(0, 1200).map(month => ({ ...month, listenedMs: positive(month.listenedMs) })).sort((a, b) => b.key.localeCompare(a.key));
-      capsule = { currentMonth: value.currentMonth, notificationsEnabled: value.notificationsEnabled, months }; $('#capsule-status').hidden = true; renderCapsule();
+      const prior = capsule;
+      capsule = { currentMonth: value.currentMonth, notificationsEnabled: value.notificationsEnabled, months };
+      $('#capsule-status').hidden = true;
+      renderCapsule(prior);
     } catch (error) { $('#capsule-status').textContent = clean(error.message, 500); $('#capsule-status').hidden = false; $('#capsule-content').hidden = !capsule; }
   }
   function openCapsule() { location.hash = 'musica?tab=capsule'; window.dispatchEvent(new CustomEvent('slasher-open-music-tab', { detail: 'capsule' })); }
@@ -214,7 +243,7 @@
     previousEvent(event); let value = event;
     if (typeof value === 'string') try { value = JSON.parse(value); } catch (_) { return; }
     if (!value || typeof value !== 'object') return;
-    if (value.type === 'account') { if (value.scopeChanged !== false) { selectedMonth = ''; capsule = null; $('#capsule-content').hidden = true; $('#home-capsule-caption').textContent = 'Seu mês em músicas.'; } readAccount(); if (typeof value.error === 'string' && value.error.trim()) { account.error = clean(value.error, 500); renderAccount(); } readCapsule(true); }
+    if (value.type === 'account') { if (value.scopeChanged !== false) { selectedMonth = ''; capsule = null; latestDetail = ''; $('#capsule-content').hidden = true; $('#home-capsule-caption').textContent = 'Seu mês em músicas.'; } readAccount(); if (typeof value.error === 'string' && value.error.trim()) { account.error = clean(value.error, 500); renderAccount(); } readCapsule(true); }
     else if (value.type === 'capsule') readCapsule(true);
     else if (value.type === 'music' && (!$('#music-capsule').hidden || location.hash.split('?')[0] === '#inicio')) readCapsule();
   };

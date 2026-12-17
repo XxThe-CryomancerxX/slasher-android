@@ -1,5 +1,12 @@
 # Slasher changelog
 
+## 4.5.2
+
+- Ao deslizar entre abas, a página atual e a próxima acompanham o dedo. A velocidade e a direção no fim do gesto determinam se a troca continua ou volta ao ponto de partida.
+- Corrigimos o salto ao soltar o dedo e preservamos a rolagem das páginas e das listas horizontais. A retrospectiva também acompanha o arrasto.
+- Otimizamos as animações de listas, capas, miniplayer, perfil e cápsula. A interface evita redesenhar elementos que continuam iguais.
+- No Android 12 ou superior, o Slasher solicita até 120 Hz durante a interação nas telas compatíveis, incluindo o player de áudio, a fila e as letras. A preferência é temporária e respeita a economia de bateria e as animações desativadas. A taxa efetiva depende do aparelho e do sistema.
+
 ## 4.5.1
 
 - O Início ganhou a seção Para você, com até dez músicas da biblioteca, incluindo faixas online salvas. O mix considera seu histórico e favoritos, dá espaço a artistas diferentes e respeita as músicas e os artistas que você ocultou.

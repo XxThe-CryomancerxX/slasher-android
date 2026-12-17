@@ -82,6 +82,7 @@ final class PlaybackDesign {
 
     static void reveal(View view) {
         if (!ValueAnimator.areAnimatorsEnabled()) return;
+        MotionFrame.animation(view);
         view.animate().cancel();
         view.setTranslationY(dp(view.getContext(), 12));
         view.setAlpha(.7f);

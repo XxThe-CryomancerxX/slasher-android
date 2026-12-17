@@ -133,7 +133,13 @@
     $('social-save-mix').hidden = true;
     $('social-listening').hidden = false;
     send('taste', { username: target }, '', true);
-    $('social-listening').scrollIntoView({ block: 'nearest' });
+    requestAnimationFrame(() => {
+      const panel = $('social-listening');
+      if (active() && !panel.hidden && target === person.username) {
+        panel.scrollIntoView({ block: 'nearest',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    });
   }
   function renderOverview(data) {
     overview = data;

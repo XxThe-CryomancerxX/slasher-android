@@ -123,8 +123,11 @@
 @media (prefers-reduced-motion: no-preference) {
   @keyframes community-enter { from { opacity: 0; transform: translateY(7px); } }
   @keyframes community-fill { from { transform: scaleX(0); } }
-  #social-content .social-panel, .social-person-more, .social-panel details[open] .social-list,
-  #capsule-detail .capsule-summary, #capsule-detail .capsule-ranking {
+  /* Long friend lists stay in place as panels open. */
+  #social-content .social-panel > .social-form { animation: studio-arrive 200ms var(--spring) backwards; }
+  #social-content .social-panel > :is(h2, .section-top), .social-person-more,
+  .social-panel details[open] .social-list > :nth-child(-n+4),
+  #capsule-detail .capsule-summary, #capsule-detail .capsule-ranking > h3 {
     animation: community-enter 230ms cubic-bezier(.18,.75,.22,1) backwards;
   }
   .social-panel summary::after { transition: transform 180ms ease; }

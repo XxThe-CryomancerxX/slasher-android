@@ -354,5 +354,6 @@ main :is(input, select, button, a, summary) { scroll-margin-block-start: 76px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(button, a):active { transform: none; }
+  /* Match the specificity of the default press effect. */
+  button:active, a:active { transform: none; }
 }

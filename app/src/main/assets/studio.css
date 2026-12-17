@@ -90,8 +90,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .modal-backdrop:not([hidden]) .modal { animation: studio-sheet 265ms var(--studio-ease) backwards; }
-  .mix-art .music-art { animation: studio-arrive 260ms var(--studio-ease) backwards; }
-  .music-pane:not([hidden]), .playback-dock:not([hidden]) {
+  .mix-art .music-art:first-child { animation: studio-arrive 260ms var(--studio-ease) backwards; }
+  .playback-dock:not([hidden]) {
     animation: studio-rise 240ms var(--studio-ease) backwards;
   }
   .recap-card > * { animation: recap-arrive 270ms var(--studio-ease) backwards; }
@@ -99,11 +99,11 @@
   .recap-card > :nth-child(n+3) { animation-delay: 52ms; }
   .toast:not([hidden]) { animation: toast-rise 240ms var(--studio-ease) backwards, toast-fade 155ms ease-in 5345ms forwards; }
   .switch:after { transition: transform 210ms var(--studio-ease); }
-  button, a, .capsule-month-btn {
-    transition: transform 190ms var(--studio-ease), opacity 160ms ease-out, color 160ms ease-out;
+  button, a {
+    transition: transform 190ms var(--studio-ease), opacity 160ms ease-out;
   }
   button:active, a:active { transition-duration: 75ms; }
-  .tabs button, .switch, .accent-swatch { transition: background-color 180ms ease, color 150ms ease, transform 160ms var(--studio-ease); }
+  .tabs button, .switch, .accent-swatch { transition: transform 160ms var(--studio-ease); }
   .bottom-nav a svg { transition: transform 240ms var(--studio-ease), color 170ms ease; }
   .bottom-nav a[aria-current='page'] svg { transform: translateY(-1px) scale(1.06); }
   .bar-fill { transition: transform 320ms var(--studio-ease); }

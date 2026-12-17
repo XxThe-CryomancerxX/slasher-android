@@ -61,7 +61,7 @@ public final class QueuePanel {
    @Override public void clearView(@NonNull RecyclerView recycler,@NonNull RecyclerView.ViewHolder holder){super.clearView(recycler,holder);if(!dragged.isEmpty()&&moved){String id=dragged;int at=0;for(int i=0;i<rows.size();i++)if(id.equals(rows.get(i).optString("entryId"))){at=i;break;}String anchor=at==0?"":rows.get(at-1).optString("entryId");edit(Jsons.of("action","move","entryId",id,"anchorId",anchor));}dragged="";moved=false;}
   });touch.attachToRecyclerView(list);
   list.addOnScrollListener(new RecyclerView.OnScrollListener(){@Override public void onScrolled(@NonNull RecyclerView view,int dx,int dy){LinearLayoutManager layout=(LinearLayoutManager)list.getLayoutManager();if(dy>0&&dragged.isEmpty()&&!loading&&state!=null&&firstOffset+rows.size()<state.total&&layout.findLastVisibleItemPosition()>=rows.size()-8)load(firstOffset+rows.size(),true);}});
-  dialog.setContentView(root);dialog.setOnDismissListener(d->{closed=true;generation++;worker.shutdownNow();main.removeCallbacksAndMessages(null);});
+  MotionFrame.showContent(dialog,root);dialog.setOnDismissListener(d->{closed=true;generation++;worker.shutdownNow();main.removeCallbacksAndMessages(null);});
   ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{androidx.core.graphics.Insets bars=insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());view.setPadding(dp(20)+bars.left,dp(8)+bars.top,dp(20)+bars.right,dp(8)+bars.bottom);return insets;});
  }
  public void close(){if(!closed){dialog.dismiss();closed=true;generation++;worker.shutdownNow();main.removeCallbacksAndMessages(null);}}

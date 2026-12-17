@@ -391,7 +391,7 @@
 #music-now-playing .music-now-copy { flex: 1; }
 #music-now-playing .music-art { width: 40px; height: 40px; flex: none; border-radius: 11px; }
 #music-now-playing .music-now-toggle { background: var(--primary); color: var(--on-primary); }
-#music-now-playing .music-meter { display: inline-flex; align-items: center; gap: 2px; height: 15px; flex: none; }
+#music-now-playing .music-meter { display: inline-flex; align-items: center; gap: 2px; height: 15px; flex: none; contain: paint; }
 #music-now-playing .music-meter i { display: block; width: 2px; height: 100%; background: var(--accent); border-radius: 1px; }
 #music-now-playing .music-meter i:nth-child(1) { height: 62%; }
 #music-now-playing .music-meter i:nth-child(3) { height: 76%; }
@@ -451,12 +451,20 @@
 
 @media (prefers-reduced-motion: no-preference) {
   #screen-musica .music-tabs button::after { transition: transform 220ms var(--spring); }
-  #screen-musica :is(.music-pane, #music-collection-overview, #music-collection-detail):not([hidden]),
-  #music-discovery-results:not(:empty), #music-suggestions .genre-playlists, #music-suggestions .genre-playlist .mix-rows:not([hidden]) {
-    animation: music-enter 260ms var(--spring) both;
+  /* Avoid compositing a full library, playlist or result set on tab changes. */
+  #music-search-form, #music-genres,
+  #music-downloaded > .list-toolbar, #music-collection-overview > .list-toolbar,
+  #music-collection-detail > .music-collection-heading, #music-capsule .capsule-heading {
+    animation: studio-arrive 200ms var(--spring) backwards;
   }
-  #screen-musica :is(.music-track, .music-search-song, .music-dialog-row), #music-genres button::before { transition: background-color 180ms ease; }
-  #music-mix-art::before { animation: music-record 480ms var(--spring) both; }
+  #music-suggestions .mix-heading,
+  #music-discovery-results > :nth-child(-n+4), #music-suggestions .genre-playlist-lead,
+  #music-suggestions .genre-playlist .mix-rows:not([hidden]) > :nth-child(-n+4) {
+    animation: music-enter 240ms var(--spring) backwards;
+  }
+  /* Scaling the button would also shrink its absolute, full-row tap target. */
+  #screen-musica :is(.music-play, .music-listen):active { transform: none; opacity: .72; }
+  #music-mix-art::before { animation: music-record 480ms var(--spring) backwards; }
   #music-now-playing .music-meter i { animation: music-level 690ms ease-in-out infinite alternate; }
   #music-now-playing .music-meter i:nth-child(2) { animation-delay: -420ms; }
   #music-now-playing .music-meter i:nth-child(3) { animation-delay: -210ms; }

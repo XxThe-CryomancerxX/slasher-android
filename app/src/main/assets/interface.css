@@ -154,12 +154,14 @@ main .list-toolbar select option,.search-options select option {color:var(--text
   #home-recommendations-list {grid-auto-columns:clamp(128px,calc((100% - 52px) / 5),192px)}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .home-pick .pick-frame {transition:transform 180ms var(--spring)}
-  .home-pick:active .pick-frame {transform:scale(.96)}
-  .home-pick {animation:slide-up 265ms var(--spring) backwards}
-  .home-pick:nth-child(2) {animation-delay:30ms}
-  .home-pick:nth-child(3) {animation-delay:60ms}
-  .home-pick:nth-child(4) {animation-delay:90ms}
+  /* Limit entrance layers to the visible covers. The button handles presses. */
+  .home-pick:nth-child(-n+4) {animation:slide-up 250ms var(--spring) backwards}
+  .home-pick:nth-child(2) {animation-delay:25ms}
+  .home-pick:nth-child(3) {animation-delay:50ms}
+  .home-pick:nth-child(4) {animation-delay:75ms}
+  @media(min-width:641px) {
+    .home-pick:nth-child(5) {animation:slide-up 250ms 100ms var(--spring) backwards}
+  }
 }
 
 /* Local files use the cover as their leading edge. Keep metadata and actions aligned. */

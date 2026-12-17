@@ -175,7 +175,7 @@ public final class MainActivity extends ComponentActivity {
         ProcessLifecycleOwner.get().getLifecycle().addObserver(libraryLifecycle);
     }
     private void attachWebView() {
-        webContainer = new FrameLayout(this);
+        webContainer = new MotionFrame(getWindow());
         webContainer.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         if (Build.VERSION.SDK_INT >= 35) {

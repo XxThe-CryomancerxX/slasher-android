@@ -432,9 +432,13 @@
     document.title = `Slasher — ${$(`#title-${route}`).textContent}`;
     renderRoute();
     window.dispatchEvent(new CustomEvent('slasher-route', { detail: route }));
-    window.scrollTo(0, routeScroll.get(route) || 0);
     cancelAnimationFrame(scrollRestore);
-    scrollRestore = requestAnimationFrame(() => window.scrollTo(0, routeScroll.get(route) || 0));
+    // Restore in the same frame as the route change, after the other hash listeners
+    // have populated the new page. Avoid a second layout on every tab switch.
+    const top = routeScroll.get(route) || 0;
+    scrollRestore = requestAnimationFrame(() => {
+      if (Math.abs(window.scrollY - top) > .5) window.scrollTo(0, top);
+    });
   }
   function newLink() {
     location.hash = 'inicio';
@@ -825,13 +829,17 @@
     }
   });
   window.SlasherUI = Object.freeze({ resolveUrl: beginResolve, toast, openModal, closeModal,
-    accountScope: () => state.accountScope, dismissToast: () => { clearTimeout(toastTimer); $('#toast').hidden = true; } });
+    accountScope: () => state.accountScope, scrollForRoute: name => routeScroll.get(name) || 0,
+    dismissToast: () => { clearTimeout(toastTimer); $('#toast').hidden = true; } });
   window.onNativeEvent = event => {
     if (typeof event === 'string') try { event = JSON.parse(event); } catch (_) { return; }
     if (!event || typeof event !== 'object') return;
     if (event.type === 'state') readState(route === 'downloads');
     if (event.type === 'account') {
-      if (event.scopeChanged !== false) routeScroll.clear();
+      if (event.scopeChanged !== false) {
+        routeScroll.clear();
+        window.dispatchEvent(new Event('slasher-account-reset'));
+      }
       readState(true);
     }
     if (event.type === 'resolved') showFormats(event);

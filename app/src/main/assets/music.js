@@ -7,6 +7,8 @@
   const ui = window.SlasherUI;
   let data = { tracks: [], onlineTracks: [], suggestions: [], albums: [], playlists: [] };
   let nowPlaying = null;
+  const playbackDock = $('#music-now-playing');
+  const playbackProgress = $('.playback-progress', playbackDock);
   let rawState = '', nowSignature = '', mutationError = '', tab = 'suggestions', selected = null, shown = 100;
   let sequence = 0, timer, pageTimer;
   let pageScope = ui.accountScope() || 'guest';
@@ -118,18 +120,14 @@
     const scope = ui.accountScope() || pageScope;
     const current = value?.active && isTrack(value) && (!value.scope || value.scope === scope) ? value : null;
     nowPlaying = current;
-    const strip = $('#music-now-playing');
-    const controls = $('.playback-dock-controls', strip);
-    const dockArt = $('.playback-dock-art', strip);
-    const progress = $('.playback-progress', strip);
+    // Position reports don't need to touch the dock layout or restart its animations.
     const duration = Number(current?.duration || current?.durationMs) || 0;
-    progress.hidden = duration <= 0;
+    if (playbackProgress.hidden !== (duration <= 0)) playbackProgress.hidden = duration <= 0;
     if (duration > 0) {
-      progress.max = duration;
-      progress.value = Math.max(0, Math.min(duration, Number(current.positionMs) || 0));
+      const position = Math.max(0, Math.min(duration, Number(current.positionMs) || 0));
+      if (playbackProgress.max !== duration) playbackProgress.max = duration;
+      if (playbackProgress.value !== position) playbackProgress.value = position;
     }
-    strip.hidden = !current;
-    document.body.classList.toggle('has-playback-dock', Boolean(current));
     const canSkip = Boolean(current && (current.canSkipNext || Number(current.queueTotal) > 1 &&
       (Number(current.globalIndex) + 1 < Number(current.queueTotal) || current.repeatMode === 'all')));
     const signature = JSON.stringify(current ? {uri:current.uri,title:current.title,artist:current.artist,
@@ -137,6 +135,11 @@
       artworkPath:current.artworkPath,thumbnailPath:current.thumbnailPath,canSkip} : null);
     if (signature === nowSignature) return;
     nowSignature = signature;
+    const strip = playbackDock;
+    const controls = $('.playback-dock-controls', strip);
+    const dockArt = $('.playback-dock-art', strip);
+    strip.hidden = !current;
+    document.body.classList.toggle('has-playback-dock', Boolean(current));
     const focused = strip.contains(document.activeElement) ? document.activeElement.dataset.nowAction : '';
     if (!current) {
       controls.replaceChildren();
@@ -160,14 +163,14 @@
     meter.append(n('i'), n('i'), n('i'));
     open.append(albumArt, copy, meter);
     const image = albumArt.querySelector('img');
-    dockArt.replaceChildren();
-    if (image) {
+    if (!image) dockArt.replaceChildren();
+    else if (dockArt.firstElementChild?.src !== image.src) {
       const ambient = n('img');
       ambient.alt = '';
       ambient.decoding = 'async';
       ambient.src = image.src;
       ambient.addEventListener('error', () => ambient.remove(), { once: true });
-      dockArt.append(ambient);
+      dockArt.replaceChildren(ambient);
     }
     const toggle = button(current.playing ? 'Pausar música' : 'Reproduzir música',
       () => playbackCommand('toggle'), 'icon-button music-now-toggle', current.playing ? 'pause' : 'play');
@@ -796,7 +799,12 @@
           else while (rows.childElementCount > preview) rows.lastElementChild.remove();
           toggle.setAttribute('aria-expanded', String(expand));
           toggle.textContent = expand ? 'Mostrar menos' : label;
-          if (!expand) toggle.scrollIntoView({ block: 'nearest' });
+          if (!expand) requestAnimationFrame(() => {
+            if (toggle.isConnected && toggle.getAttribute('aria-expanded') === 'false') {
+              toggle.scrollIntoView({ block: 'nearest',
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+            }
+          });
         }, 'text-button music-show-more');
         toggle.setAttribute('aria-controls', rows.id);
         toggle.setAttribute('aria-expanded', 'false');

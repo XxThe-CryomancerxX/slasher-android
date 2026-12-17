@@ -106,7 +106,7 @@ public final class LyricsPanel {
             view.setPadding(dp(16)+safe.left,dp(6)+safe.top,dp(16)+safe.right,dp(8)+safe.bottom);
             return insets;
         });
-        dialog.setContentView(root);dialog.setOnDismissListener(d->{viewGeneration++;main.removeCallbacks(pulse);cancelFollowMotion();if(confirmation!=null)confirmation.dismiss();});
+        MotionFrame.showContent(dialog,root);dialog.setOnDismissListener(d->{viewGeneration++;main.removeCallbacks(pulse);cancelFollowMotion();if(confirmation!=null)confirmation.dismiss();});
         select(snapshot());buildReader();dialog.show();Window window=dialog.getWindow();
         if(window!=null){window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));window.setLayout(-1,-1);window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);window.setStatusBarColor(ground);window.setNavigationBarColor(ground);if(!dark)window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
         PlaybackDesign.reveal(root);
@@ -267,6 +267,7 @@ public final class LyricsPanel {
             final int[] pixels={0};ValueAnimator animation=ValueAnimator.ofInt(0,distance);animation.setDuration(LyricsFollowMotion.DURATION_MS);animation.setInterpolator(new PathInterpolator(.22f,.64f,.24f,1f));
             animation.addUpdateListener(value->{if(scrollAnimator!=value)return;if(closed||paused||editing||touching||!following||list!=target||viewGeneration!=reader||generation!=track||active!=line){cancelFollowMotion();return;}int next=(Integer)value.getAnimatedValue(),delta=next-pixels[0];pixels[0]=next;if(delta!=0)target.scrollListBy(delta);});
             animation.addListener(new AnimatorListenerAdapter(){@Override public void onAnimationEnd(Animator value){if(scrollAnimator==value){scrollAnimator=null;ownedMotion=false;}}});
+            MotionFrame.animation(root);
             scrollAnimator=animation;ownedMotion=true;animation.start();
         }};
         postedList=target;alignTask=alignment;target.post(alignment);

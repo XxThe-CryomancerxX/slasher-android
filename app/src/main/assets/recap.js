@@ -22,6 +22,8 @@
   const amount = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
   let scope = '', kind = 'month', catalog, transaction, timer, counter = 0;
   let report, cards = [], position = 0, touch, preview = false, muted = false;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let dragFrame = null, settle;
 
   function element(tag, css, content) {
     const node = document.createElement(tag);
@@ -99,6 +101,7 @@
     if (!dialog.hidden) ui.closeModal('#recap-dialog');
   }
   function showMessage(title, description, retry) {
+    resetGesture();
     report = null; cards = []; position = 0;
     progress.hidden = footer.hidden = true;
     audio.hidden = exportButton.hidden = true;
@@ -192,6 +195,7 @@
   function previewImage() {
     const page = cards[position];
     if (!page || preview) return;
+    resetGesture();
     const canvas = document.createElement('canvas');
     canvas.width = 1080; canvas.height = 1920;
     const ctx = canvas.getContext('2d');
@@ -296,6 +300,7 @@
     return pages;
   }
   function render(direction = 1) {
+    resetGesture();
     const page = cards[position];
     const card = element('article', 'recap-card recap-' + page.name);
     card.style.setProperty('--recap-entry', direction < 0 ? '-18px' : '18px');
@@ -364,24 +369,80 @@
   });
   new MutationObserver(() => {
     if (dialog.hidden) {
+      resetGesture();
       audio.hidden = true;
       bridge?.endRecapAudio?.();
     }
   }).observe(dialog, { attributeFilter: ['hidden'] });
   previous.addEventListener('click', () => advance(-1));
   next.addEventListener('click', () => advance(1));
+  // One compositor transform per displayed frame, even if the digitizer samples faster.
+  // Keep vertical scrolling native (the stage has touch-action: pan-y).
+  function paintDrag() {
+    dragFrame = null;
+    if (!touch || reducedMotion.matches) return;
+    const { card, dx } = touch;
+    const atEnd = dx > 0 ? position === 0 : position === cards.length - 1;
+    const offset = (atEnd ? 18 : 94) * Math.tanh(dx / 128);
+    card.style.transform = 'translate3d(' + offset + 'px,0,0)';
+  }
+  function resetGesture(springBack = false) {
+    if (dragFrame !== null) cancelAnimationFrame(dragFrame);
+    dragFrame = null;
+    settle?.cancel();
+    settle = null;
+    if (!touch) return;
+    const { card } = touch;
+    touch = null;
+    const from = card.style.transform;
+    card.style.removeProperty('transform');
+    if (springBack && from && !reducedMotion.matches && card.animate) {
+      settle = card.animate([{ transform: from }, { transform: 'none' }],
+        { duration: 190, easing: 'cubic-bezier(.18,.82,.22,1)' });
+    }
+  }
   stage.addEventListener('pointerdown', event => {
-    if (!event.target.closest('button')) touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  });
-  stage.addEventListener('pointercancel', () => { touch = null; });
+    const multiTouch = touch && touch.id !== event.pointerId;
+    resetGesture();
+    if (multiTouch || !cards.length || dialog.hidden || preview || event.button !== 0 ||
+        event.target.closest('button, a, input, select, textarea')) return;
+    touch = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      time: event.timeStamp, dx: 0, card: stage.firstElementChild };
+  }, { passive: true });
+  stage.addEventListener('pointermove', event => {
+    if (touch?.id !== event.pointerId) return;
+    const dx = event.clientX - touch.x;
+    if (!touch.active) {
+      const dy = event.clientY - touch.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (Math.abs(dx) <= 1.4 * Math.abs(dy)) { resetGesture(); return; }
+      touch.active = true;
+      // Capture only after a horizontal intent, leaving taps and page scroll alone.
+      try { stage.setPointerCapture(event.pointerId); } catch (_) { /* Pointer already released. */ }
+    }
+    touch.dx = dx;
+    if (!reducedMotion.matches && dragFrame === null) dragFrame = requestAnimationFrame(paintDrag);
+  }, { passive: true });
   stage.addEventListener('pointerup', event => {
     if (touch?.id !== event.pointerId) return;
-    const dx = event.clientX - touch.x, dy = event.clientY - touch.y; touch = null;
-    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
-      if (dx < 0 && position < cards.length - 1) advance(1);
-      else if (dx > 0) advance(-1);
-    }
-  });
+    const dx = event.clientX - touch.x, dy = event.clientY - touch.y;
+    const distance = Math.abs(dx), elapsed = Math.max(1, event.timeStamp - touch.time);
+    const swipe = distance >= 50 || (distance >= 28 && distance / elapsed >= .55);
+    const delta = dx < 0 ? 1 : -1;
+    const move = swipe && distance > 1.4 * Math.abs(dy)
+      && position + delta >= 0 && position + delta < cards.length;
+    resetGesture(!move);
+    if (move) advance(delta);
+  }, { passive: true });
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    stage.addEventListener(type, event => {
+      // An implicit capture on a child ends when capture transfers to the stage.
+      if (type === 'lostpointercapture' && event.target !== stage) return;
+      if (event.pointerId === touch?.id) resetGesture(true);
+    }, { passive: true });
+  }
+  reducedMotion.addEventListener?.('change', () => resetGesture());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetGesture(); });
   document.addEventListener('keydown', event => {
     if (dialog.hidden || !cards.length || preview) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

@@ -1,0 +1,10 @@
+/* Preview a neighbour without changing document height, focus or the active route. */
+#main > .screen[hidden].swipe-peer {
+  display: block !important;
+  position: fixed;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint;
+}
+body .bottom-nav.swiping .tab-marker { transition: none; }
