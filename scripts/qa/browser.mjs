@@ -10,7 +10,13 @@ export async function browser(width=390,height=844){
  const processHandle=spawn('rtk',['proxy',chrome,'--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run','--no-default-browser-check','--no-sandbox','--disable-gpu','about:blank'],{stdio:'ignore'});
  let socket;
  try{
-  const portFile=path.join(profile,'DevToolsActivePort');await until(()=>fs.existsSync(portFile),'owned Chrome port');const port=fs.readFileSync(portFile,'utf8').split('\n')[0];
+  const portFile=path.join(profile,'DevToolsActivePort');
+  // Chrome can create the file before writing its port and target.
+  const port=await until(()=>{
+   if(!fs.existsSync(portFile))return;
+   const [value,target]=fs.readFileSync(portFile,'utf8').split('\n');
+   return target && Number(value)>0 && Number(value);
+  },'owned Chrome port');
   const target=(await(await fetch('http://127.0.0.1:'+port+'/json')).json()).find(t=>t.type==='page');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j;});let seq=0;const pending=new Map();
   socket.onmessage=e=>{const m=JSON.parse(e.data);if(pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}};

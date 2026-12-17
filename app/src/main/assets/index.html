@@ -58,13 +58,19 @@
             <div class="search-options"><label for="search-service">Buscar em <select id="search-service"><option value="youtube">YouTube</option><option value="soundcloud">SoundCloud</option><option value="bandcamp">Bandcamp</option></select></label><span id="link-help">Ou cole um link direto.</span></div>
           </form>
         </section>
+        <section id="home-recommendations" aria-labelledby="home-picks-title">
+          <div class="section-top">
+            <h2 id="home-picks-title">Para você</h2>
+            <button type="button" id="home-picks-action" class="text-button" hidden></button>
+          </div>
+          <div id="home-recommendations-list" aria-busy="true"></div>
+        </section>
         <div class="home-destinations"><a class="home-listen-link" href="#musica?tab=suggestions"><i class="record-art" aria-hidden="true"><b></b></i><span><strong>Seu mix</strong><span>Feito para você</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><button class="home-capsule-link" type="button" data-open-capsule><i class="tape-art" aria-hidden="true"></i><span><strong>Cápsula</strong><span id="home-capsule-caption">Seu mês em músicas</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
         <div class="home-content-grid">
           <div class="home-media-column">
             <section class="recent-section" aria-labelledby="recent-title"><div class="section-top"><h2 id="recent-title">Recentes</h2><a class="text-link" href="#biblioteca">Ver biblioteca<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div id="recent-list" class="media-list"></div></section>
             <section class="home-queue-section" aria-labelledby="home-queue-title"><div class="section-top"><h2 id="home-queue-title">Seus downloads</h2><a class="text-link" href="#downloads">Ver fila<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div id="home-queue" class="media-list"></div></section>
           </div>
-          <aside class="device-panel panel" aria-labelledby="device-title"><h2 id="device-title">No seu aparelho</h2><div class="device-totals"><a href="#biblioteca"><strong id="library-total" class="num">0 arquivos</strong><span>Na biblioteca</span></a><a href="#downloads"><strong id="active-total" class="num">0 downloads</strong><span>Em andamento</span></a></div><div class="storage-figure"><span id="storage-free" class="num">—</span><span>livres para sua mídia</span></div><div class="storage-track" role="meter" aria-label="Armazenamento utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="storage-fill"></span></div><p id="storage-detail" class="meta">Armazenamento do aparelho</p></aside>
         </div>
         <section class="sources-section" aria-labelledby="sources-title"><div class="section-top"><h2 id="sources-title">Sites</h2><a class="text-link" href="#sites">Ver todos<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div><div class="source-list" id="quick-sites"></div></section>
       </section>

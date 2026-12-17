@@ -1077,6 +1077,7 @@ public final class MainActivity extends ComponentActivity {
                     result=Jsons.of("error","Não foi possível preparar o mix. Tente novamente.");
                 }
                 if(scope.equals(AccountStore.scope(MainActivity.this))){
+                    thumbnails.registerSaved(result.optJSONArray("items"));
                     Jsons.put(result,"scope",scope);
                     Jsons.put(result,"requestId",requestId);
                     event("musicMix",result);

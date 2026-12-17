@@ -4,7 +4,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const native = window.SlasherNative || null;
-  const empty = { appVersion: '—', downloads: [], library: [], recoveryMedia: [], settings: { theme: 'dark', accent: '', wifiOnly: false, notifications: true, automaticLyrics: true, maxDownloads: 3 }, storage: { available: 0, total: 0 }, pendingUrl: null };
+  const empty = { appVersion: '—', downloads: [], library: [], recoveryMedia: [], settings: { theme: 'dark', accent: '', wifiOnly: false, notifications: true, automaticLyrics: true, maxDownloads: 3 }, pendingUrl: null };
   let state = empty;
   let readerPreferences = { textScale: 1, expanded: false };
   let route = 'inicio';
@@ -140,10 +140,10 @@
       const next = JSON.parse(raw);
       if (next.error) throw new Error(next.error);
       lastState = raw;
-      const mediaChanged = native && route === 'musica' && next.accountScope === state.accountScope
+      const mediaChanged = native && next.accountScope === state.accountScope
         && JSON.stringify(next.library) !== JSON.stringify(state.library);
       if (native) {
-        state = { ...empty, ...next, downloads: Array.isArray(next.downloads) ? next.downloads : [], library: Array.isArray(next.library) ? next.library : [], recoveryMedia: Array.isArray(next.recoveryMedia) ? next.recoveryMedia : [], settings: { ...empty.settings, ...next.settings }, storage: { ...empty.storage, ...next.storage } };
+        state = { ...empty, ...next, downloads: Array.isArray(next.downloads) ? next.downloads : [], library: Array.isArray(next.library) ? next.library : [], recoveryMedia: Array.isArray(next.recoveryMedia) ? next.recoveryMedia : [], settings: { ...empty.settings, ...next.settings } };
       } else state = { ...empty, settings: { ...empty.settings, ...next } };
       readerPreferences = native ? (state.lyricsReader || { textScale: 1, expanded: false }) : JSON.parse(localStorage.getItem('slasher-preview-reader') || '{}');
       render();
@@ -305,15 +305,6 @@
     updateRows($('#home-queue'), tasks, file => downloadRow(file, true), () =>
       emptyState('Nenhum download em andamento', '', null, null, true));
     $('.home-queue-section').hidden = tasks.length === 0;
-    $('#library-total').textContent = plural(state.library.length, 'arquivo');
-    $('#active-total').textContent = plural(activeCount(), 'download');
-    const total = Number(state.storage.total) || 0, available = Number(state.storage.available) || 0;
-    $('#storage-free').textContent = total > 0 ? bytes(available) : '—';
-    $('#storage-free').classList.toggle('is-unknown', total <= 0);
-    $('#storage-detail').textContent = total > 0 ? `${bytes(total - available)} usados de ${bytes(total)}` : 'Armazenamento disponível no app Android';
-    const used = total > 0 ? Math.max(0, Math.min(100, (total - available) / total * 100)) : 0;
-    $('#storage-fill').style.width = `${used}%`;
-    $('.storage-track').setAttribute('aria-valuenow', String(Math.round(used)));
   }
   function siteButton(site, compact = false) {
     const inAppSearch = compact && site.name === 'YouTube';

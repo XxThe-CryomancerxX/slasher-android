@@ -1,5 +1,11 @@
 # Slasher changelog
 
+## 4.5.1
+
+- O Início ganhou a seção Para você, com até dez músicas da biblioteca, incluindo faixas online salvas. O mix considera seu histórico e favoritos, dá espaço a artistas diferentes e respeita as músicas e os artistas que você ocultou.
+- Toque em uma capa para começar por essa música ou em Tocar mix para ouvir a seleção. Se houver poucas faixas, escolha um estilo para buscar músicas.
+- O Início e a aba Música compartilham o mix diário. Removemos o painel de armazenamento disponível do Início.
+
 ## 4.5
 
 - O Início reúne a busca, os arquivos recentes e os atalhos para o mix e a cápsula. A navegação flutuante acompanha o gesto de deslizar.
