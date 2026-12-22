@@ -245,10 +245,11 @@ public final class DiscoveryRepository {
         if (seed != null) add(pool, seed);
         addIndexedGenres(pool, hiddenTracks, hiddenArtists, 12);
         if (seed != null) seed = pool.getOrDefault(seed.optString("trackKey"), seed);
+        boolean daily = seed == null && !day.isEmpty();
         return ranker.sequence(new ArrayList<>(pool.values()), seed, day, hiddenTracks, hiddenArtists,
-                Collections.emptySet(), history, affinity, limit,
-                seed == null && !day.isEmpty() ? mixMode() : "",
-                seed == null && !day.isEmpty() ? skippedRecently() : Set.of());
+                Collections.emptySet(), history, affinity, limit, daily ? mixMode() : "",
+                daily ? skippedRecently() : Set.of(),
+                daily ? listening.previouslyHeard(pool.keySet()) : history.keySet());
     }
 
     String mixMode() {

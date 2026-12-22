@@ -50,6 +50,14 @@ public final class SuggestionRanker {
                                Set<String> hiddenTracks, Set<String> hiddenArtists, Set<String> favorites,
                                Map<String, Double> history, Map<String, Double> affinity, int limit,
                                String mode, Set<String> skipped) {
+        return sequence(candidates, seed, day, hiddenTracks, hiddenArtists, favorites,
+                history, affinity, limit, mode, skipped, history.keySet());
+    }
+
+    List<JSONObject> sequence(List<JSONObject> candidates, JSONObject seed, String day,
+                               Set<String> hiddenTracks, Set<String> hiddenArtists, Set<String> favorites,
+                               Map<String, Double> history, Map<String, Double> affinity, int limit,
+                               String mode, Set<String> skipped, Set<String> known) {
         List<ScoredTrack> pool = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (JSONObject track : candidates) {
@@ -96,7 +104,7 @@ public final class SuggestionRanker {
 
         Set<String> familiarRecordings = new HashSet<>();
         for (ScoredTrack item : pool) {
-            if (history.containsKey(item.id) || item.track.optBoolean("favorite") || favorites.contains(item.id))
+            if (known.contains(item.id) || item.track.optBoolean("favorite") || favorites.contains(item.id))
                 familiarRecordings.add(item.recording);
         }
         Map<String, ScoredTrack> recordings = new LinkedHashMap<>();
@@ -121,7 +129,7 @@ public final class SuggestionRanker {
                 item.score += artistAffinity > 0 ? 3 : 2;
             }
             item.novel = !familiarRecordings.contains(item.recording);
-            item.reason = favorite ? "Nos seus favoritos" : heard > 0 ? "Do seu histórico"
+            item.reason = favorite ? "Nos seus favoritos" : known.contains(item.id) ? "Do seu histórico"
                     : artistAffinity > 0 ? "Artista que você ouve"
                     : genreAffinity > 0 ? "Estilo que você ouve" : "Na sua biblioteca";
             if (skipped.contains(item.id)) item.score -= 15;

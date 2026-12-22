@@ -41,6 +41,39 @@ public class SearchRadioLiveTest {
             } finally { PlaybackTestRig.main(client::close); }
         }
     }
+    @Test public void measureOnlineSelections() throws Exception {
+        Assume.assumeTrue("true".equals(InstrumentationRegistry.getArguments().getString("onlineBenchmark")));
+        try (PlaybackTestRig rig = new PlaybackTestRig()) {
+            String profile = rig.profile("online-latency");
+            assertTrue(LegacyMigration.ensureImported(rig.context, profile).complete);
+            JSONArray rows = MediaSearch.searchYoutube("Chris Grey WRONG Official Lyric Video").getJSONArray("items");
+            java.util.List<JSONObject> choices = new java.util.ArrayList<>();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (int i = 0; i < rows.length() && choices.size() < 4; i++) {
+                JSONObject track = rows.getJSONObject(i);
+                if (seen.add(TrackKeys.canonical(track)) && track.optInt("durationSeconds") > 30) choices.add(track);
+            }
+            assertTrue("four distinct public tracks", choices.size() == 4);
+            AtomicReference<MainActivity.Bridge> bridge = new AtomicReference<>();
+            rig.activity.onActivity(activity -> bridge.set(activity.new Bridge()));
+            long[] samples = new long[50];
+            for (int i = -4; i < samples.length; i++) {
+                JSONObject track = Jsons.copy(choices.get(Math.floorMod(i, choices.size())));
+                track.put("radioCandidates", rows);
+                String key = TrackKeys.canonical(track);
+                long start = android.os.SystemClock.elapsedRealtime();
+                assertTrue(new JSONObject(bridge.get().playOnlineTrack(track.toString())).getBoolean("ok"));
+                waitForSong(key, false);
+                if (i >= 0) {
+                    samples[i] = android.os.SystemClock.elapsedRealtime() - start;
+                    android.util.Log.i("RadioTest", "ONLINE_SAMPLE_MS " + i + " " + samples[i]);
+                }
+            }
+            java.util.Arrays.sort(samples);
+            android.util.Log.i("RadioTest", "ONLINE_P95_MS " + samples[47]);
+        }
+    }
+
     private boolean overlap;
     private void waitForSong(String key,boolean expanded)throws Exception{
         long end=android.os.SystemClock.elapsedRealtime()+70000;

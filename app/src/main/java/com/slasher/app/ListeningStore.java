@@ -64,6 +64,21 @@ public final class ListeningStore {
   return score+.75*Math.max(0,activeMonths-1);
  }
 
+ Set<String> previouslyHeard(Set<String> candidates) {
+  Set<String> heard = new HashSet<>();
+  for (ListenBucketRow row : dao.listenBuckets()) {
+   JSONObject songs = Jsons.object(row.payload).optJSONObject("songsByKey");
+   if (songs == null) continue;
+   for (Iterator<String> keys = songs.keys(); keys.hasNext();) {
+    String key = keys.next();
+    JSONObject song = songs.optJSONObject(key);
+    if (candidates.contains(key) && song != null && song.optLong("listenedMs") > 0) heard.add(key);
+   }
+   if (heard.size() == candidates.size()) break;
+  }
+  return heard;
+ }
+
  Map<String,Double> onlineListeningTotals() {
   Map<String,Double> totals = new HashMap<>();
   for (ListenBucketRow row : dao.listenBuckets()) {
