@@ -65,6 +65,8 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService work=Executors.newSingleThreadExecutor();
     private final ExecutorService streamWork=Executors.newFixedThreadPool(2);
+    private final ExecutorService currentSourceWork=Executors.newSingleThreadExecutor();
+    private final ExecutorService radioWork=Executors.newSingleThreadExecutor();
     private final ExecutorService historyWork=Executors.newSingleThreadExecutor();
     private final Set<Observer> observers=Collections.newSetFromMap(new WeakHashMap<>());
     private final ArrayList<Track> tracks=new ArrayList<>();
@@ -78,7 +80,8 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private QueueSnapshot savedQueue=new QueueSnapshot(new JSONObject());
     private JSONArray sessionWindow=new JSONArray();
     private NotificationManager notifications;
-    private Future<?> metadataTask,streamTask;
+    private Future<?> metadataTask,streamTask,radioTask;
+    private volatile long radioRevision;
     private volatile int sourceGeneration;
     private volatile boolean destroyed;
     private int cursor,recordedGeneration=-1;
@@ -230,6 +233,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     }
     private void initialize(Intent intent){
         final String scope=intent.getStringExtra("accountScope")==null?AccountStore.scope(this):intent.getStringExtra("accountScope");if(!scope.equals(AccountStore.scope(this)))return;
+        cancelRadio();
         final int token=++queueEditGeneration;final Intent request=new Intent(intent);
         libraryWork.execute(()->{try{ensureQueueImported(scope);QueueStore queues=new QueueStore(this,scope);QueueSnapshot saved=queues.current();String id=request.getStringExtra("queueId");
             if(id==null||id.isEmpty()||!id.equals(saved.queueId)){
@@ -249,7 +253,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         if(!LegacyMigration.ensureImported(this,scope).complete)throw new IllegalStateException("A biblioteca está sendo recuperada.");OperationStore operations=new OperationStore(this,scope);
         operations.db.runInTransaction(()->{if(!operations.setting("legacyQueueImported","").isEmpty())return;QueueStore queues=new QueueStore(this,scope);if(queues.current().total==0){JSONObject last=Jsons.object(operations.setting("legacyLast","{}"));JSONArray rows=last.optJSONArray("queue");if(rows!=null&&rows.length()>0){JSONArray tracks=new JSONArray();String selected="";for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null)continue;try{JSONObject clean=canonicalInput(row);tracks.put(clean);if(row.optString("uri").equals(last.optString("uri")))selected=TrackKeys.canonical(clean);}catch(Exception unreadable){JSONObject reference=Jsons.of("uri",row.optString("uri"),"title",row.optString("title","Música indisponível"),"missing",true);try{tracks.put(TrackKeys.portable(reference));}catch(Exception invalid){}}}if(tracks.length()>0){queues.replace(tracks,selected);queues.edit(Jsons.of("action","position","positionMs",Math.max(0,last.optLong("position"))));queues.edit(Jsons.of("action","repeat","repeatMode",last.optBoolean("repeat")?"one":"off"));queues.edit(Jsons.of("action","speed","speed",last.optDouble("speed",1d)));}}}operations.setSetting("legacyQueueImported","1");});
     }
-    private void restoreFromStore(boolean autoplay){final String scope=queueScope;final int token=++queueEditGeneration;libraryWork.execute(()->{try{ensureQueueImported(scope);QueueStore queues=new QueueStore(this,scope);QueueSnapshot saved=queues.current();postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,false);}catch(Exception failed){queueFailure(scope,token,"Não foi possível recuperar a fila salva.");}});}
+    private void restoreFromStore(boolean autoplay){cancelRadio();final String scope=queueScope;final int token=++queueEditGeneration;libraryWork.execute(()->{try{ensureQueueImported(scope);QueueStore queues=new QueueStore(this,scope);QueueSnapshot saved=queues.current();postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,false);}catch(Exception failed){queueFailure(scope,token,"Não foi possível recuperar a fila salva.");}});}
     private void queueFailure(String scope,int token,String message){main.post(()->{if(token!=queueEditGeneration||!sessionActive()||!scope.equals(queueScope))return;error=message;engine.pause();publish(true);});}
     private void postQueue(String scope,int token,QueueSnapshot saved,JSONArray window,boolean autoplay,boolean force){main.post(()->{
         if(token!=queueEditGeneration||!sessionActive()||!scope.equals(queueScope))return;
@@ -284,6 +288,9 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     void selectEntry(String id,long position){queueCommand(Jsons.of("action","select","entryId",id,"positionMs",Math.max(0,position)),engine.wantsPlayback(),true);}
     private void queueCommand(JSONObject command,boolean autoplay,boolean force){
         playbackIntentRevision++;
+        if (java.util.Set.of("next", "previous", "advance", "select", "add", "playNext", "remove", "clear", "move", "moveBy", "shuffle").contains(command.optString("action"))) {
+            cancelRadio();
+        }
         cancelFade();
         final String scope=queueScope,id=fullQueueId,entry=activeEntryId;final int token=++queueEditGeneration,at=engine.getPosition();
         libraryWork.execute(()->{try{QueueStore queues=new QueueStore(this,scope);QueueSnapshot before=queues.current();if(!id.isEmpty()&&!id.equals(before.queueId))return;if(entry.equals(before.currentEntryId))queues.edit(Jsons.of("action","position","positionMs",at));QueueSnapshot saved=queues.edit(command);if("select".equals(command.optString("action"))&&command.has("positionMs")){queues.edit(Jsons.of("action","position","positionMs",command.optLong("positionMs")));saved=queues.current();}postQueue(scope,token,saved,queues.window(saved.queueId,Math.max(0,saved.globalIndex-20),50),autoplay,force||"advance".equals(command.optString("action"))&&saved.positionMs==0);}catch(Exception failed){queueFailure(scope,token,"Não foi possível atualizar a fila.");}});
@@ -306,7 +313,14 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             });
         });
     }
+    private void cancelRadio() {
+        radioRevision++;
+        if (radioTask != null) radioTask.cancel(true);
+        radioTask = null;
+    }
+
     private void load(int position,boolean autoplay){
+        cancelRadio();
         if(autoplay&&sleepTimer!=null&&sleepTimer.expired())sleepTimer.cancel();
         Track track=current();if(track==null)return;
         cancelFade();beginListen(track);
@@ -320,7 +334,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         if(track.online){
             engine.beginResolving(position,autoplay);
             // Resolve only the current canonical reference. Expiring CDN URLs never enter queue/state storage.
-            streamTask=streamWork.submit(()->{
+            streamTask=currentSourceWork.submit(()->{
                 if(!activeSource(generation))return;
                 try{
                     MusicStart start=MusicStart.take(this,capturedScope,track.uri);
@@ -357,7 +371,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         }
         String trackKey = savedQueue.currentTrackKey;
         engine.beginResolving(position, autoplay);
-        streamTask = streamWork.submit(() -> {
+        streamTask = currentSourceWork.submit(() -> {
             if (!activeSource(generation)) return;
             Uri localUri;
             try {
@@ -387,11 +401,13 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private void prepareRadio(JSONObject seed, OnlineAudioResolver.Result source, int generation){
         if(savedQueue.total!=1)return;
         String scope=queueScope,id=fullQueueId,entry=activeEntryId;
-        streamWork.execute(()->{
+        cancelRadio();
+        long revision = radioRevision;
+        radioTask=radioWork.submit(()->{
             try {
                 QueueStore queues=new QueueStore(this,scope);
                 JSONArray search=queues.pendingRadio(id);
-                if(search==null || !activeSource(generation))return;
+                if(search==null || !activeSource(generation) || revision!=radioRevision)return;
                 JSONArray related=null;
                 if(source!=null && source.related!=null){
                     try { related=MediaSearch.results("",source.related,false).optJSONArray("items"); }
@@ -399,7 +415,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
                 }
                 DiscoveryRepository discovery=new DiscoveryRepository(this,scope);
                 java.util.List<JSONObject> picks=discovery.searchRadio(seed,search,related,id);
-                if(picks.isEmpty() && source!=null && activeSource(generation)){
+                if(picks.isEmpty() && source!=null && activeSource(generation) && revision==radioRevision){
                     String artist=LyricsLookup.track(seed.optString("title"),seed.optString("artist"),"",0).artist;
                     if(!artist.isEmpty()){
                         JSONArray more=MediaSearch.searchYoutube(artist+" official audio").optJSONArray("items");
@@ -409,10 +425,10 @@ public final class PlaybackService extends MediaLibraryService implements Playba
                 }
                 final java.util.List<JSONObject> ready=picks;
                 main.post(()->{
-                    if(!activeSource(generation)||!id.equals(fullQueueId)||!entry.equals(activeEntryId))return;
+                    if(revision!=radioRevision||!activeSource(generation)||!id.equals(fullQueueId)||!entry.equals(activeEntryId))return;
                     int token=queueEditGeneration;
                     libraryWork.execute(()->{
-                        if(!activeSource(generation))return;
+                        if(revision!=radioRevision||!activeSource(generation))return;
                         try {
                             QueueSnapshot saved=queues.finishRadio(id,entry,ready);
                             if(saved!=null)postQueue(scope,token,saved,queues.window(id,0,50),false,false);
@@ -457,7 +473,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             public void pauseBoth(){if(secondary!=null)secondary.pause();if(engine!=null)engine.pause();}
             public void credit(boolean incoming,long elapsedStart,long duration){if(listeningClock!=null)listeningClock.creditAudibleInterval(fadeWallOffset+elapsedStart,duration);}
         });
-        audioPreferences=getSharedPreferences(AudioSettings.PREFERENCES,MODE_PRIVATE);audioPreferences.registerOnSharedPreferenceChangeListener(audioListener);applyAudioSettings();main.post(fadeTicker);
+        audioPreferences=getSharedPreferences(AudioSettings.PREFERENCES,MODE_PRIVATE);audioPreferences.registerOnSharedPreferenceChangeListener(audioListener);applyAudioSettings();
     }
     private void configureAudio(JSONObject args){
         if(audioSettings==null)return;
@@ -475,8 +491,29 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         engine.setEqualizer(enabled,bands);
         engine.requirePcm(seconds>0||enabled);
         if(secondary!=null)secondary.setEqualizer(enabled,bands);
+        if(seconds==0)cancelFade();
+        scheduleFade();
         updateCached();
     }
+    private void scheduleFade() {
+        main.removeCallbacks(fadeTicker);
+        if (destroyed || stopping || crossfade == null || engine == null) return;
+        if (crossfade.active()) {
+            main.postDelayed(fadeTicker, 16);
+            return;
+        }
+        if (!engine.isPlaying() || !engine.isAudiblePlayback() || engine.getDuration() <= 0
+                || audioSettings.crossfadeSeconds() <= 0 || "one".equals(savedQueue.repeatMode)
+                || savedQueue.total < 2 || (sleepTimer != null && sleepTimer.endOfSong())
+                || (savedQueue.globalIndex >= savedQueue.total - 1 && !"all".equals(savedQueue.repeatMode))) return;
+        long beforeBlend = remainingMusicWallMs() - audioSettings.crossfadeSeconds() * 1000L;
+        if (secondary != null && secondary.prepared()) {
+            if (remainingMusicWallMs() >= 200) main.postDelayed(fadeTicker, Math.max(12, beforeBlend));
+        } else if (!fadeAttemptEntry.equals(activeEntryId) && preloadTask == null) {
+            main.postDelayed(fadeTicker, Math.max(1, beforeBlend - 20_000));
+        }
+    }
+
     private final Runnable fadeTicker=new Runnable(){public void run(){if(destroyed||stopping)return;
         if(crossfade.active()){
             if(secondary==null||!engine.wantsPlayback()||!engine.isAudiblePlayback()||!(secondary.isPlaying()||crossfade.switched()&&secondary.getState()==PlaybackEngine.State.ENDED)){cancelFade();}
@@ -488,7 +525,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
                 startBlend(remainingMusicWallMs());
             }
         }
-        main.postDelayed(this,crossfade.active()?16:50);
+        scheduleFade();
     }};
     private boolean startBlend(long availableMs){
         if(secondary==null || !secondary.prepared() || !engine.isAudiblePlayback()
@@ -499,6 +536,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         fadeWallOffset=System.currentTimeMillis()-now;
         boolean started=crossfade.tryStart(now,true,true,false,false,availableMs);
         updateCached();
+        scheduleFade();
         return started;
     }
     private long remainingMusicWallMs(){return Math.max(0,Math.round((engine.getDuration()-engine.getPosition())/(double)engine.getSpeed()));}
@@ -512,7 +550,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
             if(local==null&&OnlineTrack.isOnlineUri(uri)){OnlineAudioResolver.Result resolved=OnlineAudioResolver.resolve(uri);source=resolved.url;headers=resolved.headers;Jsons.put(metadata,"title",resolved.title);Jsons.put(metadata,"artist",resolved.artist);Jsons.put(metadata,"artworkUrl",resolved.artworkUrl);}
             final String address=source;final java.util.Map<String,String> requestHeaders=headers;
             main.post(()->{if(!sessionActive()||token!=fadeGeneration||!scope.equals(queueScope)||!before.currentEntryId.equals(activeEntryId)||!engine.wantsPlayback())return;preloadTask=null;
-                fadeNext=metadata;fadeNextUri=address.startsWith("content://")?address:uri;fadeArtwork=null;secondary=new PlaybackEngine(this,new PlaybackEngine.Listener(){public void onPrepared(int d,int w,int h){}public void onStateChanged(PlaybackEngine.State state){}public void onError(String message){releaseSecondary();}public void onCompletion(){}},false,true);
+                fadeNext=metadata;fadeNextUri=address.startsWith("content://")?address:uri;fadeArtwork=null;secondary=new PlaybackEngine(this,new PlaybackEngine.Listener(){public void onPrepared(int d,int w,int h){scheduleFade();}public void onStateChanged(PlaybackEngine.State state){}public void onError(String message){releaseSecondary();}public void onCompletion(){}},false,true);
                 secondary.setEqualizer(audioSettings.equalizerEnabled(),audioSettings.levels());secondary.requirePcm(true);secondary.setLogicalTrack(metadata);secondary.setVolume(0);secondary.setSpeed(engine.getSpeed());
                 if(address.startsWith("content://"))secondary.setSource(Uri.parse(address),0,false);else{secondary.beginResolving(0,false);secondary.setResolvedAudioSource(address,requestHeaders);}
             });
@@ -543,7 +581,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     }
     private Bitmap smallArtwork(Bitmap image){if(image==null)return null;float scale=Math.min(1,512f/Math.max(image.getWidth(),image.getHeight()));return scale==1?image:Bitmap.createScaledBitmap(image,Math.max(1,Math.round(image.getWidth()*scale)),Math.max(1,Math.round(image.getHeight()*scale)),true);}
     private void releaseSecondary(){++fadeGeneration;if(preloadTask!=null)preloadTask.cancel(true);preloadTask=null;if(secondary!=null)secondary.release();secondary=null;fadeNext=null;fadeArtwork=null;fadeNextUri="";}
-    private void cancelFade(){boolean wasActive=crossfade!=null&&crossfade.active();if(crossfade!=null)crossfade.cancel();fadeAttemptEntry="";if(wasActive)updateCached();}
+    private void cancelFade(){main.removeCallbacks(fadeTicker);boolean wasActive=crossfade!=null&&crossfade.active();if(crossfade!=null)crossfade.cancel();fadeAttemptEntry="";if(wasActive)updateCached();}
     @Override public void onFocusSuspended(){cancelFade();}
     private boolean activeSource(int generation){return !destroyed&&!stopping&&generation==sourceGeneration&&queueScope.equals(AccountStore.scope(this))&&!Thread.currentThread().isInterrupted();}
     private JSONObject preferredDownload(String uri){return preferredDownload(this,uri);}
@@ -590,10 +628,17 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     }
     public void applyQueueEdit(QueueSnapshot snapshot){if(snapshot.queueId.equals(fullQueueId))restoreFromStore(engine.wantsPlayback());}
     void requestPlay(){if(!sessionActive())return;playbackIntentRevision++;if(sleepTimer!=null){sleepTimer.tick();if(sleepTimer.expired())sleepTimer.cancel();}Track track=current();if(track==null){restoreFromStore(true);return;}if(!engine.prepared()||engine.getState()==PlaybackEngine.State.ERROR||engine.getState()==PlaybackEngine.State.ENDED)load(engine.getState()==PlaybackEngine.State.ENDED?0:engine.getPosition(),true);else{engine.play();publish(true);}}
-    void pausePlayback(){playbackIntentRevision++;if(crossfade!=null)crossfade.pauseAll();engine.pause();publish(true);}
+    void pausePlayback(){playbackIntentRevision++;if(crossfade!=null)crossfade.pauseAll();engine.pause();cancelFade();publish(true);}
     public void toggle(){if(engine.isPlaying()||engine.wantsPlayback())pausePlayback();else requestPlay();}
     public void seek(int position){cancelFade();flushListening();engine.seekTo(position);if(listeningClock!=null)listeningClock.resetAnchor(SystemClock.elapsedRealtime(),System.currentTimeMillis(),false,engine.getPosition());publish(false);}
     public void next(){
+        if (sessionActive() && engine.isAudiblePlayback() && engine.getPosition() < 15_000
+                && !savedQueue.currentTrackKey.isEmpty()
+                && (savedQueue.globalIndex + 1 < savedQueue.total || "all".equals(savedQueue.repeatMode))) {
+            String scope = queueScope;
+            String key = savedQueue.currentTrackKey;
+            historyWork.execute(() -> new DiscoveryRepository(this, scope).recordEarlySkip(key));
+        }
         boolean canAdvance=savedQueue.globalIndex+1<savedQueue.total || "all".equals(savedQueue.repeatMode);
         if(canAdvance && audioSettings.crossfadeSeconds()>0 && engine.isAudiblePlayback() && !crossfade.active()){
             if(startBlend(Math.min(420,remainingMusicWallMs())))return;
@@ -674,7 +719,9 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     @Override public void onError(String message){pendingOnline=false;releaseResolvingWake();error=clean(message,600);publish(true);}
     @Override public void onCompletion(){if(!sessionActive())return;if(sleepTimer!=null&&sleepTimer.onTrackEnded())return;queueCommand(Jsons.of("action","advance"),true,false);}
     @Override public void onPlaybackIntentCanceled(){cancelFade();publish(true);}
-    @Override public void onAudibleStateChanged(){if(!destroyed&&!stopping)sampleListening();}
+    @Override public void onAudibleStateChanged(){
+        if(!destroyed&&!stopping){sampleListening();scheduleFade();}
+    }
 
     private final Runnable ticker=new Runnable(){@Override public void run(){
         if(destroyed||stopping)return;if(sleepTimer!=null)sleepTimer.tick();
@@ -684,7 +731,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
     private void sampleListening(){if(crossfade!=null&&crossfade.active())return;if(listeningClock!=null&&engine!=null)listeningClock.sample(SystemClock.elapsedRealtime(),System.currentTimeMillis(),engine.isAudiblePlayback(),engine.getPosition());}
     private void flushListening(){sampleListening();if(listeningClock!=null)listeningClock.flush();}
     private void publish(boolean notification){
-        if(destroyed||stopping)return;updateState();updateMetadata();updateCached();
+        if(destroyed||stopping)return;scheduleFade();updateState();updateMetadata();updateCached();
         updateResolvingWake();
         boolean audible=engine.isPlaying()||engine.wantsPlayback()||engine.getState()==PlaybackEngine.State.ENDED&&(savedQueue.globalIndex<savedQueue.total-1||!"off".equals(savedQueue.repeatMode));
         if(audible&&!foreground)promote();else if(!audible&&foreground){stopForeground(STOP_FOREGROUND_DETACH);foreground=false;}
@@ -740,7 +787,7 @@ public final class PlaybackService extends MediaLibraryService implements Playba
         JSONObject state=new JSONObject();put(state,"uri",current().uri);put(state,"queue",queueJson());put(state,"position",engine.getPosition());put(state,"repeat",repeat);put(state,"speed",engine.getSpeed());getSharedPreferences(servicePreferences(queueScope),MODE_PRIVATE).edit().putString("last",state.toString()).apply();
     }
     @Override public void onDestroy(){
-        if(sleepTimer!=null)sleepTimer.cancel();cancelFade();if(audioPreferences!=null)audioPreferences.unregisterOnSharedPreferenceChangeListener(audioListener);flushListening();listeningClock=null;pendingOnline=false;releaseResolvingWake();savePosition();destroyed=true;if(downloadPreferences!=null)downloadPreferences.unregisterOnSharedPreferenceChangeListener(downloadListener);if(mediaIndexPreferences!=null)mediaIndexPreferences.unregisterOnSharedPreferenceChangeListener(downloadListener);++sourceGeneration;main.removeCallbacksAndMessages(null);if(metadataTask!=null)metadataTask.cancel(true);if(streamTask!=null)streamTask.cancel(true);work.shutdownNow();streamWork.shutdownNow();libraryWork.shutdownNow();historyWork.shutdown();observers.clear();if(engine!=null)engine.release();if(session!=null){removeSession(session);session.release();session=null;}stopForeground(STOP_FOREGROUND_REMOVE);if(notifications!=null)notifications.cancel(NOTIFICATION_ID);if(live==this)live=null;cachedNowPlaying="{}";super.onDestroy();
+        if(sleepTimer!=null)sleepTimer.cancel();cancelFade();if(audioPreferences!=null)audioPreferences.unregisterOnSharedPreferenceChangeListener(audioListener);flushListening();listeningClock=null;pendingOnline=false;releaseResolvingWake();savePosition();destroyed=true;if(downloadPreferences!=null)downloadPreferences.unregisterOnSharedPreferenceChangeListener(downloadListener);if(mediaIndexPreferences!=null)mediaIndexPreferences.unregisterOnSharedPreferenceChangeListener(downloadListener);++sourceGeneration;main.removeCallbacksAndMessages(null);if(metadataTask!=null)metadataTask.cancel(true);if(streamTask!=null)streamTask.cancel(true);work.shutdownNow();streamWork.shutdownNow();currentSourceWork.shutdownNow();cancelRadio();radioWork.shutdownNow();libraryWork.shutdownNow();historyWork.shutdown();observers.clear();if(engine!=null)engine.release();if(session!=null){removeSession(session);session.release();session=null;}stopForeground(STOP_FOREGROUND_REMOVE);if(notifications!=null)notifications.cancel(NOTIFICATION_ID);if(live==this)live=null;cachedNowPlaying="{}";super.onDestroy();
     }
     private static String servicePreferences(String scope){return "guest".equals(scope)?"slasher_music_service_v1":"slasher_music_service_v1_"+scope;}
     private static float validSpeed(float speed){for(float value:new float[]{.5f,.75f,1f,1.25f,1.5f,2f})if(speed==value)return speed;return 1f;}

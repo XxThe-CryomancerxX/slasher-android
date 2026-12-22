@@ -43,7 +43,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends ComponentActivity {
-    private static final int IMPORT_FILE=10,BROWSER=11,MEDIA_PERMISSION=12,NOTIFICATION_PERMISSION=13,OUTPUT_FOLDER=14,ARCHIVE_EXPORT=15,ARCHIVE_IMPORT=16,PLAYLIST_COVER=17,RECAP_EXPORT=18;
+    private static final int IMPORT_FILE=10,BROWSER=11,MEDIA_PERMISSION=12,NOTIFICATION_PERMISSION=13,OUTPUT_FOLDER=14,ARCHIVE_EXPORT=15,ARCHIVE_IMPORT=16,ARCHIVE_VERIFY=453,PLAYLIST_COVER=17,RECAP_EXPORT=18;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final java.util.concurrent.atomic.AtomicLong genreRequests = new java.util.concurrent.atomic.AtomicLong();
     private volatile JSONObject genreMixPreview;
@@ -326,7 +326,8 @@ public final class MainActivity extends ComponentActivity {
     private void error(String message){JSONObject e=new JSONObject();DownloadRepository.put(e,"message",message);event("error",e);}
     private void openBrowserInternal(String url){try{String checked=DownloadRepository.checkedUrl(url);Intent i=new Intent(this,BrowserActivity.class);i.putExtra("url",checked);startActivityForResult(i,BROWSER);}catch(Exception ex){error("Não foi possível abrir esse link.");}}
     private void chooseOutputFolder(){try{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);startActivityForResult(intent,OUTPUT_FOLDER);}catch(Exception unavailable){error("Nenhum seletor de pastas disponível neste aparelho.");}}
-    private void openArchivePicker(String scope,boolean export,boolean includeMedia){
+    private void openArchivePicker(String scope,int request,boolean includeMedia){
+        boolean export=request==ARCHIVE_EXPORT;
         if(!AccountStore.scope(this).equals(scope)||archivePickerScope!=null)return;
         archivePickerScope=scope;
         archiveIncludeMedia=includeMedia;
@@ -335,7 +336,7 @@ public final class MainActivity extends ComponentActivity {
         if(export)picker.putExtra(Intent.EXTRA_TITLE,"Slasher-backup-"+java.time.LocalDate.now()+".zip");
         archiveEvent(scope,"picker",null,null);
         try{
-            startActivityForResult(picker,export?ARCHIVE_EXPORT:ARCHIVE_IMPORT);
+            startActivityForResult(picker,request);
         }catch(RuntimeException unavailable){
             archivePickerScope=null;
             archiveFailed(scope,"Não foi possível abrir o seletor de backup.");
@@ -389,6 +390,10 @@ public final class MainActivity extends ComponentActivity {
                 archiveFailed(scope,preview.error);
                 return;
             }
+            if(request==ARCHIVE_VERIFY){
+                archiveEvent(scope,"done","result",Jsons.of("ok",true,"verified",true,"counts",preview.counts));
+                return;
+            }
             RestoreCoordinator.Preview ready=RestoreCoordinator.storePreview(scope,uri,preview);
             archiveEvent(scope,"preview","preview",ready.json());
         });
@@ -440,7 +445,7 @@ public final class MainActivity extends ComponentActivity {
             return;
         }
         if(request==OUTPUT_FOLDER){if(result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();try{int flags=data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);if(flags!=(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION))throw new SecurityException();getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);worker.execute(()->{try{new OutputStorage(this).saveTree(uri);repo.retryExports();event("state",null);}catch(Exception failure){error("Não foi possível salvar nessa pasta. Escolha uma pasta com acesso de leitura e gravação.");}});}catch(Exception denied){error("Não foi possível manter acesso à pasta. Selecione-a novamente.");}return;}
-        if(request==ARCHIVE_EXPORT||request==ARCHIVE_IMPORT){
+        if(request==ARCHIVE_EXPORT||request==ARCHIVE_IMPORT||request==ARCHIVE_VERIFY){
             handleArchivePickerResult(request,result,data);
             return;
         }
@@ -982,10 +987,13 @@ public final class MainActivity extends ComponentActivity {
         @JavascriptInterface public void retryExport(String id){try{new DownloadJobs(MainActivity.this).requireOwn(id);repo.retryExport(id);event("state",null);}catch(Exception denied){error("Não foi possível salvar esse arquivo. Escolha uma pasta e tente novamente.");}}
         @JavascriptInterface public void importFile(){handler.post(()->{try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"video/*","audio/*"});i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,IMPORT_FILE);}catch(Exception ex){error("Nenhum seletor de arquivos disponível.");}});}
         @JavascriptInterface public void chooseArchiveExport(String scope,boolean includeMedia){
-            handler.post(()->openArchivePicker(scope,true,includeMedia));
+            handler.post(()->openArchivePicker(scope,ARCHIVE_EXPORT,includeMedia));
         }
         @JavascriptInterface public void chooseArchiveImport(String scope){
-            handler.post(()->openArchivePicker(scope,false,false));
+            handler.post(()->openArchivePicker(scope,ARCHIVE_IMPORT,false));
+        }
+        @JavascriptInterface public void chooseArchiveVerify(String scope){
+            handler.post(()->openArchivePicker(scope,ARCHIVE_VERIFY,false));
         }
         @JavascriptInterface public String confirmArchiveImport(String scope,String token,boolean otherOwner){
             if(!AccountStore.scope(MainActivity.this).equals(scope))return Jsons.of("ok",false,"error","A conta mudou.").toString();
@@ -1064,6 +1072,14 @@ public final class MainActivity extends ComponentActivity {
                 }
                 if(generation==resolveSequence.get())event("resolved",answer);
             });
+        }
+        @JavascriptInterface public boolean setDailyMixMode(String scope,String mode,boolean clearSkips){
+            if(!scope.equals(AccountStore.scope(MainActivity.this)))return false;
+            try {
+                DiscoveryRepository discovery = new DiscoveryRepository(MainActivity.this, scope);
+                if (clearSkips) discovery.resetSkips(); else discovery.setMixMode(mode);
+                return true;
+            } catch(RuntimeException unavailable) { return false; }
         }
         @JavascriptInterface public void requestMusicMix(String scope,String requestId,String date){
             if(!scope.equals(AccountStore.scope(MainActivity.this))||!requestId.matches("[a-zA-Z0-9_-]{1,100}"))return;

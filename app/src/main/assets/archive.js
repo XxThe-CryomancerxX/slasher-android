@@ -13,6 +13,7 @@
   function draw(state) {
     if (!state || state.scope !== scope) return;
     const busy = ['exporting', 'inspecting', 'restoring', 'picker'].includes(state.phase);
+    $('archive-verify').disabled = busy || typeof native?.chooseArchiveVerify !== 'function';
     $('archive-export').disabled = busy; $('archive-import').disabled = busy; $('archive-include-media').disabled = busy;
     if (state.phase !== 'preview') { preview = null; $('archive-preview').hidden = true; }
     if (state.phase === 'preview' && state.preview?.ok) {
@@ -26,11 +27,17 @@
       const label = { exporting: 'Preparando backup', inspecting: 'Verificando backup', restoring: 'Restaurando', picker: 'Escolha o arquivo no seletor do Android' }[state.phase];
       $('archive-status').textContent = state.phase === 'picker' ? label : `${label} · ${bytes(state.bytes)} processados · ${Number(state.items) || 0} registros`;
     } else if (state.phase === 'done') {
-      const result = state.result || {}; $('archive-status').textContent = result.ok ? `Concluído.${result.missingFiles?.length ? ' ' + result.missingFiles.length + ' arquivos precisam ser localizados ou baixados.' : ''}${result.error ? ' ' + result.error : ''}` : result.error || 'Não foi possível concluir. Sua biblioteca foi preservada.';
+      const result = state.result || {};
+      if (result.verified) {
+        $('archive-status').textContent = 'Backup verificado. Os registros e os arquivos incluídos no ZIP estão íntegros.';
+        return;
+      }
+      $('archive-status').textContent = result.ok ? `Concluído.${result.missingFiles?.length ? ' ' + result.missingFiles.length + ' arquivos precisam ser localizados ou baixados.' : ''}${result.error ? ' ' + result.error : ''}` : result.error || 'Não foi possível concluir. Sua biblioteca foi preservada.';
     } else $('archive-status').textContent = '';
   }
   $('archive-export').addEventListener('click', () => native?.chooseArchiveExport?.(scope, $('archive-include-media').checked));
   $('archive-import').addEventListener('click', () => native?.chooseArchiveImport?.(scope));
+  $('archive-verify').addEventListener('click', () => native?.chooseArchiveVerify?.(scope));
   $('archive-other-owner').addEventListener('change', () => { if (preview) $('archive-confirm').disabled = preview.owner !== scope && !$('archive-other-owner').checked; });
   $('archive-confirm').addEventListener('click', () => {
     if (!preview || $('archive-confirm').disabled) return;

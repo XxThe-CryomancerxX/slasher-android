@@ -9,6 +9,7 @@ try {
     window.scope = 'guest';
     window.requests = [];
     window.plays = [];
+    window.preferences = [];
     const ids = ['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc'];
     window.mixItems = ids.map((id, index) => ({
       trackKey: 'youtube:' + id,
@@ -22,6 +23,7 @@ try {
       getMusicState: () => JSON.stringify({ accountScope: window.scope, tracks: [],
         onlineTracks: window.mixItems, suggestions: [], albums: [], playlists: [] }),
       getExclusions: () => '{"tracks":[],"artists":[]}',
+      setDailyMixMode: (...args) => { window.preferences.push(args); return true; },
       requestMusicMix: (scope, requestId, date) => window.requests.push({ scope, requestId, date }),
       playMusicMix: (...args) => window.plays.push(args),
       clearPendingUrl: () => {}
@@ -31,7 +33,7 @@ try {
   await view.call('Page.navigate', { url: pathToFileURL(path.resolve('app/src/main/assets/index.html')).href + '#musica' });
   await until(() => view.evaluate('window.requests.length === 1'), 'guest recommendation request');
   assert.equal(await view.evaluate('document.querySelector("#music-mix-play").disabled'), true);
-  await view.evaluate('window.onNativeEvent({...window.requests[0],type:"musicMix",items:window.mixItems})');
+  await view.evaluate('window.onNativeEvent({...window.requests[0],type:"musicMix",items:window.mixItems.map(item=>({...item,mixReason:"Estilo que você ouve"})),mixMode:"familiar",hasSkipFeedback:true})');
   await until(() => view.evaluate('document.querySelectorAll(".mix-track").length === 3'), 'queue preview');
   assert.equal(await view.evaluate('document.querySelectorAll("#music-mix-art .music-art").length'), 3);
   await view.evaluate('document.querySelector("#music-mix-play").click();document.querySelectorAll(".mix-track")[1].click()');
@@ -58,6 +60,13 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#music-mix-art").hidden'), true);
   await view.evaluate('window.onNativeEvent({...window.requests[1],type:"musicMix",items:[]})');
   assert.match(await view.evaluate('document.querySelector("#music-daily-mix").textContent'), /Ouça ou salve/);
+  await view.evaluate(`document.querySelector('#daily-mix-mode').value='discovery';
+    document.querySelector('#daily-mix-mode').dispatchEvent(new Event('change'))`);
+  await until(() => view.evaluate('window.requests.length === 3'), 'refreshed discovery mix');
+  assert.deepEqual(await view.evaluate('window.preferences'), [['google_demo', 'discovery', false]]);
+  await view.evaluate('window.onNativeEvent({...window.requests[2],type:"musicMix",items:window.mixItems,mixMode:"discovery",hasSkipFeedback:true})');
+  await view.evaluate('document.querySelector("#daily-mix-reset").click()');
+  assert.deepEqual(await view.evaluate('window.preferences.at(-1)'), ['google_demo', 'discovery', true]);
   console.log('PASS guest mix, seed and preview playback, account isolation, layout at four widths');
 } finally {
   await view.close();

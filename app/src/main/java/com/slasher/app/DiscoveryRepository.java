@@ -38,7 +38,8 @@ public final class DiscoveryRepository {
     public JSONObject dailyMix(String date) {
         String day = LocalDate.parse(date).toString();
         JSONArray items = new JSONArray(recommend(null, day, SuggestionRanker.DAILY_MIX_SIZE));
-        return Jsons.of("items", items, "count", items.length(), "date", day);
+        return Jsons.of("items", items, "count", items.length(), "date", day,
+                "mixMode", mixMode(), "hasSkipFeedback", !skippedRecently().isEmpty());
     }
 
     public JSONObject genreMixes(String date) {
@@ -156,6 +157,7 @@ public final class DiscoveryRepository {
                     for (int j = 0; j < items.length(); j++) ordered.put(items.optJSONObject((i + j) % items.length()));
                     return ordered;
                 }
+                return new JSONArray();
             }
             return items;
         }
@@ -244,7 +246,47 @@ public final class DiscoveryRepository {
         addIndexedGenres(pool, hiddenTracks, hiddenArtists, 12);
         if (seed != null) seed = pool.getOrDefault(seed.optString("trackKey"), seed);
         return ranker.sequence(new ArrayList<>(pool.values()), seed, day, hiddenTracks, hiddenArtists,
-                Collections.emptySet(), history, affinity, limit);
+                Collections.emptySet(), history, affinity, limit,
+                seed == null && !day.isEmpty() ? mixMode() : "",
+                seed == null && !day.isEmpty() ? skippedRecently() : Set.of());
+    }
+
+    String mixMode() {
+        return "discovery".equals(operations.setting("dailyMixMode", "")) ? "discovery" : "familiar";
+    }
+
+    void setMixMode(String mode) {
+        if (!Set.of("familiar", "discovery").contains(mode)) throw new IllegalArgumentException("Invalid mix mode");
+        operations.setSetting("dailyMixMode", mode);
+    }
+
+    void recordEarlySkip(String key) {
+        long now = System.currentTimeMillis();
+        operations.db.runInTransaction(() -> {
+            String setting = "dailyMixSkip:" + key;
+            JSONObject previous = Jsons.object(operations.setting(setting, "{}"));
+            int count = previous.optLong("until") > now ? previous.optInt("count") : 0;
+            operations.setSetting(setting, Jsons.of("until", now + 7L * 24 * 60 * 60 * 1000,
+                    "count", Math.min(2, count + 1)).toString());
+        });
+    }
+
+    void resetSkips() {
+        operations.db.runInTransaction(() -> {
+            for (SettingRow row : operations.dao.settingsMatching("dailyMixSkip:%", 10000))
+                operations.setSetting(row.key, "");
+        });
+    }
+
+    private Set<String> skippedRecently() {
+        long now = System.currentTimeMillis();
+        Set<String> skipped = new HashSet<>();
+        for (SettingRow row : operations.dao.settingsMatching("dailyMixSkip:%", 10000)) {
+            JSONObject feedback = Jsons.object(row.value);
+            if (feedback.optLong("until") > now && feedback.optInt("count") >= 2)
+                skipped.add(row.key.substring("dailyMixSkip:".length()));
+        }
+        return skipped;
     }
 
     private void addIndexedGenres(Map<String, JSONObject> pool, Set<String> hiddenTracks,

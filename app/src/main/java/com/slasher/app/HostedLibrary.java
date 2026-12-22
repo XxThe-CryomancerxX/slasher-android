@@ -22,6 +22,7 @@ final class HostedLibrary {
     private static final int PAGE_SIZE = 32;
     private static final String PUSH_CURSOR = "hostedPushCursor";
     private static final String PULL_CURSOR = "hostedPullCursor";
+    private static final String COMPLETED_AT = "hostedCompletedAt";
     private static final String REJECTED = "hostedRejected";
     private static final long MAX_INTEGER = 9_007_199_254_740_991L;
     private final Context context;
@@ -94,12 +95,34 @@ final class HostedLibrary {
             });
             if (!remote.isEmpty()) onMerge.run();
             pull = nextPull;
-            if (!more && store.dao.transferPage(push, 1).isEmpty()) return true;
+            if (!more && store.dao.transferPage(push, 1).isEmpty()) {
+                store.setSetting(COMPLETED_AT, Long.toString(System.currentTimeMillis()));
+                return true;
+            }
         }
         return false;
     }
 
     private boolean isCurrent() { return store.scope.equals(AccountStore.scope(context)); }
+
+    String restoreStatus() {
+        long push = Long.parseLong(store.setting(PUSH_CURSOR, "0"));
+        long last = Long.parseLong(store.setting(COMPLETED_AT, "0"));
+        long pending = store.dao.transferCount(push);
+        long missing = 0;
+        MediaFileStore media = new MediaFileStore(context);
+        for (int offset = 0;; offset += 200) {
+            List<TrackRow> tracks = store.dao.tracksPage(offset, 200);
+            for (TrackRow track : tracks) {
+                if (!track.id.startsWith("youtube:") && media.preferred(track.id) == null) missing++;
+            }
+            if (tracks.size() < 200) break;
+        }
+        String time = last == 0 ? "Sem sincronização concluída"
+                : "Última sincronização concluída em " + java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(last));
+        return time + "\n" + pending + " registros aguardando processamento"
+                + "\n" + missing + " referências sem arquivo neste aparelho";
+    }
 
     boolean hasRejected() { return "1".equals(store.setting(REJECTED, "")); }
 

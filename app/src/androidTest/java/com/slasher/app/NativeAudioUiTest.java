@@ -20,6 +20,21 @@ public class NativeAudioUiTest {
     Intent intent=new Intent(rig.context,PlayerActivity.class).setData(android.net.Uri.parse(file.optString("uri"))).putExtra("accountScope",scope).putExtra("mime","audio/mpeg").putExtra("title","Synthetic player").putExtra("queueId",saved.queueId).putExtra(PlaybackService.EXTRA_ATTACH,true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     try(ActivityScenario<PlayerActivity> player=ActivityScenario.launch(intent)){
      AtomicReference<Boolean> ready=new AtomicReference<>(false);PlaybackTestRig.until(()->{player.onActivity(activity->{View play=activity.findViewById(R.id.player_play_pause);ready.set(play!=null&&"Pausar".contentEquals(play.getContentDescription()));});return ready.get();},"native player controller surface");
+     player.onActivity(activity -> {
+         int min = (int) Math.ceil(48 * activity.getResources().getDisplayMetrics().density);
+         java.util.List<android.graphics.Rect> actions = new java.util.ArrayList<>();
+         for (int id : new int[]{R.id.player_lyrics, R.id.player_share, R.id.player_queue}) {
+             View control = activity.findViewById(id);
+             assertNotNull(control);
+             assertTrue(control.isFocusable());
+             assertTrue(control.getContentDescription().length() > 0);
+             assertTrue(control.getWidth() + 1 >= min && control.getHeight() + 1 >= min);
+             android.graphics.Rect box = new android.graphics.Rect();
+             assertTrue(control.getGlobalVisibleRect(box));
+             for (android.graphics.Rect other : actions) assertFalse(android.graphics.Rect.intersects(box, other));
+             actions.add(box);
+         }
+     });
      player.onActivity(activity->{View more=activity.findViewById(R.id.player_more);assertNotNull(more);more.performClick();AlertDialog menu=dialog(activity);assertNotNull(menu);ListView list=menu.getListView();int selected=-1;for(int i=0;i<list.getAdapter().getCount();i++)if(list.getAdapter().getItem(i).toString().startsWith("Áudio"))selected=i;assertTrue(selected>=0);list.performItemClick(list.getAdapter().getView(selected,null,list),selected,list.getAdapter().getItemId(selected));AlertDialog audio=dialog(activity);assertNotNull(audio);assertTrue(audio.isShowing());assertTrue(sliders(audio.getWindow().getDecorView())>=1);shown.set(audio);});
      Thread.sleep(400);assertTrue(PlaybackTestRig.snapshot(client).optBoolean("playing"));
      try(android.os.ParcelFileDescriptor fd=InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screencap -p /sdcard/Download/slasher-audio-v1.png");java.io.InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(fd)){byte[] bytes=new byte[4096];while(in.read(bytes)!=-1){}}

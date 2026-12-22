@@ -1,5 +1,15 @@
 # Slasher changelog
 
+## 4.5.3
+
+- A faixa atual tem um executor dedicado. O rádio de faixas anteriores é cancelado ao trocar de música ou de fila.
+- A preparação da próxima faixa é agendada perto do fim. O crossfade deixa de consultar a posição em intervalos curtos quando pausado ou desativado.
+- O atualizador revalida o APK em cache antes de liberá-lo. O empacotamento do feed exige o certificado aprovado da versão anterior.
+- Controles de áudio se adaptam à fonte ampliada e o botão Letras tem alvo de toque de pelo menos 48 dp.
+- A Conta Slasher mostra o estado da sincronização e referências sem mídia local. O Backup portátil tem uma opção para verificar o ZIP.
+- O mix diário tem modos Mais conhecidas e Mais descoberta, motivos de seleção e redução temporária de peso para faixas puladas repetidamente.
+- O guia de build indica a plataforma Android 36 e os Build Tools separadamente.
+
 ## 4.5.2
 
 - Ao deslizar entre abas, a página atual e a próxima acompanham o dedo. A velocidade e a direção no fim do gesto determinam se a troca continua ou volta ao ponto de partida.

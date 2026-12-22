@@ -274,16 +274,27 @@ public final class PlayerUi {
             LinearLayout song=new LinearLayout(activity);song.setOrientation(LinearLayout.VERTICAL);song.setGravity(Gravity.CENTER_VERTICAL);song.addView(title,new LinearLayout.LayoutParams(-1,-2));LinearLayout.LayoutParams artistLp=new LinearLayout.LayoutParams(-1,-2);artistLp.topMargin=dp(2);song.addView(artist,artistLp);metadata.addView(song,new LinearLayout.LayoutParams(0,-2,1));if(landscape){title.setTextSize(21);title.setMaxLines(1);}
             IconButton addCollection=icon(R.id.player_add_collection,"addCircle","Adicionar a álbum ou playlist",listener::addToCollection,false);metadata.addView(addCollection,new LinearLayout.LayoutParams(dp(48),dp(48)));
             LinearLayout route=new LinearLayout(activity);route.setOrientation(LinearLayout.HORIZONTAL);route.setGravity(Gravity.CENTER_VERTICAL);
-            if(landscape){
+            boolean roomyHeader = landscape && configuration.screenWidthDp >= 540 && configuration.fontScale < 1.5f;
+            boolean detailBelowTitle = landscape || configuration.fontScale >= 1.5f || configuration.screenWidthDp <= 320;
+            if(detailBelowTitle){
+                detail.setMaxLines(2);
                 song.addView(detail,new LinearLayout.LayoutParams(-1,-2));
             }else{
                 detail.setGravity(Gravity.CENTER_VERTICAL);
                 detail.setPadding(dp(8),0,dp(4),0);
                 route.addView(detail,new LinearLayout.LayoutParams(0,dp(48),1));
             }
-            Button lyrics=label(R.id.player_lyrics,"Letras","Abrir letras da música",listener::lyrics,false);lyrics.setTextSize(12);lyrics.setPadding(dp(4),0,dp(4),0);route.addView(lyrics,new LinearLayout.LayoutParams(dp(52),dp(44)));route.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));route.addView(queue,new LinearLayout.LayoutParams(dp(48),dp(48)));
-            if(landscape)header.addView(route,new LinearLayout.LayoutParams(dp(148),dp(48)));header.addView(more,new LinearLayout.LayoutParams(dp(48),dp(48)));
-            AudioContent content=new AudioContent(activity,column,metadata,timeline,transport,landscape?null:route);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(column,new FrameLayout.LayoutParams(-1,-1));root.post(content::requestLayout);
+            Button lyrics = label(R.id.player_lyrics, "Letras", "Abrir letras da música", listener::lyrics, false);
+            lyrics.setTextSize(12);
+            lyrics.setPadding(dp(6), dp(4), dp(6), dp(4));
+            lyrics.setMaxLines(2);
+            lyrics.setGravity(Gravity.CENTER);
+            route.addView(lyrics, new LinearLayout.LayoutParams(-2, -2));
+            route.addView(share, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            route.addView(queue, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            if (roomyHeader) header.addView(route, new LinearLayout.LayoutParams(-2, -2));
+            header.addView(more, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            AudioContent content=new AudioContent(activity,column,metadata,timeline,transport,roomyHeader?null:route);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(column,new FrameLayout.LayoutParams(-1,-1));root.post(content::requestLayout);
             surface.setVisibility(View.GONE);root.addView(surface,new FrameLayout.LayoutParams(1,1));videoCanvas=null;chrome=null;videoTouch=null;
         } else {
             LinearLayout heading=new LinearLayout(activity);heading.setOrientation(LinearLayout.VERTICAL);heading.setPadding(dp(8),0,dp(8),0);heading.addView(title,new LinearLayout.LayoutParams(-1,-2));heading.addView(detail,new LinearLayout.LayoutParams(-1,-2));header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));header.addView(share,new LinearLayout.LayoutParams(dp(48),dp(48)));header.setBackground(glassPanel(16,true));
@@ -637,7 +648,7 @@ public final class PlayerUi {
             metaHeight=Math.max(dp(48),metadata.getMeasuredHeight());
             timeline.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
             transport.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(52),MeasureSpec.EXACTLY));
-            if(route!=null)route.measure(exactWidth,MeasureSpec.makeMeasureSpec(dp(48),MeasureSpec.EXACTLY));
+            if(route!=null)route.measure(exactWidth,MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
             stackHeight = metaHeight + timeline.getMeasuredHeight() + transport.getMeasuredHeight()
                     + (route == null ? 0 : route.getMeasuredHeight()) + dp(4);
             playbackPlate.measure(MeasureSpec.makeMeasureSpec(contentWidth,MeasureSpec.EXACTLY),
@@ -677,7 +688,7 @@ public final class PlayerUi {
             y += timeline.getMeasuredHeight();
             transport.layout(x,y,rightEdge,y + transport.getMeasuredHeight());
             y += transport.getMeasuredHeight();
-            if(route!=null)route.layout(x,y,rightEdge,y+dp(48));
+            if(route!=null)route.layout(x,y,rightEdge,y+route.getMeasuredHeight());
         }
     }
     private final class VideoChrome extends ViewGroup {

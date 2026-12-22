@@ -471,6 +471,7 @@ final class SlasherAccountScreen {
         open("Sincronizar biblioteca", () -> syncLibrary(true));
         libraryStatus = status;
         status.setText(lastSync);
+        showRestoreStatus(AccountStore.scope(activity), status);
         link("Gerar novo código de recuperação", () -> usernameForm(Step.REPLACE_CODE,
                 "Confirme a senha para substituir seu código de recuperação atual."));
         link("Sair", () -> run(() -> {
@@ -484,6 +485,21 @@ final class SlasherAccountScreen {
             login("Você saiu da Conta Slasher.");
         }));
         link("Voltar à biblioteca", this::close);
+    }
+
+    private void showRestoreStatus(String scope, TextView label) {
+        REQUESTS.execute(() -> {
+            try {
+                String detail = new HostedLibrary(activity, scope).restoreStatus();
+                activity.runOnUiThread(() -> {
+                    if (!activity.isDestroyed() && libraryStatus == label && scope.equals(AccountStore.scope(activity))) {
+                        label.setText(lastSync.isEmpty() ? detail : lastSync + "\n" + detail);
+                    }
+                });
+            } catch (RuntimeException unavailable) {
+                // The account stays usable while the local library is unavailable.
+            }
+        });
     }
 
     void syncLibrary(boolean manual) {
@@ -537,7 +553,10 @@ final class SlasherAccountScreen {
             String message = result;
             activity.runOnUiThread(() -> {
                 if (!activity.isDestroyed() && screen != null && (screen == selectedScreen || libraryStatus == status)
-                        && status != null && scope.equals(AccountStore.scope(activity))) status.setText(message);
+                        && status != null && scope.equals(AccountStore.scope(activity))) {
+                    status.setText(message);
+                    if (libraryStatus == status) showRestoreStatus(scope, status);
+                }
             });
         });
     }

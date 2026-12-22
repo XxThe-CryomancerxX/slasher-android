@@ -10,6 +10,10 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 2. Open Slasher. The official HTTPS server is configured in the app. Sign in with your existing Slasher username, or choose **Criar conta**, use a password of at least 12 characters, and save the recovery code.
 3. Use **Música** to find and play songs, **Biblioteca** to add files, and **Música → Playlists** to create and reorder playlists. Open **Conta Slasher → Sincronizar biblioteca** to check synchronization.
 
+### Slasher 4.5.3
+
+Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a 4.5.2. Em **Música → Descobrir**, ajuste a proporção de músicas novas no mix. Em **Ajustes → Backup portátil**, use **Verificar ZIP** para conferir os registros e a mídia incluída antes de restaurar. A Conta Slasher mostra o último sincronismo concluído, as pendências e as referências sem arquivo local.
+
 ### Slasher 4.5.2
 
 Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a versão anterior. Não há migração de dados. Deslize horizontalmente fora dos carrosséis para trocar de aba. O ajuste de fluidez é automático. Para usar uma taxa alta, deixe essa opção habilitada na tela do Android, se disponível. Vídeos mantêm o ritmo de reprodução original.
@@ -257,7 +261,7 @@ passaram ao DownloadManager mantêm a política usada na criação da tarefa.
 
 ## Compilar
 
-Pré-requisitos: JDK 17, Android SDK com plataforma/build-tools 34 e rede para
+Pré-requisitos: JDK 17, Android SDK com plataforma `platforms;android-36`, Build Tools `build-tools;35.0.0` e rede para
 baixar dependências. O Gradle Wrapper fixa o Gradle em 8.7, o plugin Android em
 8.5.0 e o NewPipe Extractor em v0.26.5.
 
@@ -272,14 +276,18 @@ Depois das verificações, gere o APK versionado, o ZIP de fontes, os metadados 
 assinatura e os hashes de distribuição:
 
 ```sh
-python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-4.5.2.apk
+python3 scripts/package-release.py --apk app/build/outputs/apk/release/Slasher-4.5.3.apk
 ```
 
 O empacotador confere versão e assinatura reais do APK e preserva as versões
 anteriores em `dist/`. `dist/SHA256SUMS` permite conferir ambos os pacotes.
 
-A 4.5.2 mantém o certificado Android Debug das versões anteriores para permitir
-a atualização sobre a 4.5.1. O APK de distribuição tem a depuração desativada.
+Para gerar o manifesto do canal estável, passe `--update-apk-url` e
+`--expected-signer` com o SHA-256 do certificado verificado no APK estável
+anterior. Use `apksigner verify --print-certs` para obter a impressão digital.
+
+A 4.5.3 mantém o certificado Android Debug das versões anteriores para permitir
+a atualização sobre a 4.5.2. O APK de distribuição tem a depuração desativada.
 Planeje a migração da assinatura antes de trocar a chave. A chave privada fica
 fora do pacote de fontes.
 

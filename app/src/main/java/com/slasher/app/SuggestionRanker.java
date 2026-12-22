@@ -43,6 +43,13 @@ public final class SuggestionRanker {
     List<JSONObject> sequence(List<JSONObject> candidates, JSONObject seed, String day,
                                Set<String> hiddenTracks, Set<String> hiddenArtists, Set<String> favorites,
                                Map<String, Double> history, Map<String, Double> affinity, int limit) {
+        return sequence(candidates, seed, day, hiddenTracks, hiddenArtists, favorites, history, affinity, limit, "", Set.of());
+    }
+
+    List<JSONObject> sequence(List<JSONObject> candidates, JSONObject seed, String day,
+                               Set<String> hiddenTracks, Set<String> hiddenArtists, Set<String> favorites,
+                               Map<String, Double> history, Map<String, Double> affinity, int limit,
+                               String mode, Set<String> skipped) {
         List<ScoredTrack> pool = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (JSONObject track : candidates) {
@@ -87,6 +94,11 @@ public final class SuggestionRanker {
             genreTaste.put(style, confidence * weights.values().stream().mapToDouble(Double::doubleValue).sum());
         });
 
+        Set<String> familiarRecordings = new HashSet<>();
+        for (ScoredTrack item : pool) {
+            if (history.containsKey(item.id) || item.track.optBoolean("favorite") || favorites.contains(item.id))
+                familiarRecordings.add(item.recording);
+        }
         Map<String, ScoredTrack> recordings = new LinkedHashMap<>();
         for (ScoredTrack item : pool) {
             if (reference != null && reference.recording.equals(item.recording)) continue;
@@ -108,6 +120,11 @@ public final class SuggestionRanker {
             if (heard == 0 && !favorite && genreAffinity > 0) {
                 item.score += artistAffinity > 0 ? 3 : 2;
             }
+            item.novel = !familiarRecordings.contains(item.recording);
+            item.reason = favorite ? "Nos seus favoritos" : heard > 0 ? "Do seu histórico"
+                    : artistAffinity > 0 ? "Artista que você ouve"
+                    : genreAffinity > 0 ? "Estilo que você ouve" : "Na sua biblioteca";
+            if (skipped.contains(item.id)) item.score -= 15;
             if (item.track.optBoolean("downloaded")) item.score += .25;
             if (!day.isEmpty()) item.score += Math.floorMod((day + ':' + item.id).hashCode() * 1103515245, 1024) / 1024d;
             recordings.merge(item.recording, item, (first, second) ->
@@ -120,11 +137,19 @@ public final class SuggestionRanker {
         List<JSONObject> result = new ArrayList<>();
         Map<String, Integer> artistCount = new HashMap<>();
         String previous = reference == null ? "" : reference.performer;
-        while (!pending.isEmpty() && result.size() < limit) {
+        int count = Math.min(limit, pending.size());
+        int unseen = (int) pending.stream().filter(item -> item.novel).count();
+        int targetNovel = Math.min(unseen, Math.max(count - (pending.size() - unseen),
+                (int) Math.round(count * ("discovery".equals(mode) ? .70 : .45))));
+        int chosenNovel = 0;
+        while (!pending.isEmpty() && result.size() < count) {
+            boolean requireKnown = !mode.isEmpty() && chosenNovel == targetNovel;
+            boolean requireNew = !mode.isEmpty() && targetNovel - chosenNovel == count - result.size();
             double bestScore = Double.NEGATIVE_INFINITY;
             int best = 0;
             for (int i = 0; i < pending.size(); i++) {
                 ScoredTrack item = pending.get(i);
+                if ((requireKnown && item.novel) || (requireNew && !item.novel)) continue;
                 double score = item.score;
                 if (!item.performer.isEmpty()) {
                     score -= 3 * artistCount.getOrDefault(item.performer, 0);
@@ -136,7 +161,8 @@ public final class SuggestionRanker {
                 }
             }
             ScoredTrack item = pending.remove(best);
-            result.add(item.track);
+            if (item.novel) chosenNovel++;
+            result.add(mode.isEmpty() ? item.track : Jsons.put(Jsons.copy(item.track), "mixReason", item.reason));
             previous = item.performer;
             artistCount.merge(item.performer, 1, Integer::sum);
         }
@@ -192,6 +218,8 @@ public final class SuggestionRanker {
         final Set<Style> metadata;
         Set<Style> effectiveStyles;
         double score;
+        boolean novel;
+        String reason;
 
         ScoredTrack(JSONObject track, String id, String performer, String artist) {
             this.track = track;

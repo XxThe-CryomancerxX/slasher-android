@@ -59,7 +59,8 @@ final class AppUpdater {
             UpdateRelease saved = UpdateRelease.parse(raw, UpdateRelease.https(feed), packageName);
             if (saved.newerThan(BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT)) {
                 release = saved;
-                status = apk.isFile() && apk.length() == saved.size ? "ready" : "available";
+                status = "available";
+                if (apk.isFile()) verifyCachedAsync(saved);
             }
         } catch (IllegalArgumentException ignored) {}
     }
@@ -99,10 +100,9 @@ final class AppUpdater {
             try {
                 String raw = loadManifest(address);
                 UpdateRelease answer = UpdateRelease.parse(raw, address, packageName);
+                boolean keep = answer.newerThan(BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT) && verifyCached(answer);
                 synchronized (this) {
                     retryAfter = 0;
-                    boolean keep = release != null && release.code == answer.code && release.sha256.equals(answer.sha256)
-                            && apk.isFile() && apk.length() == answer.size;
                     if (!keep) apk.delete();
                     downloaded = keep ? answer.size : 0;
                     if (answer.code <= BuildConfig.VERSION_CODE) { release = null; status = "current"; }
@@ -114,10 +114,10 @@ final class AppUpdater {
                 }
                 if (officialFeed()) notifyRelease(app, answer);
             } catch (Exception unavailable) {
+                boolean verified = release != null && verifyCached(release);
                 synchronized (this) {
                     retryAfter = SystemClock.elapsedRealtime() + 15 * 60_000L;
-                    status = release == null ? "error" : apk.isFile() && apk.length() == release.size
-                            ? "ready" : "available";
+                    status = release == null ? "error" : verified ? "ready" : "available";
                     error = "Não foi possível consultar as atualizações. Confira a conexão e tente novamente.";
                 }
             } finally { synchronized (this) { busy = false; } }
@@ -162,13 +162,7 @@ final class AppUpdater {
         busy = true; status = "verifying"; error = "";
         worker.execute(() -> {
             try {
-                try (InputStream input = new FileInputStream(apk)) {
-                    MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                    byte[] buffer = new byte[65536];
-                    for (int count; (count = input.read(buffer)) != -1;) digest.update(buffer, 0, count);
-                    if (apk.length() != target.size || !target.sha256.equals(Jsons.hex(digest.digest()))) throw new IOException();
-                }
-                verifyPackage(apk, target);
+                verifyCachedFile(target);
                 result.accept(apk);
                 synchronized (this) { status = "ready"; }
             } catch (Exception failure) {
@@ -176,6 +170,42 @@ final class AppUpdater {
                 synchronized (this) { status = "available"; error = "O APK salvo está inválido. Baixe a atualização novamente."; }
             } finally { synchronized (this) { busy = false; } }
         });
+    }
+
+    private synchronized void verifyCachedAsync(UpdateRelease target) {
+        busy = true;
+        status = "verifying";
+        worker.execute(() -> {
+            boolean valid = verifyCached(target);
+            synchronized (this) {
+                downloaded = valid ? target.size : 0;
+                status = valid ? "ready" : "available";
+                if (!valid) error = "O APK salvo está inválido. Baixe a atualização novamente.";
+                busy = false;
+            }
+        });
+    }
+
+    private boolean verifyCached(UpdateRelease target) {
+        if (!apk.isFile()) return false;
+        try {
+            verifyCachedFile(target);
+            return true;
+        } catch (Exception invalid) {
+            apk.delete();
+            return false;
+        }
+    }
+
+    private void verifyCachedFile(UpdateRelease target) throws Exception {
+        if (apk.length() != target.size) throw new IOException("Invalid APK size");
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new FileInputStream(apk)) {
+            byte[] buffer = new byte[65536];
+            for (int count; (count = input.read(buffer)) != -1;) digest.update(buffer, 0, count);
+        }
+        if (!target.sha256.equals(Jsons.hex(digest.digest()))) throw new IOException("Invalid APK checksum");
+        verifyPackage(apk, target);
     }
 
     void verifyPackage(File file, UpdateRelease target) throws Exception {

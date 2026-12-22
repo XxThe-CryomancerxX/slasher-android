@@ -474,3 +474,7 @@
 @keyframes music-record { from { transform: translateX(-26%) rotate(-35deg); } }
 @keyframes music-level { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
 @keyframes music-pending { to { transform: rotate(1turn); } }
+
+#daily-mix-preferences { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-block:12px; }
+#daily-mix-preferences[hidden] { display:none; }
+#daily-mix-preferences select { min-height:44px; max-width:100%; color:var(--text); background:var(--surface); }

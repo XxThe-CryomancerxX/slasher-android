@@ -208,6 +208,8 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist",
                         help="distribution directory (default: project dist/)")
     parser.add_argument("--sdk", type=Path, help="Android SDK root containing build-tools/")
+    parser.add_argument("--expected-signer", action="append", default=[],
+                        help="approved SHA-256 signing certificate fingerprint, repeat for multiple signers")
     parser.add_argument("--update-apk-url", help="public HTTPS URL of this APK on the release host")
     parser.add_argument("--update-notes-file", type=Path, help="optional UTF-8 notes shown in the app")
     args = parser.parse_args()
@@ -220,6 +222,12 @@ def main():
         sdk = Path(configured) if configured else local_sdk()
     try:
         metadata = apk_metadata(apk, sdk)
+        expected = {fingerprint.lower().replace(":", "") for fingerprint in args.expected_signer}
+        if args.update_apk_url and not expected:
+            raise ValueError("Release update requires --expected-signer from the approved stable APK")
+        actual = {signer["certificateSha256"].lower() for signer in metadata["signers"]}
+        if expected and actual != expected:
+            raise ValueError("APK signer does not match the approved stable release")
         files = source_files(include_reports=not args.update_apk_url)
         version = metadata["versionName"]
         apk_name = f"Slasher-{version}.apk"

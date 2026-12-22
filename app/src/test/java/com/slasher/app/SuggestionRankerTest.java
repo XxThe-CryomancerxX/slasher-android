@@ -11,6 +11,58 @@ import java.util.*;
  * Uses account signals: favorites, recent qualified listening, and exclusions.
  */
 public class SuggestionRankerTest {
+    @Test public void twentyLibrariesMeetDiscoveryShareAndKeepExclusions() {
+        SuggestionRanker ranker = new SuggestionRanker();
+        int baselineNovel = 0;
+        int familiarNovel = 0;
+        int discoveryNovel = 0;
+        for (int library = 0; library < 20; library++) {
+            List<JSONObject> pool = new ArrayList<>();
+            Map<String, Double> history = new HashMap<>();
+            for (int i = 0; i < 100; i++) {
+                String key = "youtube:" + library + "-" + i;
+                pool.add(Jsons.of("trackKey", key, "title", "Faixa " + i,
+                        "artist", "Artista " + i, "genre", i % 2 == 0 ? "Jazz" : "Rock"));
+                if (i % 3 != 0) history.put(key, 2d + i % 6);
+            }
+            String duplicate = "youtube:dup";
+            pool.add(Jsons.of("trackKey", duplicate, "title", "Faixa 1", "artist", "Artista 1"));
+            Set<String> hidden = Set.of("youtube:" + library + "-0");
+            Set<String> hiddenArtists = Set.of("name:artista 2");
+            String day = "2026-12-" + (library + 10);
+            List<JSONObject> familiar = ranker.sequence(pool, null, day, hidden, hiddenArtists,
+                    Set.of(), history, Map.of(), 30, "familiar", Set.of());
+            List<JSONObject> discovery = ranker.sequence(pool, null, day, hidden, hiddenArtists,
+                    Set.of(), history, Map.of(), 30, "discovery", Set.of());
+            List<JSONObject> baseline = ranker.sequence(pool, null, day, hidden, hiddenArtists,
+                    Set.of(), history, Map.of(), 30);
+            long known = novelCount(familiar, history);
+            long novel = novelCount(discovery, history);
+            assertTrue(novel - known >= 6);
+            baselineNovel += novelCount(baseline, history);
+            familiarNovel += known;
+            discoveryNovel += novel;
+            for (List<JSONObject> result : List.of(familiar, discovery)) {
+                Set<String> recordings = new HashSet<>();
+                assertEquals(30, result.size());
+                for (JSONObject pick : result) {
+                    assertFalse(hidden.contains(pick.optString("trackKey")));
+                    assertNotEquals("Artista 2", pick.optString("artist"));
+                    assertTrue(recordings.add(pick.optString("title") + "/" + pick.optString("artist")));
+                    assertFalse(pick.optString("mixReason").isEmpty());
+                }
+            }
+        }
+        System.out.println("Unheard out of 600: baseline=" + baselineNovel
+                + " familiar=" + familiarNovel + " discovery=" + discoveryNovel);
+    }
+
+    private static long novelCount(List<JSONObject> picks, Map<String, Double> history) {
+        return picks.stream().filter(pick -> !history.containsKey(pick.optString("trackKey"))
+                && !"youtube:dup".equals(pick.optString("trackKey"))).count();
+    }
+
+
     @Test public void repeatedQualifiedPlaysOutweighOneVeryLongSession() {
         double marathon = ListeningStore.tasteWeight(new long[][]{{1, 7200000}});
         assertEquals(marathon, ListeningStore.tasteWeight(new long[][]{{1, 300000}}), .001);

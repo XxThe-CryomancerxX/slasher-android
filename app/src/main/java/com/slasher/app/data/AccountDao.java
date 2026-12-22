@@ -46,6 +46,8 @@ public interface AccountDao {
     }
     @Query("SELECT rowid AS localRowId, * FROM sync_ops WHERE rowid>:after AND status!='hosted' ORDER BY rowid LIMIT :limit")
     List<TransferRow> transferPage(long after, int limit);
+    @Query("SELECT COUNT(*) FROM sync_ops WHERE rowid>:after AND status!='hosted'")
+    long transferCount(long after);
     @Query("UPDATE sync_ops SET status='sent' WHERE id IN (:ids)") void acknowledge(List<String> ids);
     @Query("UPDATE sync_ops SET status='quarantined' WHERE id IN (:ids)") void quarantine(List<String> ids);
     @Query("UPDATE sync_ops SET epoch=:epoch WHERE epoch='initial' AND status='pending'")
