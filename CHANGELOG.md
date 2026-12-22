@@ -3,6 +3,7 @@
 ## 4.5.3
 
 - A faixa atual tem um executor dedicado. O rádio de faixas anteriores é cancelado ao trocar de música ou de fila.
+- Se a origem recusar a reprodução com HTTP 403, o player encerra a tentativa e oferece a página de origem quando disponível.
 - A preparação da próxima faixa é agendada perto do fim. O crossfade deixa de consultar a posição em intervalos curtos quando pausado ou desativado.
 - O atualizador revalida o APK em cache antes de liberá-lo. O empacotamento do feed exige o certificado aprovado da versão anterior.
 - Controles de áudio se adaptam à fonte ampliada e o botão Letras tem alvo de toque de pelo menos 48 dp.

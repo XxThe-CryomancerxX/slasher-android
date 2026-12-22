@@ -75,6 +75,7 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     };
     private String displayTitle="Mídia",artist="",detail="";
     private String playbackError;
+    private boolean playbackOriginForbidden;
     private Bitmap artwork,musicArtwork;
     private String musicArtworkKey="";
     private long lastBookmark,lastRouteRead;
@@ -135,7 +136,11 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         if(ui==null)buildUi();
         ui.setTitle(displayTitle,artist,detail);ui.setArtwork(artwork);ui.setSleepTimer(musicClient.snapshot().optJSONObject("sleepTimer"));ui.setDuration(engine.getDuration());ui.setProgress(engine.getPosition(),engine.getBufferedPercent());
         ui.setRepeatMode(musicClient.snapshot().optString("repeatMode","off"));ui.setShuffle(shuffle);ui.setSpeed(speed);updateNavigation();updatePlayback();
-        if(engine.getState()==PlaybackEngine.State.ERROR&&snapshot.error!=null){playbackError=snapshot.error;ui.setError(playbackError,()->{music("retry",new JSONObject());});}
+        playbackOriginForbidden=snapshot.originForbidden;
+        if((engine.getState()==PlaybackEngine.State.ERROR||playbackOriginForbidden)&&snapshot.error!=null){
+            playbackError=snapshot.error;
+            showPlaybackError();
+        }
         else{
             ui.clearError();if(snapshot.error!=null&&!snapshot.error.equals(playbackError))Toast.makeText(this,snapshot.error,Toast.LENGTH_LONG).show();playbackError=snapshot.error;
         }
@@ -187,10 +192,10 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         ui.setTitle(displayTitle,artist,detail);ui.setArtwork(artwork);ui.setDuration(engine==null?0:engine.getDuration());ui.setProgress(engine==null?0:engine.getPosition(),engine==null?0:engine.getBufferedPercent());if(engine!=null)ui.setVideoSize(engine.getWidth(),engine.getHeight());
         if(audio)ui.setOutputRoute(engine==null?"Reprodução local":engine.getOutputRouteLabel());
         if(musicMode&&musicClient!=null)ui.setRepeatMode(musicClient.snapshot().optString("repeatMode","off"));else ui.setRepeat(repeat);ui.setShuffle(shuffle);ui.setSpeed(speed);ui.setFit(fill);ui.setFullscreen(fullscreen);ui.setQueueCount(items.size());updateNavigation();ui.setControlsVisible(controlsVisible);if(videoSubtitles!=null)videoSubtitles.bind(ui);if(!musicMode)ui.setPictureInPicture(isInPictureInPictureMode());updatePlayback();applySystemBars();
-        if(playbackError!=null&&(engine==null||engine.getState()==PlaybackEngine.State.ERROR))ui.setError(playbackError,()->{if(musicMode){if(musicClient!=null)music("retry",new JSONObject());else startMusic(0,true,false);}else load(0,foreground);}, !musicMode && isOnlineVideo(current().uri) ? this::openVideoSource : null);
+        if(playbackError!=null&&(engine==null||engine.getState()==PlaybackEngine.State.ERROR||playbackOriginForbidden))showPlaybackError();
     }
     private void load(int position,boolean autoplay){
-        metadataGeneration++;playbackError=null;artwork=null;displayTitle=current().title.isEmpty()?"Mídia":current().title;artist="";detail=audio?"Áudio local":"Vídeo local";
+        metadataGeneration++;playbackError=null;playbackOriginForbidden=false;artwork=null;displayTitle=current().title.isEmpty()?"Mídia":current().title;artist="";detail=audio?"Áudio local":"Vídeo local";
         boolean music=kindIsAudio(current());if(music!=audio){audio=music;if(audio){fullscreen=false;setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);}buildUi();detail=audio?"Áudio local":"Vídeo local";}
         ui.clearError();ui.setTitle(displayTitle,artist,detail);ui.setArtwork(null);ui.setDuration(0);ui.setProgress(0,0);controlsVisible=true;ui.setControlsVisible(true);updateNavigation();
         if (videoResolution != null) videoResolution.cancel(true);
@@ -213,9 +218,22 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
         scheduleHide();
     }
 
-    private void openVideoSource() {
+    private void showPlaybackError() {
+        Runnable retry = playbackOriginForbidden ? null : () -> {
+            if (!musicMode) load(0, foreground);
+            else if (musicClient != null) music("retry", new JSONObject());
+            else startMusic(0, true, false);
+        };
+        Uri page = items.isEmpty() ? null : current().uri;
+        // For a refusal, only offer a known public page. Video items may hold delivery URLs.
+        boolean canOpenSource = page != null && (playbackOriginForbidden
+                ? OnlineTrack.isOnlineUri(page.toString()) : !musicMode && isOnlineVideo(page));
+        ui.setError(playbackError, retry, canOpenSource ? () -> openSourcePage(page) : null);
+    }
+
+    private void openSourcePage(Uri page) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, current().uri).addCategory(Intent.CATEGORY_BROWSABLE));
+            startActivity(new Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE));
         } catch (android.content.ActivityNotFoundException unavailable) {
             Toast.makeText(this, "Nenhum aplicativo disponível para abrir o link.", Toast.LENGTH_LONG).show();
         }
@@ -391,7 +409,12 @@ public final class PlayerActivity extends ComponentActivity implements PlaybackE
     @Override public void onVideoFrameRendered(){if(!destroyed&&ui!=null)ui.requestVideoFrost();}
     @Override public void onStateChanged(PlaybackEngine.State state){if(!destroyed)updatePlayback();}
     @Override public void onError(String message){
-        if(destroyed||ui==null)return;if(engine.getState()==PlaybackEngine.State.ERROR){playbackError=message;controlsVisible=true;ui.setControlsVisible(true);ui.setError(message,()->load(0,foreground),isOnlineVideo(current().uri)?this::openVideoSource:null);}else Toast.makeText(this,message,Toast.LENGTH_LONG).show();updatePlayback();
+        if(destroyed||ui==null)return;
+        if(engine.getState()==PlaybackEngine.State.ERROR){
+            playbackError=message;playbackOriginForbidden=engine.isOriginForbidden();
+            controlsVisible=true;ui.setControlsVisible(true);showPlaybackError();
+        }else Toast.makeText(this,message,Toast.LENGTH_LONG).show();
+        updatePlayback();
     }
     @Override public void onCompletion(){if(destroyed)return;clearBookmark();if((foreground||isInPictureInPictureMode())&&!repeat&&cursor<order.size()-1){cursor++;load(0,true);}else updatePlayback();}
     @Override public void onPlaybackIntentCanceled(){resumeWhenForeground=false;}

@@ -14,6 +14,8 @@ Taste Skill (`true-black-flat`). Não é uma versão modificada do APK do Snaptu
 
 Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a 4.5.2. Em **Música → Descobrir**, ajuste a proporção de músicas novas no mix. Em **Ajustes → Backup portátil**, use **Verificar ZIP** para conferir os registros e a mídia incluída antes de restaurar. A Conta Slasher mostra o último sincronismo concluído, as pendências e as referências sem arquivo local.
 
+Se o player exibir **HTTP 403**, a origem recusou a reprodução direta. Quando a opção **Abrir na origem** estiver disponível, use-a para consultar a página da mídia.
+
 ### Slasher 4.5.2
 
 Atualize em **Ajustes → Atualizações → Verificar** ou instale o APK sobre a versão anterior. Não há migração de dados. Deslize horizontalmente fora dos carrosséis para trocar de aba. O ajuste de fluidez é automático. Para usar uma taxa alta, deixe essa opção habilitada na tela do Android, se disponível. Vídeos mantêm o ritmo de reprodução original.

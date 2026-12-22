@@ -49,6 +49,7 @@ public final class PlaybackEngine {
  private boolean prepared,resolving,receiverRegistered,focusRequested,hasFocus,focusTransientLoss,ducked,looping,seeking;
  private long generation,focusGeneration,preparedGeneration=-1;private float volume=1f;
  private volatile State state=State.IDLE;private volatile boolean released,playWhenReady,audible;
+ private boolean originForbidden;
  private volatile int duration,width,height,position,bufferedPercent;private volatile float speed=1f;
  private JSONObject logical=new JSONObject();private byte[] artwork;
  private final BroadcastReceiver noisyReceiver=new BroadcastReceiver(){@Override public void onReceive(Context ignored,Intent intent){dispatch(()->{pause();listener.onPlaybackIntentCanceled();});}};
@@ -63,7 +64,13 @@ public final class PlaybackEngine {
   @Override public void onIsPlayingChanged(boolean playing){sample();listener.onAudibleStateChanged();}
   @Override public void onRenderedFirstFrame(){if(!released)listener.onVideoFrameRendered();}
   @Override public void onVideoSizeChanged(VideoSize size){width=size.width;height=size.height;sample();}
-  @Override public void onPlayerError(PlaybackException error){fail(error.errorCode==PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND?"Este arquivo não está mais disponível. Vincule outra cópia ou ouça a versão online.":"Não foi possível reproduzir. Verifique a conexão ou escolha outra cópia do arquivo.");}
+  @Override public void onPlayerError(PlaybackException error){
+   originForbidden=PlaybackLoadPolicy.isOriginForbidden(error);
+   if(originForbidden){fail("A origem recusou a reprodução direta (HTTP 403).");return;}
+   fail(error.errorCode==PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+       ?"Este arquivo não está mais disponível. Vincule outra cópia ou ouça a versão online."
+       :"Não foi possível reproduzir. Verifique a conexão ou escolha outra cópia do arquivo.");
+  }
   @Override public void onPositionDiscontinuity(Player.PositionInfo oldPosition,Player.PositionInfo newPosition,int reason){position=clamp(newPosition.positionMs);seeking=false;listener.onAudibleStateChanged();sample();}
   @Override public void onEvents(Player source,Player.Events changes){sample();}
  };
@@ -124,7 +131,7 @@ public final class PlaybackEngine {
  }
  public void setResolvedAudioSource(String url,Map<String,String> headers){dispatch(()->{if(!resolving)return;Uri uri=Uri.parse(url);if(!Arrays.asList("http","https").contains(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null){fail("O link desta música é inválido.");return;}open(uri,position,playWhenReady,headers,false);});}
  public void resolutionFailed(String message){dispatch(()->fail(message));}
- private void reset(int at,boolean autoplay){generation++;prepared=false;preparedGeneration=-1;resolving=seeking=false;position=Math.max(0,at);duration=width=height=bufferedPercent=0;playWhenReady=autoplay;if(ownsPlayer){player.stop();player.clearMediaItems();}abandonFocus();}
+ private void reset(int at,boolean autoplay){originForbidden=false;generation++;prepared=false;preparedGeneration=-1;resolving=seeking=false;position=Math.max(0,at);duration=width=height=bufferedPercent=0;playWhenReady=autoplay;if(ownsPlayer){player.stop();player.clearMediaItems();}abandonFocus();}
  void setResolvedVideoSource(String videoUrl, String audioUrl, String manifestMime) {
   dispatch(() -> {
    if (resolving) open(Uri.parse(videoUrl), position, playWhenReady, Collections.emptyMap(), false, audioUrl, manifestMime);
@@ -142,7 +149,8 @@ public final class PlaybackEngine {
   if ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) http.setUserAgent(MediaResolver.userAgent());
   // Remote playlists must never resolve nested URLs through local file/content providers.
   boolean remote = "http".equals(uri.getScheme()) || "https".equals(uri.getScheme());
-  DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(remote ? http : new DefaultDataSource.Factory(context,http));
+  DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(remote ? http : new DefaultDataSource.Factory(context,http))
+      .setLoadErrorHandlingPolicy(new PlaybackLoadPolicy());
   MediaItem.Builder item = displayItem().buildUpon().setUri(uri);
   if (!manifestMime.isEmpty()) item.setMimeType(manifestMime);
   androidx.media3.exoplayer.source.MediaSource source = factory.createMediaSource(item.build());
@@ -160,7 +168,7 @@ public final class PlaybackEngine {
   Player old=player;player.removeListener(events);incoming.player.removeListener(incoming.events);player=incoming.player;incoming.player=old;player.addListener(events);incoming.player.addListener(incoming.events);
   PcmEqualizer previousEq=equalizer;equalizer=incoming.equalizer;incoming.equalizer=previousEq;
   JSONObject before=logical;logical=incoming.logical;incoming.logical=before;byte[] cover=artwork;artwork=incoming.artwork;incoming.artwork=cover;Bitmap image=lastArtwork;lastArtwork=incoming.lastArtwork;incoming.lastArtwork=image;
-  generation++;incoming.generation++;preparedGeneration=generation;incoming.preparedGeneration=incoming.generation;prepared=incoming.prepared=true;resolving=incoming.resolving=false;playWhenReady=player.getPlayWhenReady();incoming.playWhenReady=old.getPlayWhenReady();sample();incoming.sample();
+  originForbidden=false;generation++;incoming.generation++;preparedGeneration=generation;incoming.preparedGeneration=incoming.generation;prepared=incoming.prepared=true;resolving=incoming.resolving=false;playWhenReady=player.getPlayWhenReady();incoming.playWhenReady=old.getPlayWhenReady();sample();incoming.sample();
  }
  void requirePcm(boolean required){dispatch(()->{if(!ownsPlayer)return;androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences preferences=new androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.Builder().setAudioOffloadMode(required?androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED:androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED).build();player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setAudioOffloadPreferences(preferences).build());});}
  void setEqualizer(boolean enabled,int[] bands){dispatch(()->{if(equalizer!=null)equalizer.setCurve(enabled,bands);});}
@@ -212,6 +220,7 @@ public final class PlaybackEngine {
  private void dispatch(Runnable action){if(released)return;if(Looper.myLooper()==main.getLooper()){if(authorized.getAsBoolean())action.run();}else main.post(()->{if(!released&&authorized.getAsBoolean())action.run();});}
  private static int clamp(long value){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,value));}
  public int getPosition(){if(!released&&Looper.myLooper()==main.getLooper()&&(prepared||!ownsPlayer))position=clamp(player.getCurrentPosition());return position;}
+ boolean isOriginForbidden(){return originForbidden;}
  public int getDuration(){return duration;}public int getWidth(){return width;}public int getHeight(){return height;}public float getSpeed(){return speed;}public int getBufferedPercent(){return bufferedPercent;}public State getState(){return state;}
  public boolean isPlaying(){return !released&&state==State.PLAYING;}public boolean wantsPlayback(){return !released&&playWhenReady;}public boolean isAudiblePlayback(){return !released&&audible;}
  public String getOutputRouteLabel(){

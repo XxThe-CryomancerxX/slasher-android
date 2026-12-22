@@ -325,7 +325,7 @@ public final class PlayerUi {
         TextView errorTitle=text(View.NO_ID,"Não foi possível reproduzir",18,ink,true);errorTitle.setMaxLines(2);errorCard.addView(errorTitle,new LinearLayout.LayoutParams(-1,-2));
         errorText=text(View.NO_ID,"",14,muted,false);LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(10);errorCard.addView(errorText,ep);
         LinearLayout errorActions=new LinearLayout(activity);errorActions.setGravity(Gravity.END);Button leave=label(View.NO_ID,"Fechar","Fechar reprodução",listener::close,false);retry=label(R.id.player_retry,"Tentar de novo","Tentar reproduzir novamente",()->{},true);LinearLayout.LayoutParams ea=new LinearLayout.LayoutParams(-2,dp(48));ea.setMargins(0,dp(20),dp(10),0);errorActions.addView(leave,ea);LinearLayout.LayoutParams er=new LinearLayout.LayoutParams(-2,dp(48));er.topMargin=dp(20);errorActions.addView(retry,er);errorCard.addView(errorActions,new LinearLayout.LayoutParams(-1,-2));
-        openSource=label(View.NO_ID,"Abrir na origem","Abrir vídeo na origem",()->{},false);
+        openSource=label(View.NO_ID,"Abrir na origem","Abrir página da mídia na origem",()->{},false);
         openSource.setVisibility(View.GONE);
         errorCard.addView(openSource,new LinearLayout.LayoutParams(-1,dp(48)));
         FrameLayout.LayoutParams ec=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);ec.setMargins(dp(20),dp(16),dp(20),dp(16));ScrollView errorScroll=new ScrollView(activity);errorScroll.setFillViewport(false);errorScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);errorScroll.addView(errorCard,new ScrollView.LayoutParams(-1,-2));errorLayer.addView(errorScroll,ec);root.addView(errorLayer,new FrameLayout.LayoutParams(-1,-1));
