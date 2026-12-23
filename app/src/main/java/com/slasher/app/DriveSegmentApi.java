@@ -77,7 +77,11 @@ public final class DriveSegmentApi {
      * Gets or creates the appData folder for sync segments.
      */
     static String getOrCreateSyncFolder(Drive drive) throws IOException {
-        // Search for existing folder in appData
+        String folder = findSyncFolder(drive);
+        return folder != null ? folder : createSyncFolder(drive);
+    }
+
+    static String findSyncFolder(Drive drive) throws IOException {
         FileList list = drive.files().list()
             .setSpaces("appDataFolder")
             .setQ("name='" + FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false")
@@ -88,7 +92,10 @@ public final class DriveSegmentApi {
             return list.getFiles().get(0).getId();
         }
 
-        // Create folder
+        return null;
+    }
+
+    static String createSyncFolder(Drive drive) throws IOException {
         File folder = new File();
         folder.setName(FOLDER_NAME);
         folder.setMimeType("application/vnd.google-apps.folder");
@@ -119,8 +126,10 @@ public final class DriveSegmentApi {
     }
 
     static Page list(Drive drive, String cursor) throws IOException {
-        String folderId = getOrCreateSyncFolder(drive);
+        return list(drive, getOrCreateSyncFolder(drive), cursor);
+    }
 
+    static Page list(Drive drive, String folderId, String cursor) throws IOException {
         Drive.Files.List request = drive.files().list()
             .setSpaces("appDataFolder")
             .setQ("'" + folderId + "' in parents and name contains '" + SEGMENT_PREFIX + "' and trashed=false")
@@ -187,8 +196,10 @@ public final class DriveSegmentApi {
     }
 
     static Remote upload(Drive drive, SyncSegment segment) throws IOException {
-        String folderId = getOrCreateSyncFolder(drive);
+        return upload(drive, getOrCreateSyncFolder(drive), segment);
+    }
 
+    static Remote upload(Drive drive, String folderId, SyncSegment segment) throws IOException {
         // Encode segment to compressed JSON
         byte[] segmentData;
         try {
@@ -258,19 +269,21 @@ public final class DriveSegmentApi {
         }
 
         try {
-            Drive drive = createDriveService(session);
-
-            com.google.api.client.http.HttpResponse response = drive.files().get(fileId)
-                .setAlt("media")
-                .executeMedia();
-
-            try {
-                return SyncCodec.decode(response.getContent());
-            } finally {
-                response.disconnect();
-            }
-        } catch (GeneralSecurityException | org.json.JSONException e) {
+            return download(createDriveService(session), fileId);
+        } catch (GeneralSecurityException e) {
             throw new IOException("Failed to download segment", e);
+        }
+    }
+
+    static SyncSegment download(Drive drive, String fileId) throws IOException {
+        com.google.api.client.http.HttpResponse response = drive.files().get(fileId)
+                .setAlt("media").executeMedia();
+        try {
+            return SyncCodec.decode(response.getContent());
+        } catch (org.json.JSONException malformed) {
+            throw new IOException("Failed to decode segment", malformed);
+        } finally {
+            response.disconnect();
         }
     }
 

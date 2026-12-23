@@ -19,13 +19,24 @@ import java.util.*;
 public final class SyncCoordinator {
     private static final String TAG = "SyncCoordinator";
     private static final String REMOTE_REVISION = "lastRemoteRevision";
+    private static final String REMOTE_FOLDER = "driveFolderId";
 
     private static final Object IO_LOCK = new Object();
     private static final Map<String, Long> SCHEDULED_EDITS = new HashMap<>();
     private final Context context;
+    private final DriveFactory driveFactory;
+
+    interface DriveFactory {
+        Drive open(AuthorizedDriveSession session) throws java.io.IOException, java.security.GeneralSecurityException;
+    }
 
     public SyncCoordinator(Context context) {
+        this(context, DriveSegmentApi::createDriveService);
+    }
+
+    SyncCoordinator(Context context, DriveFactory driveFactory) {
         this.context = context.getApplicationContext();
+        this.driveFactory = driveFactory;
     }
 
     /**
@@ -158,21 +169,33 @@ public final class SyncCoordinator {
         }
     }
 
-    private SyncResult sync(String scope, String trigger, OperationStore ops, AuthorizedDriveSession session) {
+    private SyncResult sync(String scope, String trigger, OperationStore ops, AuthorizedDriveSession session)
+            throws java.io.IOException, java.security.GeneralSecurityException {
         if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
-        List<DriveSegmentApi.Remote> remoteSegments = listAllRemoteSegments(session);
+        Drive drive = driveFactory.open(session);
+        String folder = DriveSegmentApi.findSyncFolder(drive);
+        if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+        String knownFolder = ops.setting(REMOTE_FOLDER, "");
+        if ((!knownFolder.isEmpty() && !knownFolder.equals(folder))
+                || (folder == null && !ops.setting("lastSync", "").isEmpty())) {
+            return SyncResult.conflict("A pasta do backup mudou ou não está disponível. Confira o Drive antes de recomeçar a sincronização.");
+        }
+        if (folder == null) folder = DriveSegmentApi.createSyncFolder(drive);
+        if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+        ops.setSetting(REMOTE_FOLDER, folder);
+        List<DriveSegmentApi.Remote> remoteSegments = listAllRemoteSegments(drive, folder);
         if (remoteSegments == null) return SyncResult.retryableError(
                 "Não foi possível consultar o backup do Google Drive.", "list_failed");
         if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
 
-        SyncResult download = downloadAndApplyRemoteSegments(session, scope, remoteSegments);
+        SyncResult download = downloadAndApplyRemoteSegments(drive, session, scope, remoteSegments);
         if (!download.success) return download;
 
         int uploaded = 0;
         while (active(scope, session) && uploaded < 30) {
             List<SyncOperation> pending = ops.pending(1000);
             if (pending.isEmpty()) break;
-            int count = uploadPendingOperations(session, scope, pending);
+            int count = uploadPendingOperations(drive, folder, session, scope, pending);
             if (count < 0) return SyncResult.retryableError(
                     "Os dados foram mantidos neste aparelho. O Drive não concluiu o envio.", "upload_failed");
             if (count == 0) break;
@@ -219,13 +242,13 @@ public final class SyncCoordinator {
     /**
      * Lists all remote segments with pagination.
      */
-    private List<DriveSegmentApi.Remote> listAllRemoteSegments(AuthorizedDriveSession session) {
+    private List<DriveSegmentApi.Remote> listAllRemoteSegments(Drive drive, String folder) {
         List<DriveSegmentApi.Remote> allSegments = new ArrayList<>();
         String cursor = null;
 
         try {
             do {
-                DriveSegmentApi.Page page = DriveSegmentApi.list(session, cursor);
+                DriveSegmentApi.Page page = DriveSegmentApi.list(drive, folder, cursor);
                 if (page != null && page.records != null) {
                     allSegments.addAll(page.records);
                 }
@@ -242,7 +265,8 @@ public final class SyncCoordinator {
     /**
      * Uploads pending operations as segments.
      */
-    private int uploadPendingOperations(AuthorizedDriveSession session, String scope, List<SyncOperation> pending) {
+    private int uploadPendingOperations(Drive drive, String folder, AuthorizedDriveSession session,
+                                        String scope, List<SyncOperation> pending) {
         OperationStore ops = new OperationStore(context, scope);
         String epoch = ops.setting("epoch", "initial");
         int uploaded = 0;
@@ -266,7 +290,7 @@ public final class SyncCoordinator {
             }
             SyncSegment segment = createSegment(epoch,batch);
             try {
-                DriveSegmentApi.upload(session, segment);
+                DriveSegmentApi.upload(drive, folder, segment);
                 ops.dao.acknowledge(batch.stream().map(SyncOperation::id).collect(java.util.stream.Collectors.toList()));
                 uploaded++;
             } catch (Exception failure) {
@@ -279,7 +303,7 @@ public final class SyncCoordinator {
     /**
      * Downloads remote segments and applies them via SyncMerge.
      */
-    private SyncResult downloadAndApplyRemoteSegments(AuthorizedDriveSession session, String scope,
+    private SyncResult downloadAndApplyRemoteSegments(Drive drive, AuthorizedDriveSession session, String scope,
                                                       List<DriveSegmentApi.Remote> remoteSegments) {
         OperationStore ops = new OperationStore(context, scope);
 
@@ -298,7 +322,7 @@ public final class SyncCoordinator {
             }
 
             try {
-                SyncSegment segment = DriveSegmentApi.download(session, remote.fileId);
+                SyncSegment segment = DriveSegmentApi.download(drive, remote.fileId);
                 if (segment == null || !segment.verifyHash()) {
                     incomplete = true;
                     continue;
@@ -344,10 +368,12 @@ public final class SyncCoordinator {
      * Sets a new epoch (used for reset/quarantine).
      */
     public void setNewEpoch(String scope) {
-        OperationStore ops = new OperationStore(context, scope);
+        setNewEpoch(new OperationStore(context, scope));
+    }
+
+    private static void setNewEpoch(OperationStore ops) {
         String newEpoch = "epoch-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8);
         ops.setSetting("epoch", newEpoch);
-        Log.i(TAG, "New epoch set for scope " + scope + ": " + newEpoch);
     }
 
     /**
@@ -379,53 +405,54 @@ public final class SyncCoordinator {
      * Retains minimal epoch marker for quarantine.
      */
     public SyncResult deleteCloudData(String scope) {
-        Log.i(TAG, "Deleting cloud data for scope: " + scope);
-
-        AuthorizedDriveSession session = getValidSession(scope);
-        if (session == null) {
-            return SyncResult.authFailed("No valid Drive authorization for deletion");
-        }
-
-        try {
-            // Set new epoch BEFORE deleting cloud data (quarantine marker)
-            setNewEpoch(scope);
-
-            // List and delete all segments in appData folder
-            Drive drive = DriveSegmentApi.createDriveService(session);
-            String folderId = DriveSegmentApi.getOrCreateSyncFolder(drive);
-
-            Drive.Files.List request = drive.files().list()
-                .setSpaces("appDataFolder")
-                .setQ("'" + folderId + "' in parents and trashed=false")
-                .setFields("files(id,name)")
-                .setPageSize(1000);
-
-            FileList list = request.execute();
-            int deleted = 0;
-            if (list.getFiles() != null) {
-                for (File file : list.getFiles()) {
-                    try {
-                        drive.files().delete(file.getId()).execute();
-                        deleted++;
-                    } catch (Exception e) {
-                        Log.w(TAG, "Failed to delete file: " + file.getId(), e);
-                    }
-                }
-            }
-
-            // Also delete the folder itself
+        synchronized (IO_LOCK) {
+            AuthorizedDriveSession session = getValidSession(scope);
+            if (session == null) return SyncResult.authFailed("Autorize o Google Drive para apagar o backup.");
+            OperationStore ops = new OperationStore(context, scope);
             try {
-                drive.files().delete(folderId).execute();
-            } catch (Exception ignored) {}
-
-            Log.i(TAG, "Deleted " + deleted + " cloud segments for scope: " + scope);
-
-            return SyncResult.success(0, 0, 0, 0);
-
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to delete cloud data", e);
-            return SyncResult.retryableError("Failed to delete cloud data: " + e.getMessage(), "delete_failed");
+                Drive drive = driveFactory.open(session);
+                String folderId = DriveSegmentApi.findSyncFolder(drive);
+                if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+                String knownFolder = ops.setting(REMOTE_FOLDER, "");
+                if (folderId != null && !knownFolder.isEmpty() && !knownFolder.equals(folderId)) {
+                    return SyncResult.conflict("A pasta do backup mudou. Confira o Drive antes de apagar os dados.");
+                }
+                if (folderId != null) {
+                    Drive.Files.List request = drive.files().list()
+                            .setSpaces("appDataFolder")
+                            .setQ("'" + folderId + "' in parents and trashed=false")
+                            .setFields("files(id),nextPageToken")
+                            .setPageSize(1000);
+                    List<File> children = new ArrayList<>();
+                    String page = null;
+                    do {
+                        if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+                        FileList list = request.setPageToken(page).execute();
+                        if (list.getFiles() != null) children.addAll(list.getFiles());
+                        page = list.getNextPageToken();
+                    } while (page != null && !page.isEmpty());
+                    for (File child : children) {
+                        if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+                        drive.files().delete(child.getId()).execute();
+                    }
+                    if (!active(scope, session)) return SyncResult.authFailed("A conta mudou.");
+                    drive.files().delete(folderId).execute();
+                }
+                finishCloudReset(ops);
+                return SyncResult.success(0, 0, 0, 0);
+            } catch (Exception e) {
+                return SyncResult.retryableError("O Drive não concluiu a exclusão do backup.", "delete_failed");
+            }
         }
+    }
+
+    private static void finishCloudReset(OperationStore ops) {
+        ops.db.runInTransaction(() -> {
+            setNewEpoch(ops);
+            ops.setSetting(REMOTE_FOLDER, "");
+            ops.setSetting(REMOTE_REVISION, "0");
+            ops.setSetting("lastSync", "");
+        });
     }
 
     /**

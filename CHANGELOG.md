@@ -9,6 +9,7 @@
 - O atualizador revalida o APK em cache antes de liberá-lo. O empacotamento do feed exige o certificado aprovado da versão anterior.
 - Controles de áudio se adaptam à fonte ampliada e o botão Letras tem alvo de toque de pelo menos 48 dp.
 - A Conta Slasher mostra o estado da sincronização e referências sem mídia local. O Backup portátil tem uma opção para verificar o ZIP.
+- A sincronização legada com o Google Drive preserva alterações pendentes quando a pasta do backup desaparece ou é substituída.
 - O mix diário tem modos Mais conhecidas e Mais descoberta, motivos de seleção e redução temporária de peso para faixas puladas repetidamente.
 - O guia de build indica a plataforma Android 36 e os Build Tools separadamente.
 

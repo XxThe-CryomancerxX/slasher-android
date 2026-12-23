@@ -263,9 +263,10 @@ passaram ao DownloadManager mantêm a política usada na criação da tarefa.
 
 ## Compilar
 
-Pré-requisitos: JDK 17, Android SDK com plataforma `platforms;android-36`, Build Tools `build-tools;35.0.0` e rede para
-baixar dependências. O Gradle Wrapper fixa o Gradle em 8.7, o plugin Android em
-8.5.0 e o NewPipe Extractor em v0.26.5.
+Para compilar, instale o JDK 17, a plataforma Android SDK `platforms;android-36`
+e os Build Tools `build-tools;35.0.0`. O primeiro build precisa de rede para
+baixar as dependências. O projeto usa Gradle 8.13 pelo Wrapper, Android Gradle
+Plugin 8.13.2, D8/R8 9.6.3 e NewPipeExtractor v0.27.2.
 
 Crie `local.properties` com `sdk.dir=/caminho/do/Android/Sdk` ou configure
 `ANDROID_HOME`. Execute:
