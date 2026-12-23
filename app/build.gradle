@@ -4,6 +4,9 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// The NewPipeExtractor runtime requires this standard library version.
+def kotlinStdlibVersion = '2.5.0'
+
 android {
     namespace 'com.slasher.app'
     compileSdk 36
@@ -20,9 +23,9 @@ android {
         resolutionStrategy {
             force 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
             force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
-            force 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21'
+            force "org.jetbrains.kotlin:kotlin-stdlib:$kotlinStdlibVersion"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlinStdlibVersion"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinStdlibVersion"
             force 'org.jetbrains.kotlin:kotlin-reflect:2.0.21'
             // Force Compose 1.6.7 versions (built with Kotlin 2.0.20, compatible with 2.0.21)
             force "androidx.compose.animation:animation:1.6.7"
@@ -142,7 +145,7 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
-    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.26.5'
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.2'
     implementation 'org.jsoup:jsoup:1.22.2'
     implementation 'de.sciss:jump3r:1.0.5'
 
@@ -158,10 +161,9 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
 
-    // Force Kotlin 2.0.21 stdlib to match Kotlin plugin (Compose 1.6.7 built with 2.0.20)
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21'
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlinStdlibVersion"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlinStdlibVersion"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinStdlibVersion"
 
     // Compose 1.6.7 - built with Kotlin 2.0.20, compatible with Compose Compiler 2.0.21
     def composeVersion = '1.6.7'

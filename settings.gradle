@@ -1,4 +1,14 @@
 pluginManagement {
+    buildscript {
+        repositories {
+            google()
+            mavenCentral()
+        }
+        dependencies {
+            // D8 bundled with AGP 8.13 cannot read Kotlin 2.5 metadata.
+            classpath('com.android.tools:r8:9.6.3')
+        }
+    }
     repositories {
         google()
         mavenCentral()
